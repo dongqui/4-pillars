@@ -3,6 +3,8 @@
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Toggle } from "@/components/Toggle";
 import { hasLeapMonth } from "@/lib/saju-core";
+import { CountrySelect } from "@/components/CountrySelect";
+import { TimeZoneSelect } from "@/components/TimeZoneSelect";
 import { digitsOnly, draftIssues, type Draft, type DraftField } from "../_lib/to-counterpart";
 
 const FIELD =
@@ -193,6 +195,21 @@ export function NewPersonForm({
           </Checkbox>
           {hint("time")}
         </div>
+
+        {draft.timeKnown && (
+          <div>
+            <div className={GROUP_LABEL}>태어난 나라</div>
+            <CountrySelect value={draft.country} onChange={(country) => onDraftChange({ country })} />
+            {draft.country === "OTHER" && (
+              <TimeZoneSelect
+                value={draft.timeZone}
+                onChange={(timeZone) => onDraftChange({ timeZone })}
+                className="mt-2"
+              />
+            )}
+            <p className={HINT}>시간대로 시(時)를 보정해요. 지역까지 고르려면 퍼널에서 입력해 주세요.</p>
+          </div>
+        )}
 
         <div className="my-0.5 h-px bg-slate-100" />
 

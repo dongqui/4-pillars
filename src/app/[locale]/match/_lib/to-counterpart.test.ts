@@ -21,9 +21,26 @@ describe("toCounterpart", () => {
       birth: { year: 1990, month: 4, day: 5 },
       timeKnown: true,
       time: { hour: 9, minute: 30 },
-      birthPlace: null,
+      birthPlace: { country: "KR", regionId: "seoul" },
       trueSolar: true,
     });
+  });
+
+  it("미국이면 뉴욕(대표 지역)으로 보낸다", () => {
+    expect(toCounterpart({ ...valid, country: "US" }, 2026)?.birthPlace).toEqual({
+      country: "US",
+      regionId: "ny",
+    });
+  });
+
+  it("그 외면 타임존만 보낸다", () => {
+    expect(
+      toCounterpart({ ...valid, country: "OTHER", timeZone: "Europe/London" }, 2026)?.birthPlace,
+    ).toEqual({ country: "OTHER", timeZone: "Europe/London" });
+  });
+
+  it("시간 모름이면 birthPlace 는 null", () => {
+    expect(toCounterpart({ ...valid, timeKnown: false }, 2026)?.birthPlace).toBeNull();
   });
 
   // 저장 여부는 행의 값이 아니라 kind 이고, kind 는 서버가 정한다. 여기서 실어
