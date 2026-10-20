@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 
 /**
  * 이용권이 없어서 흐름을 못 열었을 때. MatchOutOfTickets 와 같은 판단이다.

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { PAYMENT_METHODS, type PaymentMethodId } from "../_lib/methods";
 import type { TicketPackage, TicketPackageId } from "../_lib/pricing";
 import { usePayment } from "../_hooks/use-payment";

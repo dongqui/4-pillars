@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 import {
   FLOW_SECTION_KEYS,

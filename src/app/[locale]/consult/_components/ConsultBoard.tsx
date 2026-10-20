@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { useRouter } from "next/navigation";
 import type { PersonOption } from "@/lib/profiles/option";
 import { MAX_UTTERANCE_CHARS } from "@/lib/consultations/input";

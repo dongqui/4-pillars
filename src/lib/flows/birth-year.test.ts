@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyze } from "@/lib/saju-core";
 import { sajuBirthYearOf } from "./birth-year";
-import { buildYearOptions } from "@/app/flow/_lib/to-confirm";
+import { buildYearOptions } from "@/app/[locale]/flow/_lib/to-confirm";
 
 // 1990-01-15 03:30(KST)생 — 그 해 입춘(2/4 무렵)보다 앞이라 달력 연도(1990)와
 // 명리 연도(1989)가 갈린다. handler.test.ts 의 "태어난 해" 스위트와 같은 고정값이다.

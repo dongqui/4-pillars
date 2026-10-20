@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { characterOf } from "@/lib/saju-core/character";
 import { CharacterCardStack } from "./CharacterCardStack";
 

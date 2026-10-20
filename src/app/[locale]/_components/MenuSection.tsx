@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { MENU_ITEMS, TICKET_PRICE_LABEL, type MenuItem } from "../_lib/catalog";
 
 const CARD =

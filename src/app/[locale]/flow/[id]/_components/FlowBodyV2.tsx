@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 import type { PublicDomain, PublicFlowReportV2 } from "@/app/api/flows/_lib/v2/presentation";
 import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";

@@ -19,9 +19,9 @@ describe("FlowBodyV2", () => {
   });
   it("월 앵커·CTA·정보 기준·면책", () => {
     expect(html).toContain('id="month-01"');
-    expect(html).toContain('href="/consult?profile=11"');
-    expect(html).toContain('href="/match"');
-    expect(html).toContain('href="/map"');
+    expect(html).toContain('href="/ko/consult?profile=11"');
+    expect(html).toContain('href="/ko/match"');
+    expect(html).toContain('href="/ko/map"');
     expect(html).toContain("선택한 해 초의 상황을 참고했어요");
     expect(html).toContain("사주를 바탕으로 한 해석이에요");
   });

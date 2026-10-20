@@ -1,5 +1,4 @@
-import Link from "next/link";
-import type { ComponentProps } from "react";
+import { Link, type LinkProps } from "@/i18n/Link";
 import { BrandLogo, type BrandSize, type BrandTone } from "./BrandLogo";
 
 interface AppBrandProps {
@@ -10,7 +9,7 @@ interface AppBrandProps {
    * Cmd/Ctrl+클릭(새 탭)에서는 호출되지 않는다. 새 탭은 현재 화면을 잃지 않으니
    * 확인을 물을 이유도 없다.
    */
-  onNavigate?: ComponentProps<typeof Link>["onNavigate"];
+  onNavigate?: LinkProps["onNavigate"];
   size?: BrandSize;
   tone?: BrandTone;
 }

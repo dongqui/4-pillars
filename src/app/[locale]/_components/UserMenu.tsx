@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { useEffect, useId, useRef, useState } from "react";
 import { displayInitial } from "@/lib/auth/display-name";
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 
 /**
  * 시안에 없는 화면. 프로필도 드래프트도 없는 상태로 홈에 닿는 길이 있다 —

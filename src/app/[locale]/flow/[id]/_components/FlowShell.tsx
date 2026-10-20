@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { AppHeader } from "@/components/AppHeader";
 import type { FlowRow } from "@/lib/flows/store";
 import { formatPeriod } from "@/app/[locale]/flow/_lib/to-confirm";

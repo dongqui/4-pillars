@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 
 /**
  * 이용권이 없어서 궁합을 못 열었을 때. MatchRateLimited 와 나란하지만 다른 화면이다 —

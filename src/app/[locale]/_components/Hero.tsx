@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { TICKET_PRICE_LABEL } from "../_lib/catalog";
 import { ReportPreview } from "./ReportPreview";
 

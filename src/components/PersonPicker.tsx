@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import type { PersonOption } from "@/lib/profiles/option";
 import { Chevron } from "./Chevron";
 

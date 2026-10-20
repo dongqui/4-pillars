@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { Bubble } from "./Bubble";
 import { TypingDots } from "./TypingDots";
 import { Composer } from "./Composer";

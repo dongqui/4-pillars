@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 
 /**
  * /match 는 로그인만 요구한다(page.tsx) — 퍼널을 한 번도 끝내지 않아 저장한 사람이

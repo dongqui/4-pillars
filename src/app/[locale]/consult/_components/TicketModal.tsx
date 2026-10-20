@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { DEFAULT_TURN_LIMIT } from "@/lib/consultations/budget";
 import { consultCheckoutHref } from "../_lib/consult-href";
 

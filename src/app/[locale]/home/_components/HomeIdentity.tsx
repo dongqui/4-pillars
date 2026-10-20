@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { useEffect, useId, useRef, useState } from "react";
 import { CharacterCard } from "@/components/character-card/CharacterCard";
 import { CARD_TONES } from "@/components/character-card/tokens";

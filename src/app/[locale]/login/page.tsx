@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/Link";
 import { cookies } from "next/headers";
 import { BrandLogo } from "@/components/BrandLogo";
 import { reviewLoginConfig } from "@/lib/auth/review-login";
