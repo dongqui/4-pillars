@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/locales";
+import { resolveTimeZone } from "@/lib/countries";
 
 /**
  * 지역 목록(대표 경도)이 있는 나라. 그 밖의 나라는 src/lib/countries.ts 의 전 세계 목록에서
@@ -247,7 +248,11 @@ export type BirthPlaceInput =
 export function resolveBirthPlace(
   bp: BirthPlaceInput,
 ): { timeZone: string; longitude: number | null } | null {
-  if (!("regionId" in bp)) return { timeZone: bp.timeZone, longitude: null };
+  if (!("regionId" in bp)) {
+    // 브라우저가 서버보다 새 tz 를 알 수 있다 — 런타임이 모르는 존은 나라 대표 타임존으로 접는다.
+    const timeZone = resolveTimeZone(bp.country, bp.timeZone);
+    return timeZone ? { timeZone, longitude: null } : null;
+  }
   const r = findRegion(bp.country, bp.regionId);
   return r ? { timeZone: r.tz, longitude: r.lon } : null;
 }

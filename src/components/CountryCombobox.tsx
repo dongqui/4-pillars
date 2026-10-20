@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/i18n/locales";
 import { countryLabel, listCountries } from "@/lib/countries";
+import { enterPick, filterCountries } from "./country-combobox-logic";
 
 interface Props {
   /** ISO alpha-2 */
@@ -27,19 +28,7 @@ export function CountryCombobox({ value, onChange, locale, className = "" }: Pro
   const listId = useId();
 
   const countries = useMemo(() => listCountries(), []);
-  const query = q.trim().toLowerCase();
-  const filtered = useMemo(
-    () =>
-      query === ""
-        ? countries
-        : countries.filter(
-            (c) =>
-              countryLabel(c.code, locale).toLowerCase().includes(query) ||
-              c.en.toLowerCase().includes(query) ||
-              c.code.toLowerCase() === query,
-          ),
-    [countries, locale, query],
-  );
+  const filtered = useMemo(() => filterCountries(countries, q, locale), [countries, locale, q]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -87,9 +76,10 @@ export function CountryCombobox({ value, onChange, locale, className = "" }: Pro
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") setOpen(false);
-              if (e.key === "Enter" && filtered[0]) {
+              if (e.key === "Enter") {
                 e.preventDefault();
-                pick(filtered[0].code);
+                const code = enterPick(q, filtered);
+                if (code) pick(code);
               }
             }}
             placeholder="나라 검색"

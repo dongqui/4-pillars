@@ -123,12 +123,14 @@ export function BirthPlaceStep() {
               onChange={(timeZone) => update({ birthPlace: { country: place.country, timeZone } })}
             />
           ) : (
+            // 단일 타임존 나라는 IANA 이름을 보이지 않는다 — 패키지(zone1970.tab)가 1970년 이후
+            // 규칙이 같은 나라에 다른 나라의 존 이름을 주기 때문(덴마크 → Europe/Berlin). 계산은 같다.
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[15px] text-slate-700">
-              시간대: <span className="font-semibold">{place.timeZone}</span>
+              이 나라의 시간대로 계산해요.
             </p>
           )}
           <p className="mt-2 text-xs text-slate-500">
-            이 나라는 시간대로만 계산해요. 경도 보정 없이 시계 시각으로 시(時)를 봐요.
+            경도 보정 없이 시계 시각으로 시(時)를 봐요.
           </p>
         </>
       )}

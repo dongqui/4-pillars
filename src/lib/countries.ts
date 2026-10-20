@@ -106,28 +106,38 @@ export function isCountryCode(v: string): boolean {
   return getCountry(v) !== null;
 }
 
-const zoneCache = new Map<string, string[]>();
-
 /**
  * 그 나라의 IANA 타임존 목록(패키지 순서 = 알파벳순). 모르는 코드면 빈 배열.
- * 패키지의 tz 데이터가 이 런타임의 ICU 보다 새로울 수 있다(2025 년에 생긴 America/Coyhaique 등) —
- * Intl 이 해석 못 하는 이름은 걸러서, 고를 수도 저장할 수도 없게 한다. 엔진이 그 이름으로 던지지 않게.
+ *
+ * 패키지 원본 그대로다 — 이 런타임의 ICU 가 모르는 새 존(2025 년에 생긴 America/Coyhaique 등)도
+ * 들어 있다. 브라우저와 서버의 ICU 가 달라서, 브라우저가 보여 준 존을 서버가 거부하면 사용자가
+ * 복구할 길이 없다. 그래서 검증은 이 목록(패키지)으로 하고, 계산에 쓸 때 resolveTimeZone 이
+ * 런타임이 모르는 존을 그 나라 대표 타임존으로 접는다.
  */
 export function countryTimeZones(code: string): string[] {
-  let zones = zoneCache.get(code);
-  if (!zones) {
-    zones = (getCountry(code)?.timezones ?? []).filter(isValidTimeZone);
-    zoneCache.set(code, zones);
-  }
-  return zones;
+  return getCountry(code)?.timezones ?? [];
 }
 
-/** 나라만 골랐을 때 쓸 타임존. 모르는 코드면 null. */
+/** 나라만 골랐을 때 쓸 타임존 — 이 런타임의 Intl 이 아는 것만. 모르는 코드·전부 모르면 null. */
 export function defaultTimeZone(code: string): string | null {
   const zones = countryTimeZones(code);
-  if (zones.length === 0) return null;
   const preferred = DEFAULT_ZONE[code];
-  return preferred && zones.includes(preferred) ? preferred : zones[0];
+  if (preferred && zones.includes(preferred) && isValidTimeZone(preferred)) return preferred;
+  return zones.find(isValidTimeZone) ?? null;
+}
+
+/**
+ * 저장·계산에 쓸 타임존. 이 런타임이 아는 이름이면 그대로, 모르면(브라우저가 더 새 tz 를 알 때)
+ * 그 나라 대표 타임존으로 접는다 — 새 존은 기존 존에서 갈라져 나온 것이라 분기 전 출생의
+ * 오프셋은 같다. 접을 것도 없으면 null.
+ */
+export function resolveTimeZone(code: string, timeZone: string): string | null {
+  if (isValidTimeZone(timeZone)) return timeZone;
+  const fallback = defaultTimeZone(code);
+  if (fallback) {
+    console.warn(`[countries] 런타임이 모르는 타임존 ${timeZone} (${code}) → ${fallback} 로 접음`);
+  }
+  return fallback;
 }
 
 /** 화면 라벨. ko 는 한국어, 나머지는 영어 — P3 가 언어별 사전을 붙이기 전까지. 모르는 코드는 코드 그대로. */
@@ -144,10 +154,14 @@ export interface CountryEntry {
 
 let cached: CountryEntry[] | null = null;
 
-/** 전 국가, 한국어 이름순. 콤보박스가 라벨·영어명·코드로 검색한다. */
+/**
+ * 고를 수 있는 나라 전부, 한국어 이름순. 콤보박스가 라벨·영어명·코드로 검색한다.
+ * 타임존이 하나도 없는 나라(허드 맥도널드 제도)는 뺀다 — 골라도 저장할 타임존이 없다.
+ */
 export function listCountries(): CountryEntry[] {
   if (!cached) {
     cached = Object.values(getAllCountries())
+      .filter((c) => c.timezones.length > 0)
       .map((c) => ({ code: c.id, en: c.name, ko: COUNTRY_KO[c.id] ?? c.id }))
       .sort((a, b) => a.ko.localeCompare(b.ko, "ko"));
   }

@@ -4,7 +4,7 @@ import { useFunnel } from "../../_context/FunnelContext";
 import { formatCalendarLabel, formatTime } from "../../_lib/date";
 import { useLocale } from "@/i18n/client";
 import { findRegion, regionLabel } from "@/lib/regions";
-import { countryLabel } from "@/lib/countries";
+import { countryLabel, countryTimeZones } from "@/lib/countries";
 import { StepHeading } from "../StepHeading";
 
 export function ReviewStep() {
@@ -43,7 +43,11 @@ export function ReviewStep() {
       const r = findRegion(bp.country, bp.regionId);
       if (r) placeLabel = regionLabel(r, locale);
     } else if (bp) {
-      placeLabel = `${countryLabel(bp.country, locale)} · ${bp.timeZone}`;
+      // 타임존이 여럿인 나라만 존 이름을 붙인다 — 단일 나라의 존 이름은 다른 나라 것일 수 있다(덴마크 → Europe/Berlin).
+      placeLabel =
+        countryTimeZones(bp.country).length > 1
+          ? `${countryLabel(bp.country, locale)} · ${bp.timeZone}`
+          : countryLabel(bp.country, locale);
     }
     rows.push({ k: "출생지", v: placeLabel });
   }

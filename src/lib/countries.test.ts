@@ -30,12 +30,16 @@ describe("countries", () => {
     }
   });
 
-  it("모든 타임존이 Intl 이 아는 이름이다", () => {
+  it("대표 타임존은 언제나 이 런타임의 Intl 이 아는 이름이다 — 패키지가 ICU 보다 새 존을 알아도", () => {
     for (const code of codes) {
-      for (const tz of countryTimeZones(code)) {
-        expect(isValidTimeZone(tz), `${code}: ${tz}`).toBe(true);
-      }
+      const tz = defaultTimeZone(code);
+      if (tz !== null) expect(isValidTimeZone(tz), `${code}: ${tz}`).toBe(true);
     }
+  });
+
+  it("타임존이 하나도 없는 나라(허드 맥도널드 제도)는 목록에서 뺀다 — 고르면 저장할 수 없다", () => {
+    expect(countryTimeZones("HM")).toEqual([]);
+    expect(listCountries().find((c) => c.code === "HM")).toBeUndefined();
   });
 
   it("isCountryCode: 패키지의 코드만 참", () => {
@@ -67,7 +71,7 @@ describe("countries", () => {
 
   it("listCountries: 전부 들어 있고 한국어 이름순이다", () => {
     const list = listCountries();
-    expect(list).toHaveLength(codes.length);
+    expect(list).toHaveLength(codes.filter((c) => countryTimeZones(c).length > 0).length);
     const kos = list.map((c) => c.ko);
     expect(kos).toEqual([...kos].sort((a, b) => a.localeCompare(b, "ko")));
     expect(list.find((c) => c.code === "KR")).toEqual({ code: "KR", en: "South Korea", ko: "대한민국" });

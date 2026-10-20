@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isValidTimeZone } from "@/lib/saju-core";
+import { countryTimeZones } from "@/lib/countries";
 import {
   getRegions,
   findRegion,
@@ -63,6 +64,15 @@ describe("regions", () => {
       timeZone: "Europe/London",
       longitude: null,
     });
+  });
+
+  it("resolveBirthPlace: 이 런타임의 Intl 이 모르는 타임존(브라우저가 더 새 tz 를 알 때)은 그 나라 대표 타임존으로 접는다", () => {
+    // America/Coyhaique 는 tzdata 2025a 에 생겼다. 서버 ICU 가 알면 그대로, 모르면 America/Santiago 로.
+    const r = resolveBirthPlace({ country: "CL", timeZone: "America/Coyhaique" });
+    expect(r).not.toBeNull();
+    expect(isValidTimeZone(r!.timeZone)).toBe(true);
+    expect(countryTimeZones("CL")).toContain(r!.timeZone);
+    expect(r!.longitude).toBeNull();
   });
 
   it("resolveBirthPlace: 없는 지역은 null", () => {
