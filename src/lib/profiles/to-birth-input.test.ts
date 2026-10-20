@@ -43,7 +43,7 @@ describe("toBirthInput", () => {
   it("그 외 국가(경도 null)는 타임존만 넘기고 보정을 끈다", () => {
     const input = toBirthInput({
       ...base,
-      birthPlace: { country: "OTHER", regionId: null, timeZone: "Europe/London", longitude: null },
+      birthPlace: { country: "GB", regionId: null, timeZone: "Europe/London", longitude: null },
     });
     expect(input.timeZone).toBe("Europe/London");
     expect(input.longitude).toBeUndefined();

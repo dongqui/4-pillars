@@ -150,16 +150,16 @@ describe("toProfileRow", () => {
     });
   });
 
-  it("OTHER 행은 regionId·longitude 가 null", () => {
+  it("타임존 모양 행(지역 목록 없는 나라)은 regionId·longitude 가 null", () => {
     const row = toProfileRow({
       ...dbRow,
-      birth_country: "OTHER",
+      birth_country: "GB",
       birth_region_id: null,
       birth_time_zone: "Europe/London",
       birth_longitude: null,
     });
     expect(row.birthPlace).toEqual({
-      country: "OTHER",
+      country: "GB",
       regionId: null,
       timeZone: "Europe/London",
       longitude: null,
@@ -272,10 +272,10 @@ describe("createProfile", () => {
     const { client, calls } = fakeClient([{ n: 1 }], [{ id: 44 }]);
     await createProfile(
       "7",
-      { ...newProfile, timeKnown: true, time: { hour: 9, minute: 0 }, birthPlace: { country: "OTHER", timeZone: "Europe/London" } },
+      { ...newProfile, timeKnown: true, time: { hour: 9, minute: 0 }, birthPlace: { country: "GB", timeZone: "Europe/London" } },
       client,
     );
-    expect(calls[1].values.slice(11, 15)).toEqual(["OTHER", null, "Europe/London", null]);
+    expect(calls[1].values.slice(11, 15)).toEqual(["GB", null, "Europe/London", null]);
   });
 
   it("지역 목록에 없는 출생지는 INSERT 하지 않고 던진다", async () => {

@@ -1,10 +1,5 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
-import {
-  REGION_COUNTRIES,
-  resolveBirthPlace,
-  type BirthPlaceInput,
-  type RegionCountry,
-} from "@/lib/regions";
+import { isRegionCountry, resolveBirthPlace, type BirthPlaceInput } from "@/lib/regions";
 
 // 재수출 — store.test.ts 를 비롯한 기존 import 경로를 깨지 않는다.
 export type { SqlClient };
@@ -132,9 +127,6 @@ function toStoredBirthPlace(r: Record<string, unknown>): StoredBirthPlace | null
   return resolved ? { country, regionId, ...resolved } : null;
 }
 
-function isRegionCountry(v: string): v is RegionCountry {
-  return (REGION_COUNTRIES as string[]).includes(v);
-}
 
 /**
  * kind 컬럼 → ProfileKind.
@@ -338,7 +330,7 @@ export async function createProfile(
       ${userId}::bigint, ${input.name}, ${input.gender}, ${input.calendar}, ${input.isLeapMonth},
       ${input.birth.year}, ${input.birth.month}, ${input.birth.day},
       ${input.timeKnown}, ${input.time?.hour ?? null}, ${input.time?.minute ?? null},
-      ${bp?.country ?? null}, ${bp && bp.country !== "OTHER" ? bp.regionId : null},
+      ${bp?.country ?? null}, ${bp && "regionId" in bp ? bp.regionId : null},
       ${resolved?.timeZone ?? null}, ${resolved?.longitude ?? null}, ${input.trueSolar},
       ${input.kind}
     )

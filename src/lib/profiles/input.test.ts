@@ -24,29 +24,47 @@ describe("createProfileSchema.birthPlace", () => {
     expect(r.success).toBe(false);
   });
 
-  it("그 외는 타임존을 정규 이름으로 받는다", () => {
+  it("지역 목록이 없는 나라는 국가 코드 + 그 나라의 타임존 모양을 받는다", () => {
     const r = createProfileSchema.safeParse({
       ...base,
-      birthPlace: { country: "OTHER", timeZone: "Asia/Calcutta" },
+      birthPlace: { country: "GB", timeZone: "Europe/London" },
     });
     expect(r.success).toBe(true);
-    // 정규화 여부는 ICU 버전에 달려 있다 (saju-core/time-zone.test.ts 와 같은 완화)
-    expect(r.data?.birthPlace).toMatchObject({ country: "OTHER" });
-    expect((r.data?.birthPlace as { timeZone: string }).timeZone).toMatch(/^Asia\/(Kolkata|Calcutta)$/);
+    expect(r.data?.birthPlace).toEqual({ country: "GB", timeZone: "Europe/London" });
   });
 
-  it("해석할 수 없는 타임존은 거부", () => {
+  it("그 나라 목록에 없는 타임존은 거부 — 옛 별칭도(목록 대조라 정규화하지 않는다)", () => {
+    expect(
+      createProfileSchema.safeParse({ ...base, birthPlace: { country: "GB", timeZone: "Asia/Seoul" } }).success,
+    ).toBe(false);
+    expect(
+      createProfileSchema.safeParse({ ...base, birthPlace: { country: "IN", timeZone: "Asia/Calcutta" } }).success,
+    ).toBe(false);
+    expect(
+      createProfileSchema.safeParse({ ...base, birthPlace: { country: "GB", timeZone: "Mars/Olympus" } }).success,
+    ).toBe(false);
+  });
+
+  it("모르는 국가 코드는 거부", () => {
     const r = createProfileSchema.safeParse({
       ...base,
-      birthPlace: { country: "OTHER", timeZone: "Mars/Olympus" },
+      birthPlace: { country: "XX", timeZone: "Europe/London" },
     });
     expect(r.success).toBe(false);
   });
 
-  it("그 외에 regionId 만 오면 거부", () => {
+  it("지역 목록이 있는 나라를 타임존 모양으로 보내면 거부 — 지역 모양만 받는다", () => {
     const r = createProfileSchema.safeParse({
       ...base,
-      birthPlace: { country: "OTHER", regionId: "seoul" },
+      birthPlace: { country: "US", timeZone: "America/New_York" },
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it("타임존 모양에 regionId 만 오면 거부", () => {
+    const r = createProfileSchema.safeParse({
+      ...base,
+      birthPlace: { country: "GB", regionId: "seoul" },
     });
     expect(r.success).toBe(false);
   });
@@ -57,7 +75,7 @@ describe("createProfileSchema.birthPlace", () => {
   });
 
   it("본문의 birthPlace 타입은 regions 의 BirthPlaceInput 에 대입된다", () => {
-    const bp: CreateProfileBody["birthPlace"] = { country: "OTHER", timeZone: "UTC" };
+    const bp: CreateProfileBody["birthPlace"] = { country: "GB", timeZone: "Europe/London" };
     const assignable: BirthPlaceInput | null = bp;
     expect(assignable).toEqual(bp);
   });

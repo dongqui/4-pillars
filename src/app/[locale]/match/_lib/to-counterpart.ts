@@ -1,5 +1,5 @@
 import type { CreateProfileBody } from "@/lib/profiles/input";
-import { DEFAULT_REGION_ID, type Country } from "@/lib/regions";
+import { DEFAULT_REGION_ID, isRegionCountry } from "@/lib/regions";
 
 /**
  * "새로 입력" 폼이 타이핑 중에 들고 있는 상태. 다 채우기 전까지는 문자열이라
@@ -18,12 +18,12 @@ export interface Draft {
   h: string;
   min: string;
   /**
-   * 태어난 나라. 지역까지는 묻지 않고 나라의 대표 지역으로 저장한다 — 한 화면 폼에
-   * 47개 목록까지 붙이면 너무 길다. 지역이 중요하면 퍼널에서 입력한다.
+   * 태어난 나라(ISO alpha-2). 지역 목록이 있는 나라는 지역까지 묻지 않고 대표 지역으로
+   * 저장한다 — 한 화면 폼에 47개 목록까지 붙이면 너무 길다. 지역이 중요하면 퍼널에서 입력한다.
    * 폼을 여는 쪽이 로케일로 기본값을 넣는다(emptyDraft 는 KR).
    */
-  country: Country;
-  /** country 가 OTHER 일 때만 쓴다. 폼을 여는 쪽이 브라우저 타임존을 넣는다. */
+  country: string;
+  /** 지역 목록이 없는 나라일 때 쓴다. 국가를 바꿀 때 그 나라의 기본 타임존으로 맞춘다. */
   timeZone: string;
   /**
    * "이 프로필 저장하기" 체크박스.
@@ -140,12 +140,12 @@ export function toCounterpart(
     birth,
     timeKnown: draft.timeKnown,
     time,
-    // 나라만 묻는다 — 시간을 알면 나라의 대표 지역(또는 그 외의 타임존), 모르면 null.
+    // 나라만 묻는다 — 시간을 알면 나라의 대표 지역(지역 목록이 없으면 타임존), 모르면 null.
     birthPlace: !draft.timeKnown
       ? null
-      : draft.country === "OTHER"
-        ? { country: "OTHER", timeZone: draft.timeZone }
-        : { country: draft.country, regionId: DEFAULT_REGION_ID[draft.country] },
+      : isRegionCountry(draft.country)
+        ? { country: draft.country, regionId: DEFAULT_REGION_ID[draft.country] }
+        : { country: draft.country, timeZone: draft.timeZone },
     // 진태양시 보정도 묻지 않는다 — 퍼널도 별도 스텝 없이 항상 true 다.
     trueSolar: true,
   };

@@ -35,8 +35,8 @@ describe("toCounterpart", () => {
 
   it("그 외면 타임존만 보낸다", () => {
     expect(
-      toCounterpart({ ...valid, country: "OTHER", timeZone: "Europe/London" }, 2026)?.birthPlace,
-    ).toEqual({ country: "OTHER", timeZone: "Europe/London" });
+      toCounterpart({ ...valid, country: "GB", timeZone: "Europe/London" }, 2026)?.birthPlace,
+    ).toEqual({ country: "GB", timeZone: "Europe/London" });
   });
 
   it("시간 모름이면 birthPlace 는 null", () => {

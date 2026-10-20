@@ -43,7 +43,7 @@ function toStoredBirthPlace(bp: BirthPlaceInput): StoredBirthPlace | null {
   if (!resolved) return null;
   return {
     country: bp.country,
-    regionId: bp.country === "OTHER" ? null : bp.regionId,
+    regionId: "regionId" in bp ? bp.regionId : null,
     ...resolved,
   };
 }

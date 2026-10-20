@@ -1,12 +1,15 @@
 import type { Locale } from "@/i18n/locales";
 
-export type Country = "KR" | "JP" | "US" | "CN" | "OTHER";
-/** 지역 목록이 있는 국가. "그 외" 는 타임존만 고른다 */
-export type RegionCountry = Exclude<Country, "OTHER">;
-
-/** 국가 선택 UI 의 순서 */
-export const COUNTRIES: Country[] = ["KR", "JP", "US", "CN", "OTHER"];
+/**
+ * 지역 목록(대표 경도)이 있는 나라. 그 밖의 나라는 src/lib/countries.ts 의 전 세계 목록에서
+ * 고르고 타임존만 쓴다(경도 보정 없음). 시장이 열리는 나라부터 여기에 지역 목록을 붙인다.
+ */
+export type RegionCountry = "KR" | "JP" | "US" | "CN";
 export const REGION_COUNTRIES: RegionCountry[] = ["KR", "JP", "US", "CN"];
+
+export function isRegionCountry(v: string): v is RegionCountry {
+  return (REGION_COUNTRIES as string[]).includes(v);
+}
 
 /** 언어 → 출생지 기본 국가. 퍼널과 궁합 폼이 국가를 미리 고르는 데 쓴다. */
 export function localeToCountry(locale: Locale): RegionCountry {
@@ -229,21 +232,22 @@ export function regionLabel(r: Region, locale: Locale): string {
 }
 
 /**
- * 퍼널·궁합 폼·API 본문이 나르는 출생지. 지역을 골랐거나, "그 외" 국가의 타임존만 골랐거나.
+ * 퍼널·궁합 폼·API 본문이 나르는 출생지. 지역 목록이 있는 나라는 지역을, 그 밖의 나라는
+ * 국가 코드(ISO alpha-2)와 그 나라의 타임존을 든다. 구분은 `"regionId" in bp`.
  * 타임존·경도로 풀어 저장하는 쪽은 resolveBirthPlace 를 거친다.
  */
 export type BirthPlaceInput =
   | { country: RegionCountry; regionId: string }
-  | { country: "OTHER"; timeZone: string };
+  | { country: string; timeZone: string };
 
 /**
- * 출생지 → 엔진이 쓰는 타임존·경도. "그 외" 는 경도가 없어 보정을 하지 않는다(longitude null).
+ * 출생지 → 엔진이 쓰는 타임존·경도. 타임존 모양은 경도가 없어 보정을 하지 않는다(longitude null).
  * 없는 지역이면 null — 호출자가 거부하거나(입력 검증) 옛 행으로 다룬다(toProfileRow).
  */
 export function resolveBirthPlace(
   bp: BirthPlaceInput,
 ): { timeZone: string; longitude: number | null } | null {
-  if (bp.country === "OTHER") return { timeZone: bp.timeZone, longitude: null };
+  if (!("regionId" in bp)) return { timeZone: bp.timeZone, longitude: null };
   const r = findRegion(bp.country, bp.regionId);
   return r ? { timeZone: r.tz, longitude: r.lon } : null;
 }

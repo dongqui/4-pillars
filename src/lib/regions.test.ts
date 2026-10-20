@@ -8,7 +8,7 @@ import {
   regionLabel,
   DEFAULT_REGION_ID,
   REGION_COUNTRIES,
-  COUNTRIES,
+  isRegionCountry,
 } from "./regions";
 
 describe("regions", () => {
@@ -19,9 +19,11 @@ describe("regions", () => {
     expect(getRegions("CN")).toHaveLength(33);
   });
 
-  it("국가 목록은 다섯이고 그 외가 마지막이다", () => {
-    expect(COUNTRIES).toEqual(["KR", "JP", "US", "CN", "OTHER"]);
+  it("지역 목록이 있는 나라는 넷이고 isRegionCountry 가 가른다", () => {
     expect(REGION_COUNTRIES).toEqual(["KR", "JP", "US", "CN"]);
+    expect(isRegionCountry("US")).toBe(true);
+    expect(isRegionCountry("GB")).toBe(false);
+    expect(isRegionCountry("OTHER")).toBe(false);
   });
 
   it("id 는 국가 내에서 유일하다", () => {
@@ -56,8 +58,8 @@ describe("regions", () => {
     });
   });
 
-  it("resolveBirthPlace: 그 외는 타임존만, 경도 null", () => {
-    expect(resolveBirthPlace({ country: "OTHER", timeZone: "Europe/London" })).toEqual({
+  it("resolveBirthPlace: 지역 목록이 없는 나라는 타임존만, 경도 null", () => {
+    expect(resolveBirthPlace({ country: "GB", timeZone: "Europe/London" })).toEqual({
       timeZone: "Europe/London",
       longitude: null,
     });

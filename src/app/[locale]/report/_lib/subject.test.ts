@@ -35,10 +35,10 @@ test("그 외 출생지는 타임존만 들고 지역·경도는 null — DB 행
   const draft = createProfileSchema.parse({
     ...base,
     time: { hour: 9, minute: 0 },
-    birthPlace: { country: "OTHER", timeZone: "Europe/London" },
+    birthPlace: { country: "GB", timeZone: "Europe/London" },
   });
   expect(draftToSubject(draft).birthPlace).toEqual({
-    country: "OTHER",
+    country: "GB",
     regionId: null,
     timeZone: "Europe/London",
     longitude: null,

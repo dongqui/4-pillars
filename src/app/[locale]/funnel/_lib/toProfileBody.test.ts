@@ -59,10 +59,10 @@ describe("toProfileBody", () => {
     });
   });
 
-  it("OTHER 출생지는 타임존을 그대로 싣는다", () => {
+  it("타임존 모양 출생지는 그대로 싣는다", () => {
     expect(
-      toProfileBody({ ...full, birthPlace: { country: "OTHER", timeZone: "Europe/London" } }).birthPlace,
-    ).toEqual({ country: "OTHER", timeZone: "Europe/London" });
+      toProfileBody({ ...full, birthPlace: { country: "GB", timeZone: "Europe/London" } }).birthPlace,
+    ).toEqual({ country: "GB", timeZone: "Europe/London" });
   });
 
   it("생년월일이나 성별이 없으면 던진다", () => {
