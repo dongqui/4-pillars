@@ -74,9 +74,26 @@
 
 `/report/page.tsx`가 거기서 `generator`·`produce`·`store`·`sections`·`types` 5개 모듈을 import한다(운세 섹션과 함께 `store-luck`이 사라져 하나 줄었다). `_lib`는 관례상 "라우트 전용"을 뜻해 소유권이 흐려 보인다. `src/lib/saju/generation/` 같은 자리로 옮기는 것을 검토.
 
-**7. 퍼널과 리포트의 `toBirthInput`이 같은 프로필에 다른 경도를 줄 수 있다**
+**7. 퍼널과 리포트의 `toBirthInput`이 같은 프로필에 다른 경도를 줄 수 있다 — P2 로 해소 (2026-10-20)**
 
-퍼널의 `resolveLongitude`(`src/lib/regions.ts`)는 지역을 못 찾으면 국가 기본값(KR 서울 126.98 / JP 도쿄 139.69)으로 물러서는데, 리포트의 `toBirthInput`(`src/app/report/_lib/to-birth-input.ts`)은 지역을 못 찾으면 `longitude`를 아예 넘기지 않아 saju-core 기본값 127(서울 근사치)이 쓰인다. 지금은 `getLocale()`이 `"ko"` 고정(`src/app/funnel/_lib/locale.ts`)이라 퍼널이 저장하는 프로필은 항상 KR·유효한 regionId뿐이라 드러나지 않지만, region 목록이 개정돼 저장된 regionId가 빠지거나 JP 로케일이 열리면 `{country:"JP", regionId:<사라진 id>}` 같은 프로필에서 리포트가 도쿄가 아니라 서울 경도로 계산해 시주가 틀어질 수 있다.
+원래 문제: 퍼널은 지역을 못 찾으면 국가 기본 경도로 물러서고 리포트의 `toBirthInput`(`src/lib/profiles/to-birth-input.ts`)은 경도를 아예 안 넘겨 서울(127)로 떨어졌다. P1 로 `/ja` 가 열리자 ja 사용자가 출생지를 건너뛴 프로필이 실제로 서울로 계산됐다.
+
+P2(`docs/superpowers/specs/2026-10-20-birthplace-timezone-design.md`)가 구조를 바꿨다. 프로필 행이 `birth_time_zone`·`birth_longitude` 를 직접 들고(0059·0060), `toBirthInput` 은 지역 목록을 다시 보지 않는다. 퍼널의 죽은 `toBirthInput` 과 `resolveLongitude` 는 지웠다. 퍼널은 시간을 알면 출생지를 반드시 보낸다("잘 모르겠어요" = 국가 대표 지역). 타임존 컬럼이 없는 옛 행은 읽을 때 `country/region_id` 로 역산한다.
+
+남은 것: P2 이전에 출생지 없이 저장된 행(`birth_time_zone IS NULL AND birth_country IS NULL`)은 그대로 서울로 센다. 전부 ko 퍼널·궁합 폼이 만든 행이라 틀린 결과는 아니다.
+
+**7-1. 원국이 바뀐 프로필의 저장 산출물 (2026-10-20 추가)**
+
+P2 가 서머타임·UTC+8:30 시기를 IANA 데이터로 반영하면서 한국 1948~1961·1987~1988, 일본 1948~1951 출생(시간 있음)의 시주가 바뀐다 — 교정이지만, 리포트 본문은 `chart_key` 캐시라 새 원국으로 다시 만들어지는 반면 `flows`·`matches`·상담은 프로필 id 에 매여 저장된 LLM 본문이 옛 원국으로 남는다. 한 페이지 안에서 기둥(새 원국)과 본문(옛 원국)이 어긋날 수 있다. 몇 명인지 모르고 다시 만들면 이용권·LLM 비용이 들어 P2 에서는 손대지 않았다. 영향 행 수:
+
+```sql
+SELECT count(*) FROM profiles
+WHERE time_known AND deleted_at IS NULL
+  AND (birth_time_zone IS NULL OR birth_time_zone IN ('Asia/Seoul', 'Asia/Tokyo'))
+  AND ((birth_year BETWEEN 1948 AND 1961) OR (birth_year BETWEEN 1987 AND 1988));
+```
+
+수가 작으면 해당 프로필의 `flows`·`matches`·상담을 무효화하고 다시 만들게 하는 쪽이 간단하다.
 
 **8. `not-found.tsx`가 없어 `notFound()`가 Next 기본 영문 404로 떨어진다**
 
