@@ -14,6 +14,7 @@ export {
   type Pillars,
   type PillarsInput,
 } from "./chart";
+export { isValidTimeZone, canonicalTimeZone } from "./time-zone";
 export { distributeElements, type ElementDistribution } from "./elements";
 export {
   elementProfile,
