@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { loginHref } from "@/lib/nav/next-param";
 import { useLocale } from "@/i18n/client";
 import { SupportDialog } from "@/components/support/SupportDialog";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import type { SupportKind } from "@/lib/support/types";
 
 interface Props {
@@ -132,6 +133,10 @@ export function AppMenu({ displayName }: Props) {
               </form>
             </>
           )}
+          {/* 로그인 여부와 무관하게 — 언어는 계정이 아니라 브라우저의 설정이다. */}
+          <div className="mt-1.5 border-t border-slate-100 px-4 pb-1 pt-2.5">
+            <LocaleSwitcher />
+          </div>
         </div>
       )}
 

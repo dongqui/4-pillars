@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/Link";
 import { AppBrand } from "@/components/AppBrand";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UserMenu } from "./UserMenu";
 
 interface LandingNavProps {
@@ -14,6 +15,9 @@ export function LandingNav({ displayName }: LandingNavProps) {
         {/* 로그인했으면 로고도 /home 으로 — 랜딩에서는 그대로 맨 위로 돌아간다. */}
         <AppBrand href={displayName === null ? "/" : "/home"} />
         <nav className="flex min-w-0 items-center gap-1.5">
+          {/* 모바일에서는 숨긴다 — 아래 "내 사주 보기" 와 같은 이유로 한 줄에 다 안 들어간다.
+              계정 메뉴 안에 같은 전환기가 있어 길이 끊기지는 않는다. */}
+          <LocaleSwitcher className="mr-2 hidden md:flex" />
           {displayName === null ? (
             <>
               {/* /login 의 기본 행선지가 이미 /home 이라 next 를 붙이지 않는다. */}
