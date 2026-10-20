@@ -1,42 +1,44 @@
 "use client";
 
-import { useMemo } from "react";
+import { countryTimeZones, defaultTimeZone } from "@/lib/countries";
 
 /**
- * 브라우저의 타임존. 서버 렌더·실패 시 "UTC".
- * 값을 "보여 주는" 게 아니라 기본 선택값으로만 쓴다 — Intl 로 화면 문자열을 만들지 않는다는
- * 원칙에 걸리지 않는다. 서버는 이 값을 목록 대조가 아니라 해석 가능 여부로 검증한다.
+ * 브라우저의 타임존. 서버 렌더·실패 시 null.
+ * 값을 "보여 주는" 게 아니라 기본 선택값을 고르는 데만 쓴다 — Intl 로 화면 문자열을
+ * 만들지 않는다는 원칙에 걸리지 않는다.
  */
-export function browserTimeZone(): string {
+export function browserTimeZone(): string | null {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
   } catch {
-    return "UTC";
+    return null;
   }
 }
 
-function supportedTimeZones(): string[] {
-  try {
-    return Intl.supportedValuesOf("timeZone");
-  } catch {
-    return ["UTC"];
-  }
+/**
+ * 나라를 골랐을 때 미리 선택할 타임존. 브라우저 타임존이 그 나라 목록에 있으면 그것
+ * (사용자가 태어난 곳에서 쓰고 있을 가능성이 가장 크다), 아니면 나라의 대표 타임존.
+ * 모르는 코드면 "UTC" — 스키마가 어차피 거부하므로 화면이 비지만 않게.
+ */
+export function preferredTimeZone(countryCode: string): string {
+  const zones = countryTimeZones(countryCode);
+  const mine = browserTimeZone();
+  if (mine && zones.includes(mine)) return mine;
+  return defaultTimeZone(countryCode) ?? "UTC";
 }
 
 interface Props {
+  /** 보여 줄 타임존 목록 — 보통 countryTimeZones(code) */
+  options: string[];
   value: string;
   onChange: (tz: string) => void;
   id?: string;
   className?: string;
 }
 
-/**
- * "그 외" 국가의 타임존 선택. 옵션은 브라우저가 아는 IANA 목록이다.
- * value 가 목록에 없으면(옛 별칭 등) 맨 위에 그 값을 하나 더 보여 선택이 비지 않게 한다.
- */
-export function TimeZoneSelect({ value, onChange, id, className = "" }: Props) {
-  const zones = useMemo(() => supportedTimeZones(), []);
-  const options = zones.includes(value) ? zones : [value, ...zones];
+/** 타임존이 여럿인 나라의 타임존 선택. 옵션은 호출자가 그 나라 목록으로 준다. */
+export function TimeZoneSelect({ options, value, onChange, id, className = "" }: Props) {
+  const list = options.includes(value) ? options : [value, ...options];
 
   return (
     <select
@@ -46,7 +48,7 @@ export function TimeZoneSelect({ value, onChange, id, className = "" }: Props) {
       aria-label="타임존"
       className={`w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] text-slate-900 outline-none focus:border-accent ${className}`}
     >
-      {options.map((tz) => (
+      {list.map((tz) => (
         <option key={tz} value={tz}>
           {tz}
         </option>

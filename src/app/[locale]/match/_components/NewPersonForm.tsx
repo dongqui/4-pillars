@@ -3,8 +3,11 @@
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Toggle } from "@/components/Toggle";
 import { hasLeapMonth } from "@/lib/saju-core";
-import { CountrySelect } from "@/components/CountrySelect";
-import { TimeZoneSelect } from "@/components/TimeZoneSelect";
+import { CountryCombobox } from "@/components/CountryCombobox";
+import { useLocale } from "@/i18n/client";
+import { countryTimeZones } from "@/lib/countries";
+import { isRegionCountry } from "@/lib/regions";
+import { TimeZoneSelect, preferredTimeZone } from "@/components/TimeZoneSelect";
 import { digitsOnly, draftIssues, type Draft, type DraftField } from "../_lib/to-counterpart";
 
 const FIELD =
@@ -58,6 +61,7 @@ export function NewPersonForm({
   pending = false,
   error = null,
 }: Props) {
+  const locale = useLocale();
   const leapAvailable = (() => {
     const yy = parseInt(draft.y, 10);
     const mm = parseInt(draft.m, 10);
@@ -199,9 +203,16 @@ export function NewPersonForm({
         {draft.timeKnown && (
           <div>
             <div className={GROUP_LABEL}>태어난 나라</div>
-            <CountrySelect value={draft.country} onChange={(country) => onDraftChange({ country })} />
-            {draft.country === "OTHER" && (
+            <CountryCombobox
+              value={draft.country}
+              onChange={(country) =>
+                onDraftChange({ country, timeZone: preferredTimeZone(country) })
+              }
+              locale={locale}
+            />
+            {!isRegionCountry(draft.country) && countryTimeZones(draft.country).length > 1 && (
               <TimeZoneSelect
+                options={countryTimeZones(draft.country)}
                 value={draft.timeZone}
                 onChange={(timeZone) => onDraftChange({ timeZone })}
                 className="mt-2"

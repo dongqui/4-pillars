@@ -6,16 +6,28 @@ import { useLocale } from "@/i18n/client";
 import {
   getRegions,
   regionLabel,
+  isRegionCountry,
   DEFAULT_REGION_ID,
   localeToCountry,
-  type Country,
+  type BirthPlaceInput,
   type RegionCountry,
 } from "@/lib/regions";
-import { CountrySelect } from "@/components/CountrySelect";
-import { TimeZoneSelect, browserTimeZone } from "@/components/TimeZoneSelect";
+import { countryTimeZones } from "@/lib/countries";
+import { CountryCombobox } from "@/components/CountryCombobox";
+import { TimeZoneSelect, preferredTimeZone } from "@/components/TimeZoneSelect";
 import { StepHeading } from "../StepHeading";
 
-const defaultPlace = (country: RegionCountry) => ({ country, regionId: DEFAULT_REGION_ID[country] });
+const defaultPlace = (country: RegionCountry): BirthPlaceInput => ({
+  country,
+  regionId: DEFAULT_REGION_ID[country],
+});
+
+/** 나라를 골랐을 때의 출생지 — 지역 목록이 있으면 대표 지역, 아니면 그 나라의 타임존. */
+function placeForCountry(code: string): BirthPlaceInput {
+  return isRegionCountry(code)
+    ? defaultPlace(code)
+    : { country: code, timeZone: preferredTimeZone(code) };
+}
 
 export function BirthPlaceStep() {
   const { data, update } = useFunnel();
@@ -31,19 +43,15 @@ export function BirthPlaceStep() {
   }, []);
 
   const place = data.birthPlace ?? defaultPlace(localeToCountry(locale));
-  const country: Country = place.country;
+  const hasRegions = "regionId" in place;
 
-  const selectCountry = (c: Country) =>
-    update({
-      birthPlace: c === "OTHER" ? { country: "OTHER", timeZone: browserTimeZone() } : defaultPlace(c),
-    });
-
-  const regions = useMemo(() => (country === "OTHER" ? [] : getRegions(country)), [country]);
+  const regions = useMemo(() => (hasRegions ? getRegions(place.country) : []), [hasRegions, place.country]);
+  const zones = useMemo(() => (hasRegions ? [] : countryTimeZones(place.country)), [hasRegions, place.country]);
   const query = q.trim().toLowerCase();
   const filtered = regions.filter((r) => regionLabel(r, locale).toLowerCase().includes(query));
 
-  const selectedId = place.country === "OTHER" ? null : place.regionId;
-  const isDefault = place.country !== "OTHER" && place.regionId === DEFAULT_REGION_ID[place.country];
+  const selectedId = hasRegions ? place.regionId : null;
+  const isDefault = hasRegions && place.regionId === DEFAULT_REGION_ID[place.country];
 
   return (
     <div>
@@ -53,19 +61,14 @@ export function BirthPlaceStep() {
         gap="mb-5 md:mb-6"
       />
 
-      <CountrySelect value={country} onChange={selectCountry} className="mb-3" />
+      <CountryCombobox
+        value={place.country}
+        onChange={(code) => update({ birthPlace: placeForCountry(code) })}
+        locale={locale}
+        className="mb-3"
+      />
 
-      {place.country === "OTHER" ? (
-        <>
-          <TimeZoneSelect
-            value={place.timeZone}
-            onChange={(timeZone) => update({ birthPlace: { country: "OTHER", timeZone } })}
-          />
-          <p className="mt-2 text-xs text-slate-500">
-            태어난 곳의 시간대만 골라요. 이 경우 경도 보정 없이 시계 시각으로 시(時)를 봐요.
-          </p>
-        </>
-      ) : (
+      {hasRegions ? (
         <>
           <input
             value={q}
@@ -110,6 +113,23 @@ export function BirthPlaceStep() {
             <span className="text-[15px] md:text-base">{isDefault ? "●" : "○"}</span>
             잘 모르겠어요 (나라의 대표 지역으로 계산해요)
           </button>
+        </>
+      ) : (
+        <>
+          {zones.length > 1 ? (
+            <TimeZoneSelect
+              options={zones}
+              value={place.timeZone}
+              onChange={(timeZone) => update({ birthPlace: { country: place.country, timeZone } })}
+            />
+          ) : (
+            <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[15px] text-slate-700">
+              시간대: <span className="font-semibold">{place.timeZone}</span>
+            </p>
+          )}
+          <p className="mt-2 text-xs text-slate-500">
+            이 나라는 시간대로만 계산해요. 경도 보정 없이 시계 시각으로 시(時)를 봐요.
+          </p>
         </>
       )}
     </div>

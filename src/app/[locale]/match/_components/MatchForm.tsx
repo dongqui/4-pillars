@@ -16,7 +16,7 @@ import { RelationPicker } from "./RelationPicker";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { useLocale } from "@/i18n/client";
 import { localeToCountry } from "@/lib/regions";
-import { browserTimeZone } from "@/components/TimeZoneSelect";
+import { preferredTimeZone } from "@/components/TimeZoneSelect";
 import { localePath } from "@/i18n/path";
 
 /** 지금 열려 있는 것 — 목록이든 폼이든 한 번에 하나다. 두 칸이 동시에 펼쳐지면
@@ -146,7 +146,7 @@ export function MatchForm({
       ...emptyDraft,
       saved: slot === "me",
       country: localeToCountry(locale),
-      timeZone: browserTimeZone(),
+      timeZone: preferredTimeZone(localeToCountry(locale)),
     });
   }
 
