@@ -24,7 +24,7 @@ describe("consultCheckoutHref", () => {
     const next = new URL(href, "http://x").searchParams.get("next");
     expect(next).toBe("/consult?profile=7");
     // /checkout 이 next 를 safeNextPath 로 거른다 — 거기서 홈으로 접히면 안 된다.
-    expect(safeNextPath(next)).toBe("/consult?profile=7");
+    expect(safeNextPath(next, "ko")).toBe("/ko/consult?profile=7");
   });
 
   // next 안의 ? 와 = 가 인코딩되지 않으면 /checkout 의 쿼리로 새어 profile 이 checkout

@@ -9,6 +9,8 @@ import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { TicketModal } from "./TicketModal";
 import { SubjectSelect } from "./SubjectSelect";
 import { consultCheckoutHref } from "../_lib/consult-href";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 interface Props {
   /** 상담이 근거로 삼는 사람. 서버가 ?profile 또는 계정의 "나" 로 확정해서 넘긴다 */
@@ -34,6 +36,7 @@ interface Props {
  */
 export function ConsultBoard({ profileId, people, balance, isEmpty, children }: Props) {
   const router = useRouter();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [modal, setModal] = useState(false);
   const [text, setText] = useState("");
@@ -75,7 +78,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
       }
       // 성공하면 pending 을 풀지 않는다 — 대화방으로 넘어가며 이 화면째 사라지고,
       // 그 사이 로딩 화면이 걷히면 끝난 줄 알고 다시 누른다.
-      router.push(`/consult/${json.consultation.id}`);
+      router.push(localePath(locale, `/consult/${json.consultation.id}`));
     } catch {
       setPending(false);
       setError("연결이 끊겼어요. 다시 시도해 주세요");

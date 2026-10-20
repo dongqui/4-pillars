@@ -10,6 +10,8 @@ import type { YearOption } from "../_lib/to-confirm";
 import { toStartOutcome, type StartFailure } from "../_lib/to-start-outcome";
 import { SituationSheet } from "./SituationSheet";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 export interface FlowConfirmProps {
   people: PersonOption[];
@@ -36,6 +38,7 @@ export interface FlowConfirmProps {
  */
 export function FlowConfirm(props: FlowConfirmProps) {
   const router = useRouter();
+  const locale = useLocale();
   const [active, setActive] = useState(props.initialProfile);
   // 결제 모달이 겨눈 해. null 이면 닫혀 있다.
   const [payYear, setPayYear] = useState<YearOption | null>(null);
@@ -109,15 +112,15 @@ export function FlowConfirm(props: FlowConfirmProps) {
       if (!res.ok) {
         // 402·429·401 모두 실제로 닿는 상태다 — 버튼만 다시 눌리게 두면
         // 사용자는 왜 아무 일도 안 일어나는지 알 방법이 없다.
-        setFailure(toStartOutcome(res.status));
+        setFailure(toStartOutcome(res.status, locale));
         setBusy(false);
         return;
       }
       const { id } = (await res.json()) as { id: string };
       setNavigating(true);
-      router.push(`/flow/${id}`);
+      router.push(localePath(locale, `/flow/${id}`));
     } catch {
-      setFailure(toStartOutcome(0));
+      setFailure(toStartOutcome(0, locale));
       setBusy(false);
     }
   }
@@ -203,7 +206,7 @@ export function FlowConfirm(props: FlowConfirmProps) {
               key={y.year}
               type="button"
               onClick={() =>
-                y.owned && y.flowId ? router.push(`/flow/${y.flowId}`) : openPay(y)
+                y.owned && y.flowId ? router.push(localePath(locale, `/flow/${y.flowId}`)) : openPay(y)
               }
               className={`relative flex flex-col gap-0.5 rounded-2xl border-[1.5px] px-[15px] pb-[15px] pt-[13px] text-left transition-colors ${
                 y.owned

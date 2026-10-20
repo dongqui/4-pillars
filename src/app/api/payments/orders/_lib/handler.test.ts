@@ -10,6 +10,7 @@ function deps(over: Partial<CreateOrderDeps> = {}): CreateOrderDeps {
     newPaymentId: () => "sajuabc",
     getBuyer: async () => ({ displayName: "김동진", email: "buyer@example.com" }),
     createPending: vi.fn(async () => {}),
+    locale: "ko",
     ...over,
   };
 }
@@ -134,13 +135,13 @@ describe("handleCreateOrder", () => {
 
   it("복귀 경로는 착지 주소가 아니라 next 로 따로 나간다 — 라우트가 쿠키로 심는다", async () => {
     const r = await handleCreateOrder({ ...body, next: "/report?profile=3" }, deps());
-    expect(r.next).toBe("/report?profile=3");
+    expect(r.next).toBe("/ko/report?profile=3");
     expect(JSON.stringify(r.body)).not.toContain("profile=3");
   });
 
   it("외부 URL 을 next 로 보내면 홈으로 접는다 — 오픈 리다이렉트를 막는다", async () => {
     const r = await handleCreateOrder({ ...body, next: "https://evil.example" }, deps());
-    expect(r.next).toBe("/home");
+    expect(r.next).toBe("/ko/home");
   });
 
   it("간편결제는 채널이 준 조합을 그대로 싣는다 — 쪼개면 어긋난 조합이 나간다", async () => {

@@ -6,6 +6,8 @@ import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { createProfile } from "@/lib/profiles/store";
 import { DRAFT_COOKIE, deleteDraft, getDraft } from "@/lib/drafts/store";
 import { promoteDraft } from "@/lib/drafts/promote";
+import { localePath } from "@/i18n/path";
+import { localeFromHeaders } from "@/i18n/server";
 
 const LAST_PROVIDER_MAX_AGE = 60 * 60 * 24 * 180; // 180일
 
@@ -20,6 +22,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
   if (!clientId || !origin) return new NextResponse("auth not configured", { status: 500 });
 
   const redirectUri = `${origin}/api/auth/callbacks/${provider.id}`;
+  // 제공자를 다녀와도 locale 쿠키는 그대로다 — proxy 가 거기서 헤더를 얹는다.
+  const locale = localeFromHeaders(req.headers);
   const params = {
     code: req.nextUrl.searchParams.get("code"),
     state: req.nextUrl.searchParams.get("state"),
@@ -36,6 +40,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
       clientSecret,
       redirectUri,
       origin,
+      locale,
     });
     const promoted = await promoteDraft(
       req.cookies.get(DRAFT_COOKIE)?.value ?? null,
@@ -48,9 +53,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
     // 방금 만든 프로필의 리포트로 곧장 보낸다. §3(결제)이 붙으면 이 갈래가 체크아웃으로 바뀔 수 있다.
     const redirectTo =
       promoted.kind === "promoted"
-        ? `/report?profile=${promoted.id}`
+        ? localePath(locale, `/report?profile=${promoted.id}`)
         : promoted.kind === "limit"
-          ? "/home?error=limit"
+          ? localePath(locale, "/home?error=limit")
           : result.redirectTo;
 
     const res = NextResponse.redirect(new URL(redirectTo, origin));
@@ -74,7 +79,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
     console.error("[oauth callback]", e instanceof Error ? e.message : e);
     // 이메일 거부는 실패가 아니라 사용자의 선택이다 — "다시 시도" 대신 이유를 보여 준다.
     const reason = e instanceof MissingEmailError ? "email" : "oauth";
-    const res = NextResponse.redirect(new URL(`/login?error=${reason}`, origin));
+    const res = NextResponse.redirect(new URL(localePath(locale, `/login?error=${reason}`), origin));
     res.cookies.delete("oauth_state");
     res.cookies.delete("oauth_verifier");
     res.cookies.delete("oauth_next");

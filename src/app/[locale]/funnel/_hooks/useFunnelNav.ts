@@ -11,9 +11,12 @@ import {
   stepIndex,
 } from "../_lib/steps";
 import { useFunnel } from "../_context/FunnelContext";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 export function useFunnelNav() {
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const { data } = useFunnel();
   const steps = activeSteps(data.timeKnown);
@@ -23,15 +26,15 @@ export function useFunnelNav() {
 
   const goTo = useCallback(
     (s: StepKey) => {
-      router.push(`/funnel?step=${s}`);
+      router.push(localePath(locale, `/funnel?step=${s}`));
     },
-    [router]
+    [router, locale]
   );
 
   const goNext = useCallback(() => {
     const n = nextStep(steps, step);
-    if (n) router.push(`/funnel?step=${n}`);
-  }, [router, steps, step]);
+    if (n) router.push(localePath(locale, `/funnel?step=${n}`));
+  }, [router, locale, steps, step]);
 
   const goBack = useCallback(() => {
     if (prevStep(steps, step)) router.back();

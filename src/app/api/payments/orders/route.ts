@@ -6,6 +6,7 @@ import { newPaymentId } from "@/lib/payments/order-id";
 import { CHECKOUT_NEXT_COOKIE, CHECKOUT_NEXT_MAX_AGE } from "@/lib/payments/order";
 import { createPendingPurchase } from "@/lib/payments/store";
 import { handleCreateOrder } from "./_lib/handler";
+import { localeFromHeaders } from "@/i18n/server";
 
 export async function POST(request: Request): Promise<NextResponse> {
   let raw: unknown;
@@ -26,6 +27,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       newPaymentId,
       getBuyer: (userId) => getUser(userId),
       createPending: (i) => createPendingPurchase(i),
+      locale: localeFromHeaders(request.headers),
     });
 
     const res = NextResponse.json(result.body, { status: result.status });

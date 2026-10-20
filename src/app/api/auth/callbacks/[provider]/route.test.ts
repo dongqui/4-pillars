@@ -53,7 +53,7 @@ describe("GET /api/auth/callbacks/[provider]", () => {
 
     const res = await GET(callbackRequest("draft=tok-1"), ctx());
 
-    expect(res.headers.get("location")).toBe("http://localhost:3000/report?profile=42");
+    expect(res.headers.get("location")).toBe("http://localhost:3000/ko/report?profile=42");
     // NextResponse.cookies.delete() 는 value:"" 에 만료된 Set-Cookie 를 굽는다 — 실험으로 확인.
     expect(res.cookies.get("draft")?.value).toBe("");
   });
@@ -64,7 +64,7 @@ describe("GET /api/auth/callbacks/[provider]", () => {
 
     const res = await GET(callbackRequest("draft=tok-1"), ctx());
 
-    expect(res.headers.get("location")).toBe("http://localhost:3000/home?error=limit");
+    expect(res.headers.get("location")).toBe("http://localhost:3000/ko/home?error=limit");
     // 손잡이를 지우면 재시도가 불가능해진다 — 굽지 않아야 하므로 undefined.
     expect(res.cookies.get("draft")).toBeUndefined();
   });

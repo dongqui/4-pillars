@@ -9,6 +9,8 @@ import { toChatView } from "../_lib/to-chat-view";
 import { dayLabel } from "../_lib/to-list-entry";
 import { ConsultFrame } from "../_components/ConsultFrame";
 import { ChatRoom } from "../_components/ChatRoom";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 export const metadata: Metadata = {
   title: "고민상담 · 프로젝트 사주",
@@ -20,8 +22,9 @@ export default async function ConsultRoomPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect(`/login?next=/consult/${id}`);
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, `/consult/${id}`))}`));
 
   // URL 문자열을 그대로 ::bigint 로 캐스팅하면 DB 에러 → 500 이다. 형식뿐 아니라
   // bigint 상한도 함께 본다(isSequentialId, param.ts) — 자릿수만 세는 정규식은

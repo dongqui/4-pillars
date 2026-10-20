@@ -11,6 +11,8 @@ import { toPastMatchView } from "./_lib/to-past-match";
 import { MatchForm } from "./_components/MatchForm";
 import { NoSubjectFallback } from "./_components/NoSubjectFallback";
 import { PastMatches } from "./_components/PastMatches";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "궁합 · 프로젝트 사주" };
 
@@ -22,8 +24,9 @@ export const metadata: Metadata = { title: "궁합 · 프로젝트 사주" };
  * 저장된 사람 목록에서 상대를 고르는 것도 계정이 있어야 한다.
  */
 export default async function MatchPage() {
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect("/login?next=/match");
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, "/match"))}`));
 
   // 저장한 사람 전부다. 나 칸과 상대 칸이 같은 목록을 쓴다 — 어느 문으로 들어온
   // 사람인지로 고를 수 있는 칸이 갈리던 구분(kind='other')은 없앴다.

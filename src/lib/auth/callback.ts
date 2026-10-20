@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { ProviderConfig, ProviderId, FetchLike } from "./providers";
 import type { UpsertUserInput } from "./users";
 import { exchangeCode, safeNext } from "./oauth";
@@ -32,6 +33,8 @@ export interface CallbackDeps {
   clientSecret: string;
   redirectUri: string;
   origin: string;
+  /** next 가 없거나 안전하지 않을 때 보낼 홈의 언어. 콜백 라우트가 locale 쿠키에서 읽는다. */
+  locale: Locale;
 }
 
 export interface CallbackResult {
@@ -79,7 +82,7 @@ export async function completeOAuth(
 
   const sessionToken = await encodeSession({ userId: user.id, provider: p.id });
   return {
-    redirectTo: safeNext(params.next, deps.origin),
+    redirectTo: safeNext(params.next, deps.origin, deps.locale),
     sessionToken,
     provider: p.id,
     userId: user.id,

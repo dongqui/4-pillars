@@ -13,6 +13,7 @@ import {
 import type { OrderResponse } from "@/lib/payments/order";
 import { resolveDisplayName } from "@/lib/auth/display-name";
 import { safeNextPath } from "@/lib/nav/next-param";
+import type { Locale } from "@/i18n/locales";
 
 // 타입은 src/lib/payments/order.ts 가 소유한다 — 여기서는 재수출만 해서
 // 기존 import 경로(`_lib/handler`)를 깨지 않는다.
@@ -43,6 +44,8 @@ export interface CreateOrderDeps {
     amount: number;
     tickets: number;
   }): Promise<void>;
+  /** next 가 비었을 때 보낼 홈의 언어. 라우트가 proxy 의 x-locale 에서 읽는다. */
+  locale: Locale;
 }
 
 export interface CreateOrderResult {
@@ -105,7 +108,7 @@ export async function handleCreateOrder(
     tickets: creditedTickets(pkg),
   });
 
-  const next = safeNextPath(parsed.data.next);
+  const next = safeNextPath(parsed.data.next, d.locale);
 
   return {
     status: 200,

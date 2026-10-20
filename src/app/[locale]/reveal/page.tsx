@@ -5,6 +5,8 @@ import { readCurrentDraft } from "@/lib/drafts/current";
 import { getProfile } from "@/lib/profiles/store";
 import { parseProfileParam, type ProfileParam, type SearchParams } from "@/lib/profiles/param";
 import { Reveal } from "./_components/Reveal";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 /**
  * 캐릭터 공개 화면. 퍼널이 저장을 끝내고 넘어오는 자리다.
@@ -19,13 +21,14 @@ export default async function RevealPage({
   searchParams: Promise<SearchParams>;
 }) {
   const param = parseProfileParam(await searchParams);
+  const home = localePath(await getLocale(), "/home");
 
   const source = await readSource(param);
-  if (!source) redirect("/home");
+  if (!source) redirect(home);
 
   const character = characterOfBirth(source);
   // 만세력이 못 세우는 값이면 리빌에 세울 것이 없다. 홈이 같은 판정을 하고 안내한다.
-  if (!character) redirect("/home");
+  if (!character) redirect(home);
 
   return <Reveal character={character} name={source.name} />;
 }

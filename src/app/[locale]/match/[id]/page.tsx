@@ -7,6 +7,8 @@ import { resolveDisplayName } from "@/lib/auth/display-name";
 import { getMatch } from "@/lib/matches/store";
 import { getProfileById, type ProfileRow } from "@/lib/profiles/store";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 import { MATCH_SECTION_KEYS, type MatchInterpretation } from "@/app/api/matches/_lib/sections";
 import { createMatchGenerator } from "@/app/api/matches/_lib/generator";
 import {
@@ -70,8 +72,9 @@ export default async function MatchResultPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect(`/login?next=/match/${id}`);
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, `/match/${id}`))}`));
 
   const match = await getMatch(session.userId, id);
   if (!match) notFound();

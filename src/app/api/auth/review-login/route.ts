@@ -12,6 +12,8 @@ import { createProfile } from "@/lib/profiles/store";
 import { DRAFT_COOKIE, deleteDraft, getDraft } from "@/lib/drafts/store";
 import { promoteDraft } from "@/lib/drafts/promote";
 import { redis } from "@/lib/redis";
+import { localePath } from "@/i18n/path";
+import { localeFromHeaders } from "@/i18n/server";
 
 const ATTEMPT_LIMIT = 10;
 const ATTEMPT_WINDOW_SECONDS = 60 * 10;
@@ -43,6 +45,7 @@ export async function POST(req: NextRequest) {
 
   const origin = process.env.APP_ORIGIN?.replace(/\/$/, "");
   if (!origin) return new NextResponse("auth not configured", { status: 500 });
+  const locale = localeFromHeaders(req.headers);
 
   // 공용 계정이라 로그인 CSRF 가 실제 피해로 이어진다 — 남이 심어 준 세션에서 넣은
   // 생년월일을 비밀번호를 아는 누구나 본다. 브라우저는 POST 에 Origin 을 붙인다.
@@ -50,13 +53,13 @@ export async function POST(req: NextRequest) {
   if (requestOrigin && requestOrigin !== origin) {
     // 403 으로 끊지 않는다 — www/apex 처럼 우리 호스트인데 정식 주소가 아닐 뿐일 수 있다.
     // 로그인시키지 않고 정식 주소의 폼으로 돌려보낸다. 남의 사이트에서 온 것이어도 잃는 게 없다.
-    return NextResponse.redirect(new URL("/login", origin), 303);
+    return NextResponse.redirect(new URL(localePath(locale, "/login"), origin), 303);
   }
 
   // 비밀번호가 짧고 담당자들 사이에 돈다 — 온라인 대입을 IP 당 10분에 10번으로 묶는다.
   // 성공·실패를 가리지 않고 센다: incr 하나로 끝나 읽고-쓰기 경합이 없고, 담당자는 이 숫자에 닿지 않는다.
   if (await tooManyAttempts(req)) {
-    return NextResponse.redirect(new URL("/login?error=throttled", origin), 303);
+    return NextResponse.redirect(new URL(localePath(locale, "/login?error=throttled"), origin), 303);
   }
 
   const form = await req.formData();
@@ -72,7 +75,7 @@ export async function POST(req: NextRequest) {
   ) {
     const keepNext = next ? `&next=${encodeURIComponent(next)}` : "";
     // POST 의 응답이므로 303 — 307 이면 브라우저가 /login 에 POST 를 다시 보낸다.
-    return NextResponse.redirect(new URL(`/login?error=review${keepNext}`, origin), 303);
+    return NextResponse.redirect(new URL(localePath(locale, `/login?error=review${keepNext}`), origin), 303);
   }
 
   const user = await upsertUser({
@@ -91,10 +94,10 @@ export async function POST(req: NextRequest) {
 
   const redirectTo =
     promoted.kind === "promoted"
-      ? `/report?profile=${promoted.id}`
+      ? localePath(locale, `/report?profile=${promoted.id}`)
       : promoted.kind === "limit"
-        ? "/home?error=limit"
-        : safeNext(next, origin);
+        ? localePath(locale, "/home?error=limit")
+        : safeNext(next, origin, locale);
 
   const res = NextResponse.redirect(new URL(redirectTo, origin), 303);
   res.cookies.set(

@@ -1,4 +1,5 @@
-import { safeNextPath } from "@/lib/nav/next-param";
+import type { Locale } from "@/i18n/locales";
+import { localePath } from "@/i18n/path";
 
 /**
  * POST /api/flows 응답 상태 → 확인 화면(state.kind==="new")이 CTA 아래에 보여줄 문구.
@@ -20,8 +21,11 @@ export interface StartFailure {
   action?: { label: string; href: string };
 }
 
-export function toStartOutcome(status: number): StartFailure | null {
+export function toStartOutcome(status: number, locale: Locale): StartFailure | null {
   if (status >= 200 && status < 300) return null;
+  // 돌아올 자리. 바깥의 /checkout·/login 은 <Link> 가 접두사를 붙이지만, 쿼리에 실리는
+  // next 는 문자열 그대로 서버까지 가므로 여기서 접두사를 단다.
+  const back = encodeURIComponent(localePath(locale, "/flow"));
 
   switch (status) {
     case 402:
@@ -34,7 +38,7 @@ export function toStartOutcome(status: number): StartFailure | null {
         text: "이용권이 부족해요. 구매하면 이 화면으로 돌아와 바로 이어서 볼 수 있어요.",
         action: {
           label: "구매하고 이어서 보기",
-          href: `/checkout?next=${encodeURIComponent(safeNextPath("/flow"))}`,
+          href: `/checkout?next=${back}`,
         },
       };
     case 429:
@@ -58,7 +62,7 @@ export function toStartOutcome(status: number): StartFailure | null {
         text: "로그인이 끊겼어요. 다시 로그인해 주세요.",
         action: {
           label: "다시 로그인하기",
-          href: `/login?next=${encodeURIComponent(safeNextPath("/flow"))}`,
+          href: `/login?next=${back}`,
         },
       };
     default:

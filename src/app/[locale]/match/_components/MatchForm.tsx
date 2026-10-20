@@ -14,6 +14,8 @@ import { NewPersonForm } from "./NewPersonForm";
 import { PersonSelect } from "./PersonSelect";
 import { RelationPicker } from "./RelationPicker";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 /** 지금 열려 있는 것 — 목록이든 폼이든 한 번에 하나다. 두 칸이 동시에 펼쳐지면
  *  화면이 길어져 아래의 관계·제출 버튼이 스크롤 밖으로 밀린다. */
@@ -48,6 +50,7 @@ export function MatchForm({
   children?: ReactNode;
 }) {
   const router = useRouter();
+  const locale = useLocale();
   // 서버가 준 목록에 이 화면에서 만든 내 사주가 더해진다 — 만들자마자 고를 수
   // 있어야 하는데 router.refresh() 를 기다리면 폼이 닫힌 채 빈 칸이 남는다.
   const [people, setPeople] = useState(initialPeople);
@@ -211,7 +214,7 @@ export function MatchForm({
       // 다 썼거나 링크를 직접 연 드문 경우에만 닿는다). report 의 use-unlock.ts 와 같은
       // 모양으로, 메시지를 보여주는 대신 충전 뒤 돌아올 자리를 실어 보낸다.
       if (res.status === 402) {
-        router.push(`/checkout?next=${encodeURIComponent("/match")}`);
+        router.push(localePath(locale, `/checkout?next=${encodeURIComponent(localePath(locale, "/match"))}`));
         return;
       }
       const body = (await res.json()) as { matchId?: string; error?: string };
@@ -223,7 +226,7 @@ export function MatchForm({
       // 생성 요청은 금방 끝난다 — 느린 건 도착 페이지의 LLM 이다. 그 fallback 과 같은
       // 화면을 지금 띄워 두면 이동이 끊김 없이 이어진다.
       setNavigating(true);
-      router.push(`/match/${body.matchId}`);
+      router.push(localePath(locale, `/match/${body.matchId}`));
     } catch {
       // fetch 가 던지면(오프라인 등) 예전엔 버튼이 눌린 채 남았다.
       setPending(false);

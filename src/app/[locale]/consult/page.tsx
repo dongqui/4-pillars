@@ -13,6 +13,8 @@ import { toListEntry } from "./_lib/to-list-entry";
 import { ConsultFrame } from "./_components/ConsultFrame";
 import { ConsultBoard } from "./_components/ConsultBoard";
 import { ConsultationList } from "./_components/ConsultationList";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 export const metadata: Metadata = {
   title: "고민상담 · 프로젝트 사주",
@@ -23,13 +25,14 @@ export default async function ConsultPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const locale = await getLocale();
   const session = await getSession();
   // 상담은 이용권을 쓰는 기능이라 로그인이 필요하다. 카드 자체는 잠그지 않고
   // 여기서 넘긴다 — 로그인 벽에서 흐름을 끊지 않는 피벗 정책과 같은 이유다.
-  if (!session) redirect("/login?next=/consult");
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, "/consult"))}`));
 
   const profiles = await listProfiles(session.userId);
-  if (profiles.length === 0) redirect("/funnel?step=name");
+  if (profiles.length === 0) redirect(localePath(locale, "/funnel?step=name"));
 
   const sp = await searchParams;
   const param = parseProfileParam(sp);

@@ -27,7 +27,7 @@ describe("POST /api/auth/logout", () => {
   it("세션 쿠키를 지우고 /로 303 리다이렉트한다", async () => {
     const res = await POST(logoutRequest("session=tok"));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("http://localhost:3000/");
+    expect(res.headers.get("location")).toBe("http://localhost:3000/ko");
     expect(res.cookies.get("session")?.value).toBe("");
   });
 

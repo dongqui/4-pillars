@@ -7,6 +7,8 @@ import { resolveDisplayName } from "@/lib/auth/display-name";
 import { getFlow, type FlowRow } from "@/lib/flows/store";
 import { getProfileById, type ProfileRow } from "@/lib/profiles/store";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 import { FLOW_SECTION_KEYS, type FlowInterpretation } from "@/app/api/flows/_lib/sections";
 import { buildFlowContext, type FlowContext } from "@/app/api/flows/_lib/prompt";
 import { createFlowGenerator } from "@/app/api/flows/_lib/generator";
@@ -64,8 +66,9 @@ export default async function FlowResultPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect(`/login?next=/flow/${id}`);
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, `/flow/${id}`))}`));
 
   // ⚠️ getFlow 가 user_id 를 WHERE 에 건다. id 만으로 찾으면 남의 흐름이 열린다.
   const flow = await getFlow(session.userId, id);

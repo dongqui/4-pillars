@@ -90,26 +90,27 @@ describe("safeNext (오픈 리다이렉트 방어)", () => {
   const origin = "https://app.example.com";
 
   it("내부 경로는 그대로 통과", () => {
-    expect(safeNext("/report", origin)).toBe("/report");
-    expect(safeNext("/report?paid=true", origin)).toBe("/report?paid=true");
+    expect(safeNext("/report", origin, "ko")).toBe("/ko/report");
+    expect(safeNext("/report?paid=true", origin, "ko")).toBe("/ko/report?paid=true");
+    expect(safeNext("/ja/report", origin, "ko")).toBe("/ja/report");
   });
 
   it("외부 origin 은 기본 행선으로 떨군다", () => {
-    expect(safeNext("https://evil.com", origin)).toBe("/home");
-    expect(safeNext("//evil.com", origin)).toBe("/home");
-    expect(safeNext("/\\evil.com", origin)).toBe("/home");
+    expect(safeNext("https://evil.com", origin, "ko")).toBe("/ko/home");
+    expect(safeNext("//evil.com", origin, "ko")).toBe("/ko/home");
+    expect(safeNext("/\\evil.com", origin, "ko")).toBe("/ko/home");
   });
 
   it("next 가 없으면 로그인 홈으로 보낸다", () => {
-    expect(safeNext(null, origin)).toBe("/home");
-    expect(safeNext(undefined, origin)).toBe("/home");
+    expect(safeNext(null, origin, "ko")).toBe("/ko/home");
+    expect(safeNext(undefined, origin, "ko")).toBe("/ko/home");
   });
 
   it("상대 경로는 앞에 슬래시를 붙여 통과", () => {
-    expect(safeNext("report", origin)).toBe("/report");
+    expect(safeNext("report", origin, "ko")).toBe("/ko/report");
   });
 
   it("개행이 섞여도 origin 을 벗어나지 않는다", () => {
-    expect(new URL(safeNext("/\n/evil.com", origin), origin).origin).toBe(origin);
+    expect(new URL(safeNext("/\n/evil.com", origin, "ko"), origin).origin).toBe(origin);
   });
 });

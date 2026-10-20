@@ -1,4 +1,6 @@
 import type { ProviderConfig, TokenResponse, FetchLike } from "./providers";
+import type { Locale } from "@/i18n/locales";
+import { localePath } from "@/i18n/path";
 
 function base64url(bytes: Uint8Array): string {
   let s = "";
@@ -63,17 +65,19 @@ export async function exchangeCode(
   return (await res.json()) as TokenResponse;
 }
 
-/** 로그인 후 기본 행선. 로그인한 사용자에게는 랜딩이 아니라 프로필 목록이 맞다. */
-const DEFAULT_NEXT = "/home";
-
-/** next는 앱 origin 내부 경로만 허용(오픈 리다이렉트 방어). 그 외엔 DEFAULT_NEXT. */
-export function safeNext(next: string | null | undefined, origin: string): string {
-  if (!next) return DEFAULT_NEXT;
+/**
+ * next는 앱 origin 내부 경로만 허용(오픈 리다이렉트 방어). 그 외엔 현재 언어의 /home —
+ * 로그인한 사용자에게는 랜딩이 아니라 프로필 목록이 맞다.
+ */
+export function safeNext(next: string | null | undefined, origin: string, locale: Locale): string {
+  const fallback = localePath(locale, "/home");
+  if (!next) return fallback;
   try {
     const u = new URL(next, origin);
-    if (u.origin !== origin) return DEFAULT_NEXT;
-    return u.pathname + u.search + u.hash;
+    if (u.origin !== origin) return fallback;
+    // 로그인 링크가 실은 next 는 접두사가 없을 수 있다 — 신뢰 경계인 여기서 정규화한다.
+    return localePath(locale, u.pathname + u.search + u.hash);
   } catch {
-    return DEFAULT_NEXT;
+    return fallback;
   }
 }

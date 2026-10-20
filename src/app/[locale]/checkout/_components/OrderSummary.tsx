@@ -1,4 +1,5 @@
 "use client";
+import { Link } from "@/i18n/Link";
 import { creditedTickets, formatKrw, type TicketPackage } from "../_lib/pricing";
 import { LockGlyph } from "./LockGlyph";
 import { PayButton } from "./PayButton";
@@ -72,23 +73,23 @@ export function OrderSummary({
           <span className="text-[13px] leading-[1.55] text-slate-500 [text-wrap:pretty]">
             {/* 새 탭으로 연다 — 결제수단 선택·동의 상태가 이 화면에만 있어서 이동하면 날아간다. */}
             결제 진행 및{" "}
-            <a
+            <Link
               href="/terms"
               target="_blank"
               rel="noreferrer"
               className="text-accent hover:text-accent-700"
             >
               전자상거래 이용약관
-            </a>
+            </Link>
             ,{" "}
-            <a
+            <Link
               href="/privacy"
               target="_blank"
               rel="noreferrer"
               className="text-accent hover:text-accent-700"
             >
               개인정보 처리방침
-            </a>
+            </Link>
             에 동의합니다.
           </span>
         </label>

@@ -5,6 +5,7 @@ import { findReceiptByPaymentId } from "@/lib/payments/store";
 import { first, type SearchParams } from "@/lib/profiles/param";
 import { getBalance } from "@/lib/tickets/wallet";
 import { PaymentComplete } from "../_components/PaymentComplete";
+import { getLocale } from "@/i18n/server";
 
 /**
  * 결제 완료 연출이 머무는 자리. /api/payments/return 이 승인을 끝낸 뒤 여기로 보낸다.
@@ -22,7 +23,7 @@ export default async function CheckoutDonePage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const next = safeNextPath(first(sp.next));
+  const next = safeNextPath(first(sp.next), await getLocale());
   const orderId = first(sp.orderId);
 
   const session = await getSession();

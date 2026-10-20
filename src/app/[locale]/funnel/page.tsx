@@ -15,6 +15,8 @@ import { BirthDateStep } from "./_components/steps/BirthDateStep";
 import { BirthTimeStep } from "./_components/steps/BirthTimeStep";
 import { BirthPlaceStep } from "./_components/steps/BirthPlaceStep";
 import { ReviewStep } from "./_components/steps/ReviewStep";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 function earliestAllowedStep(data: FunnelData): StepKey {
   if (!data.name.trim()) return "name";
@@ -26,6 +28,7 @@ function earliestAllowedStep(data: FunnelData): StepKey {
 
 function FunnelInner() {
   const router = useRouter();
+  const locale = useLocale();
   const { data } = useFunnel();
   const { step, steps, index, total, goNext, goBack } = useFunnelNav();
   const [analyzing, setAnalyzing] = useState(false);
@@ -36,9 +39,9 @@ function FunnelInner() {
     const allowed = earliestAllowedStep(data);
     const stepIdx = stepIndex(steps, step);
     if (stepIdx === -1 || stepIdx > stepIndex(steps, allowed)) {
-      router.replace(`/funnel?step=${allowed}`);
+      router.replace(localePath(locale, `/funnel?step=${allowed}`));
     }
-  }, [step, data, router]);
+  }, [step, data, router, locale]);
 
   // 입력 완료 → 프로필(또는 드래프트) 저장 후 리빌로.
   const submitted = useRef(false);
@@ -87,14 +90,14 @@ function FunnelInner() {
         // 네트워크 오류 — dest 는 "/home" 그대로다.
       }
       await minDelay;
-      if (!cancelled) router.push(dest);
+      if (!cancelled) router.push(localePath(locale, dest));
     })();
 
     return () => {
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [analyzing, data, router]);
+  }, [analyzing, data, router, locale]);
 
   if (analyzing) return <CalculatingScreen name={data.name} />;
 
@@ -120,7 +123,7 @@ function FunnelInner() {
     if (isLast) {
       const allowed = earliestAllowedStep(data);
       if (allowed !== "review") {
-        router.replace(`/funnel?step=${allowed}`);
+        router.replace(localePath(locale, `/funnel?step=${allowed}`));
         return;
       }
       setAnalyzing(true);

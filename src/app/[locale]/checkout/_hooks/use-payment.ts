@@ -6,6 +6,8 @@ import type { PaymentMethodId } from "../_lib/methods";
 import type { TicketPackageId } from "../_lib/pricing";
 import type { OrderResponse } from "@/lib/payments/order";
 import { isUserCancel } from "@/lib/payments/cancel";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 export type PaymentStatus = "idle" | "pending";
 
@@ -35,6 +37,7 @@ async function postJson(url: string, body: unknown): Promise<unknown> {
  */
 export function usePayment(next: string) {
   const router = useRouter();
+  const locale = useLocale();
   const [status, setStatus] = useState<PaymentStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -90,13 +93,13 @@ export function usePayment(next: string) {
         // 모바일 착지와 같은 완료 화면으로 모은다. replace 인 이유: 뒤로 가기로 충전
         // 화면에 돌아와도 이미 충전이 끝나 있어 히스토리에 남길 이유가 없다.
         const q = new URLSearchParams({ orderId: order.paymentId, next });
-        router.replace(`/checkout/done?${q}`);
+        router.replace(localePath(locale, `/checkout/done?${q}`));
       } catch (e) {
         setError(e instanceof Error ? e.message : "결제를 진행하지 못했습니다");
         setStatus("idle");
       }
     },
-    [next, router],
+    [next, router, locale],
   );
 
   return { pay, status, error };

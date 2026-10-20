@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import type { PersonOption } from "@/lib/profiles/option";
 import { PersonPicker } from "@/components/PersonPicker";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 interface Props {
   people: PersonOption[];
@@ -28,6 +30,7 @@ interface Props {
  */
 export function SubjectSelect({ people, selectedId }: Props) {
   const router = useRouter();
+  const locale = useLocale();
 
   return (
     <div className="mt-4">
@@ -40,7 +43,7 @@ export function SubjectSelect({ people, selectedId }: Props) {
         onPick={(id) => {
           // replace 다 — 프로필을 바꾼 것은 새 화면이 아니라 같은 화면의 설정이라,
           // push 로 쌓으면 뒤로가기가 목록을 몇 번이고 되짚는다.
-          router.replace(`/consult?profile=${encodeURIComponent(id)}`);
+          router.replace(localePath(locale, `/consult?profile=${encodeURIComponent(id)}`));
         }}
       />
     </div>

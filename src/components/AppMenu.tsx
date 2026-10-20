@@ -4,6 +4,7 @@ import { Link } from "@/i18n/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { loginHref } from "@/lib/nav/next-param";
+import { useLocale } from "@/i18n/client";
 import { SupportDialog } from "@/components/support/SupportDialog";
 import type { SupportKind } from "@/lib/support/types";
 
@@ -27,6 +28,7 @@ const SUPPORT_ITEMS: { kind: SupportKind; label: string }[] = [
  * 공용 컴포넌트에 산다(AppHeader 가 유일한 호출자다).
  */
 export function AppMenu({ displayName }: Props) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [support, setSupport] = useState<SupportKind | null>(null);
   // 로그인하고 나면 보던 화면으로 되돌아와야 한다 — 이 메뉴는 화면 위에 얹혀 있어서
@@ -90,7 +92,7 @@ export function AppMenu({ displayName }: Props) {
                 로그인하면 캐릭터와 리포트가 계정에 저장돼요.
               </p>
               <Link
-                href={loginHref(pathname)}
+                href={loginHref(pathname, locale)}
                 role="menuitem"
                 onClick={() => setOpen(false)}
                 className="block px-4 py-2.5 text-left text-sm font-semibold text-accent hover:bg-slate-50"

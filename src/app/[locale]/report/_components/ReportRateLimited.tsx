@@ -1,11 +1,13 @@
 import { Link } from "@/i18n/Link";
+import { getLocale } from "@/i18n/server";
 import { loginHref } from "@/lib/nav/next-param";
 
 /**
  * 비로그인 생성 한도에 걸렸을 때. 실패가 아니라 "잠시 기다리거나 로그인하면 된다"라서
  * ReportError 와 문구를 나눈다 — 다시 시도 버튼만 주면 눌러도 같은 화면이 나온다.
  */
-export function ReportRateLimited() {
+export async function ReportRateLimited() {
+  const locale = await getLocale();
   return (
     <div
       role="alert"
@@ -20,7 +22,7 @@ export function ReportRateLimited() {
           /report?profile=<새 id> 로 덮는다 — 여기서 id 를 알 필요가 없다.
           같은 화면의 LockedSections 도 같은 값을 쓴다. */}
       <Link
-        href={loginHref("/report")}
+        href={loginHref("/report", locale)}
         className="mt-7 rounded-xl bg-accent px-5 py-[11px] text-[14.5px] font-semibold text-white hover:bg-accent-700"
       >
         로그인하고 이어서 보기

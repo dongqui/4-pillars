@@ -25,6 +25,8 @@ import { ReportBody } from "./_components/ReportBody";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { ReportError } from "./_components/ReportError";
 import { ReportRateLimited } from "./_components/ReportRateLimited";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 /**
  * 캐시 미스면 섹션마다 LLM 을 병렬로 부른다 — /api/saju/route.ts 와 같은 값.
@@ -162,7 +164,9 @@ export default async function ReportPage({
   }
 
   if (session === null) {
-    redirect(`/login?next=${encodeURIComponent(`/report?profile=${param.id}`)}`);
+    const locale = await getLocale();
+    const back = localePath(locale, `/report?profile=${param.id}`);
+    redirect(localePath(locale, `/login?next=${encodeURIComponent(back)}`));
   }
 
   const profile = await getProfile(session.userId, param.id);

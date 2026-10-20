@@ -82,19 +82,19 @@ describe("POST /api/auth/review-login", () => {
   it("비밀번호가 틀리면 /login?error=review 로 보내고 세션을 굽지 않는다", async () => {
     const res = await POST(loginRequest({ ...GOOD, password: "nope" }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/login?error=review`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/login?error=review`);
     expect(res.cookies.get("session")).toBeUndefined();
     expect(upsertUser).not.toHaveBeenCalled();
   });
 
   it("틀렸을 때 next 를 잃지 않는다 — 다시 입력하면 원래 가려던 곳으로 간다", async () => {
     const res = await POST(loginRequest({ ...GOOD, password: "nope", next: "/checkout" }));
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/login?error=review&next=%2Fcheckout`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/login?error=review&next=%2Fcheckout`);
   });
 
   it("필드가 빠진 요청도 같은 실패로 접는다", async () => {
     const res = await POST(loginRequest({ id: "pgreview" }));
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/login?error=review`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/login?error=review`);
   });
 
   it("맞으면 provider=admin 로 upsert 하고 세션 쿠키를 굽는다", async () => {
@@ -107,7 +107,7 @@ describe("POST /api/auth/review-login", () => {
       displayName: "심사용 계정",
     });
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/home`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
     expect(await decodeSession(res.cookies.get("session")?.value)).toEqual({
       userId: "9",
       provider: "admin",
@@ -122,10 +122,10 @@ describe("POST /api/auth/review-login", () => {
 
   it("내부 next 는 따르고, 외부 URL 은 /home 으로 접는다 — 오픈 리다이렉트 방어", async () => {
     const inner = await POST(loginRequest({ ...GOOD, next: "/checkout?plan=yearly" }));
-    expect(inner.headers.get("location")).toBe(`${ORIGIN}/checkout?plan=yearly`);
+    expect(inner.headers.get("location")).toBe(`${ORIGIN}/ko/checkout?plan=yearly`);
 
     const outer = await POST(loginRequest({ ...GOOD, next: "https://evil.example" }));
-    expect(outer.headers.get("location")).toBe(`${ORIGIN}/home`);
+    expect(outer.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
   });
 
   // 담당자가 생년월일부터 넣고 로그인해도 소셜 로그인과 똑같이 리포트로 이어져야 한다.
@@ -134,14 +134,14 @@ describe("POST /api/auth/review-login", () => {
     const res = await POST(loginRequest(GOOD, { cookie: "draft=tok-1" }));
 
     expect(promoteDraft).toHaveBeenCalledWith("tok-1", "9", expect.anything());
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/report?profile=42`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/report?profile=42`);
     expect(res.cookies.get("draft")?.value).toBe("");
   });
 
   it("한도 초과면 /home?error=limit 로 보내고 draft 쿠키를 남긴다", async () => {
     promoteDraft.mockResolvedValue({ kind: "limit" });
     const res = await POST(loginRequest(GOOD, { cookie: "draft=tok-1" }));
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/home?error=limit`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home?error=limit`);
     expect(res.cookies.get("draft")).toBeUndefined();
   });
 
@@ -150,7 +150,7 @@ describe("POST /api/auth/review-login", () => {
   it("다른 출처에서 온 폼은 로그인시키지 않고 정식 주소의 /login 으로 돌려보낸다", async () => {
     const res = await POST(loginRequest(GOOD, { origin: "https://evil.example" }));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/login`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/login`);
     expect(res.cookies.get("session")).toBeUndefined();
     expect(upsertUser).not.toHaveBeenCalled();
     // Origin 검사가 리미터보다 앞이다 — 여기서는 시도 횟수를 세지 않는다.
@@ -167,7 +167,7 @@ describe("POST /api/auth/review-login", () => {
     redisIncr.mockResolvedValue(11);
     const res = await POST(loginRequest(GOOD));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/login?error=throttled`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/login?error=throttled`);
     expect(upsertUser).not.toHaveBeenCalled();
     expect(res.cookies.get("session")).toBeUndefined();
   });
@@ -176,7 +176,7 @@ describe("POST /api/auth/review-login", () => {
     redisIncr.mockResolvedValue(10);
     const res = await POST(loginRequest(GOOD));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/home`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
   });
 
   it("첫 시도에만 만료를 건다 — IP 는 x-forwarded-for 의 첫 값을 쓴다", async () => {
@@ -195,7 +195,7 @@ describe("POST /api/auth/review-login", () => {
     redisIncr.mockRejectedValue(new Error("upstash down"));
     const res = await POST(loginRequest(GOOD));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/home`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
   });
@@ -206,7 +206,7 @@ describe("POST /api/auth/review-login", () => {
     const res = await POST(loginRequest({ id: "Guest@Example.com", password: "dummy-Pass#1" }));
 
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/home`);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
     expect(upsertUser).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "admin", providerUserId: "pgreview" }),
     );

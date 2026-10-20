@@ -5,6 +5,8 @@ import { getUser } from "@/lib/auth/users";
 import { parseProfileParam, type SearchParams } from "@/lib/profiles/param";
 import { createMap, getMapByProfile } from "@/lib/maps/store";
 import { pickMapProfile } from "./_lib/pick-map-profile";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 /**
  * 내 지도로 보내는 문. 렌더하는 것이 없다.
@@ -21,8 +23,9 @@ export default async function MapEntryPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect("/login?next=/map");
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, "/map"))}`));
 
   // 프로필을 먼저 확정하고 그 다음에 지도를 찾는다. 예전에는 getMapByOwner 가
   // 맨 앞에 있어 프로필을 아예 안 보고 끝났고, 그래서 홈에서 사람을 바꿔도
@@ -52,10 +55,10 @@ export default async function MapEntryPage({
 
   // 하나도 중심이 안 서면 프로필이 아예 없는 것과 같은 상황이다 — 여기 있는
   // 것으로는 지도를 세울 수 없다. 그러니 같은 곳으로 보낸다.
-  if (!mine) redirect("/funnel?step=name");
+  if (!mine) redirect(localePath(locale, "/funnel?step=name"));
 
   const existing = await getMapByProfile(mine.id);
-  if (existing) redirect(`/map/${existing.shareId}`);
+  if (existing) redirect(localePath(locale, `/map/${existing.shareId}`));
 
   const map = await createMap(session.userId, mine.id, {
     name: mine.name,
@@ -66,5 +69,5 @@ export default async function MapEntryPage({
     isLeapMonth: mine.isLeapMonth,
   });
 
-  redirect(`/map/${map.shareId}`);
+  redirect(localePath(locale, `/map/${map.shareId}`));
 }

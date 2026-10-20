@@ -7,6 +7,8 @@ import { CharacterLoadingBlock } from "@/components/CharacterLoading";
 import { MOBILE_MAX, useViewportWidth } from "@/components/useViewportWidth";
 import { HANDOFF_KEY } from "@/lib/characters/handoff";
 import type { Character } from "@/lib/saju-core/character";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 interface Props {
   character: Character;
@@ -23,6 +25,7 @@ const REVEAL_MS = 1100;
 
 export function Reveal({ character, name }: Props) {
   const router = useRouter();
+  const locale = useLocale();
   const vw = useViewportWidth();
   const [done, setDone] = useState(false);
 
@@ -42,7 +45,7 @@ export function Reveal({ character, name }: Props) {
     } catch {
       // 사파리 프라이빗 모드 등 — 연출만 빠지고 이동은 그대로 한다
     }
-    router.push("/home");
+    router.push(localePath(locale, "/home"));
   }
 
   return (

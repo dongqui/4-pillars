@@ -42,6 +42,7 @@ function deps(fetchImpl: FetchLike) {
       clientSecret: "sec",
       redirectUri: "http://localhost:3000/api/auth/callbacks/google",
       origin: "http://localhost:3000",
+      locale: "ko" as const,
     },
   };
 }
@@ -51,7 +52,7 @@ describe("completeOAuth", () => {
     const { deps: d, upserts } = deps(googleFetch());
     const result = await completeOAuth(PROVIDERS.google, baseParams, d);
     expect(result.provider).toBe("google");
-    expect(result.redirectTo).toBe("/report");
+    expect(result.redirectTo).toBe("/ko/report");
     expect(upserts[0]).toEqual({ provider: "google", providerUserId: "g-1", email: "a@g.com", displayName: "지민", avatarUrl: undefined });
     expect(await decodeSession(result.sessionToken)).toEqual({ userId: "42", provider: "google" });
     expect(result.userId).toBe("42");
@@ -64,10 +65,10 @@ describe("completeOAuth", () => {
     const { deps: d } = deps(googleFetch());
     await expect(completeOAuth(PROVIDERS.google, { ...baseParams, code: null }, d)).rejects.toThrow();
   });
-  it("외부 next는 /home으로 정규화", async () => {
+  it("외부 next는 현재 언어의 /home 으로 정규화", async () => {
     const { deps: d } = deps(googleFetch());
     const result = await completeOAuth(PROVIDERS.google, { ...baseParams, next: "https://evil.com" }, d);
-    expect(result.redirectTo).toBe("/home");
+    expect(result.redirectTo).toBe("/ko/home");
   });
 });
 

@@ -15,10 +15,13 @@ import { AppHeader } from "@/components/AppHeader";
 import { resolveDisplayName } from "@/lib/auth/display-name";
 import { FlowConfirm } from "./_components/FlowConfirm";
 import { buildYearOptions, formatRangeLabel } from "./_lib/to-confirm";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 export default async function FlowPage() {
+  const locale = await getLocale();
   const session = await getSession();
-  if (!session) redirect("/login?next=/flow");
+  if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, "/flow"))}`));
 
   const [user, rows, tickets] = await Promise.all([
     getUser(session.userId),

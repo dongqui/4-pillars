@@ -7,6 +7,8 @@ import { first, type SearchParams } from "@/lib/profiles/param";
 import { getBalance } from "@/lib/tickets/wallet";
 import { CheckoutHeader } from "./_components/CheckoutHeader";
 import { CheckoutView } from "./_components/CheckoutView";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 /**
  * 이용권 충전 화면.
@@ -20,11 +22,13 @@ export default async function CheckoutPage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const next = safeNextPath(first(sp.next));
+  const locale = await getLocale();
+  const next = safeNextPath(first(sp.next), locale);
 
   const session = await getSession();
   if (session === null) {
-    redirect(`/login?next=${encodeURIComponent(`/checkout?next=${encodeURIComponent(next)}`)}`);
+    const backTo = localePath(locale, `/checkout?next=${encodeURIComponent(next)}`);
+    redirect(localePath(locale, `/login?next=${encodeURIComponent(backTo)}`));
   }
 
   const balance = await getBalance(session.userId);

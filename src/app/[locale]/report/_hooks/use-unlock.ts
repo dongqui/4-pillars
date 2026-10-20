@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 /** opening: 차감은 끝났고 유료 섹션을 만드는 refresh 를 기다리는 중 — 화면 전체를 로딩으로 덮는다. */
 export type UnlockStatus = "idle" | "pending" | "opening";
@@ -18,6 +20,7 @@ export type UnlockStatus = "idle" | "pending" | "opening";
  */
 export function useUnlock(profileId: string | undefined) {
   const router = useRouter();
+  const locale = useLocale();
   const [status, setStatus] = useState<UnlockStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -33,19 +36,16 @@ export function useUnlock(profileId: string | undefined) {
       });
 
       // 402 는 잔액 부족이다. 충전하고 돌아올 자리를 넘긴다.
+      const back = encodeURIComponent(localePath(locale, `/report?profile=${profileId}`));
       if (res.status === 402) {
-        router.push(
-          `/checkout?next=${encodeURIComponent(`/report?profile=${profileId}`)}`,
-        );
+        router.push(localePath(locale, `/checkout?next=${back}`));
         return;
       }
       // 401 은 렌더 이후 세션이 끊긴 경우다(만료·다른 탭 로그아웃). 그대로 두면
       // "리포트를 열지 못했습니다"로만 뜨고 사용자는 왜인지 알 방법이 없다 —
       // 402 와 같은 모양으로 돌아올 자리를 실어 로그인으로 보낸다.
       if (res.status === 401) {
-        router.push(
-          `/login?next=${encodeURIComponent(`/report?profile=${profileId}`)}`,
-        );
+        router.push(localePath(locale, `/login?next=${back}`));
         return;
       }
       if (!res.ok) throw new Error("리포트를 열지 못했습니다");
@@ -58,7 +58,7 @@ export function useUnlock(profileId: string | undefined) {
       setError(e instanceof Error ? e.message : "리포트를 열지 못했습니다");
       setStatus("idle");
     }
-  }, [profileId, router]);
+  }, [profileId, router, locale]);
 
   return { unlock, status, error };
 }
