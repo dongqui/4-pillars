@@ -66,7 +66,7 @@ matcher 는 `/_next`, 아이콘·정적 파일을 제외한다. `/api` 는 별�
 src/i18n/
   locales.ts          LOCALES = ["ko","ja","en","zh"] as const, Locale, DEFAULT_LOCALE = "ko", isLocale()
   path.ts             localePath(locale, path), localeFromPath(path), switchLocalePath(path, target)
-  server.ts           getLocale()  — 서버 전용 ("server-only")
+  server.ts           getLocale()  — next/headers 를 읽으므로 서버 전용
   client.ts           useLocale()  — "use client"
   format.ts           formatNumber, formatDate, formatTime
   Link.tsx            next/link 래퍼 (4절)
@@ -126,7 +126,7 @@ src/i18n/
 ### 메타데이터
 
 `[locale]/layout.tsx` 의 `metadata` 상수를 `generateMetadata({ params })` 로 바꾸고 제목·설명을 `common` 에서 읽는다.
-`alternates.languages` 로 네 언어 hreflang 을 넣는다. `formatDetection.telephone = false` 는 유지.
+`formatDetection.telephone = false` 는 유지. hreflang 은 넣지 않는다 — 레이아웃 수준의 `alternates.languages` 는 모든 페이지가 `/ja` 를 대체 URL 로 주장하게 되어 틀린 값이다. 페이지별 hreflang 은 사이트맵과 함께 P6.
 하위 페이지의 `generateMetadata` 는 P3 에서 각자 사전을 읽는다.
 
 ## 4. 링크 · 리디렉션 · 전환기
@@ -143,7 +143,7 @@ src/i18n/
 
 놓친 자리를 잡는 법:
 - ESLint `no-restricted-imports` 로 `next/link` 직접 import 금지 (`src/i18n/Link.tsx` 만 예외).
-- 테스트 하나가 `src/` 에서 `redirect("/`, `router.push("/`, `router.replace("/`, `href="/` 리터럴이 0건인지 확인한다.
+- 테스트 하나가 `src/` 에서 `redirect("/`, `router.push("/`, `router.replace("/`, `new URL("/`, 날 `<a href="/` 리터럴이 0건인지 확인한다 (`/api/…` 는 제외). `<Link href="/report">` 의 리터럴은 래퍼가 접두사를 붙이므로 허용한다.
 
 ### 언어 전환기
 
@@ -165,8 +165,8 @@ OAuth 콜백이 계정 생성·로그인 때 `getLocale()` 값을 적는다.
 | `messages/*` | 네 언어 키 트리 일치, 빈 문자열 없음 |
 | `format.ts` | 표 그대로 |
 | `Link.tsx` | 내부 경로 접두사, 외부·앵커·mailto 통과 |
-| 리포 규칙 | `next/link` 직접 import 0건(린트), 경로 리터럴 0건(테스트) |
-| `layout` | `generateMetadata` 가 언어별 제목과 hreflang 네 개, `telephone: false` |
+| 리포 규칙 | `next/link` 직접 import 0건(린트), redirect·push·replace·new URL·날 앵커의 경로 리터럴 0건(테스트) |
+| `layout` | `generateMetadata` 가 언어별 제목, `telephone: false` |
 
 기존 테스트는 import 경로만 바뀌고 전부 통과해야 한다.
 
