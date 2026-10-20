@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { canonicalTimeZone } from "@/lib/saju-core";
+import { findRegion, REGION_COUNTRIES } from "@/lib/regions";
 
 /**
  * POST /api/profiles 본문. 퍼널의 FunnelData 를 그대로 옮긴 모양이다.
@@ -26,11 +28,36 @@ export const createProfileSchema = z.object({
     })
     .nullable()
     .default(null),
+  /**
+   * 출생지는 두 모양이다 — 지역 목록에서 골랐거나, "그 외" 국가의 타임존만 골랐거나.
+   * OTHER 는 경도가 없다 = 보정 없음(시계 시각이 그대로 시주). 시간을 모르면 null.
+   * 타임존·경도로 푸는 일은 저장(createProfile)이 한다 — 본문은 사용자가 고른 것만 나른다.
+   */
   birthPlace: z
-    .object({
-      country: z.enum(["KR", "JP"]),
-      regionId: z.string().min(1),
-    })
+    .discriminatedUnion("country", [
+      z
+        .object({
+          country: z.enum(REGION_COUNTRIES),
+          regionId: z.string().min(1),
+        })
+        .refine((bp) => findRegion(bp.country, bp.regionId) !== undefined, {
+          message: "알 수 없는 지역",
+          path: ["regionId"],
+        }),
+      z.object({
+        country: z.literal("OTHER"),
+        // 브라우저가 옛 별칭(Asia/Calcutta)을 줄 수 있어 목록 대조가 아니라 해석 가능 여부로
+        // 검증하고 정규 이름으로 저장한다.
+        timeZone: z.string().transform((v, ctx) => {
+          const canonical = canonicalTimeZone(v);
+          if (canonical === null) {
+            ctx.addIssue({ code: "custom", message: "알 수 없는 타임존" });
+            return z.NEVER;
+          }
+          return canonical;
+        }),
+      }),
+    ])
     .nullable()
     .default(null),
   trueSolar: z.boolean().default(true),
