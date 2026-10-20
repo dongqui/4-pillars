@@ -1,6 +1,8 @@
 "use client";
 
 import { Link } from "@/i18n/Link";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 import { BrandLogo } from "@/components/BrandLogo";
 
 /**
@@ -24,8 +26,11 @@ export function MapHeader({
   loggedIn: boolean;
   onToast: (message: string) => void;
 }) {
+  const locale = useLocale();
+
   async function share() {
-    const url = `${window.location.origin}/map/${shareId}`;
+    // 앱 밖으로 나가는 유일한 내부 URL 이다 — 받는 사람은 쿠키가 없으니 접두사가 곧 언어다.
+    const url = `${window.location.origin}${localePath(locale, `/map/${shareId}`)}`;
     // OS 공유 시트가 있으면 그쪽이 낫다 — 사용자가 이미 아는 UI 다.
     if (navigator.share) {
       try {

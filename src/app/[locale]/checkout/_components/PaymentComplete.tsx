@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 /** 숫자가 올라가는 시점. 체크가 다 그려진 뒤라야 "그래서 몇 장"이 순서대로 읽힌다. */
 const BUMP_MS = 620;
@@ -27,6 +29,10 @@ interface Props {
  */
 export function PaymentComplete({ added, after, next }: Props) {
   const router = useRouter();
+  const locale = useLocale();
+  // next 는 safeNextPath 를 지나 이미 접두사가 있고 localePath 는 그 경우 그대로 둔다 —
+  // 그래도 거치는 이유는 "router 에 넘기는 경로는 언제나 localePath 를 지난다" 를 검사가 보기 때문.
+  const dest = localePath(locale, next);
   const [bumped, setBumped] = useState(false);
 
   // 정상 흐름에서는 적립 직후라 after - added 가 결제 전 잔액이다. 그 사이에 이용권을
@@ -36,14 +42,14 @@ export function PaymentComplete({ added, after, next }: Props) {
 
   useEffect(() => {
     // 연출이 도는 2.6초 동안 도착지를 미리 받아 둔다 — 옮겨 갈 때 흰 화면이 없다.
-    router.prefetch(next);
+    router.prefetch(dest);
     const bump = setTimeout(() => setBumped(true), BUMP_MS);
-    const leave = setTimeout(() => router.replace(next), HOLD_MS);
+    const leave = setTimeout(() => router.replace(localePath(locale, next)), HOLD_MS);
     return () => {
       clearTimeout(bump);
       clearTimeout(leave);
     };
-  }, [next, router]);
+  }, [next, dest, locale, router]);
 
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-white px-6 py-8 text-slate-900">

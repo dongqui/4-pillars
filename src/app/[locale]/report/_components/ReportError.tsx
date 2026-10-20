@@ -1,3 +1,6 @@
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
+
 /**
  * 해석을 하나도 확보하지 못했을 때. <main> 안에 들어간다 —
  * 헤더는 남아 있어야 사용자가 /home 으로 나갈 수 있다.
@@ -5,7 +8,8 @@
  * 다시 시도는 <a> 다. <Link> 로 같은 URL 을 누르면 클라이언트 라우터가
  * 이동으로 보지 않아 아무 일도 일어나지 않는다.
  */
-export function ReportError({ retryHref }: { retryHref: string }) {
+export async function ReportError({ retryHref }: { retryHref: string }) {
+  const locale = await getLocale();
   return (
     <div
       role="alert"
@@ -16,7 +20,7 @@ export function ReportError({ retryHref }: { retryHref: string }) {
         해석을 쓰는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.
       </p>
       <a
-        href={retryHref}
+        href={localePath(locale, retryHref)}
         className="mt-7 rounded-xl bg-accent px-5 py-[11px] text-[14.5px] font-semibold text-white hover:opacity-90"
       >
         다시 시도

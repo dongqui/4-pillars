@@ -6,6 +6,8 @@ import { AppBrand } from "@/components/AppBrand";
 import { useFunnel } from "../_context/FunnelContext";
 import { hasInput } from "../_lib/hasInput";
 import { LeaveConfirmDialog } from "./LeaveConfirmDialog";
+import { useLocale } from "@/i18n/client";
+import { localePath } from "@/i18n/path";
 
 const HREF = "/";
 
@@ -16,6 +18,7 @@ const HREF = "/";
 export function FunnelBrand() {
   const { data } = useFunnel();
   const router = useRouter();
+  const locale = useLocale();
   const [asking, setAsking] = useState(false);
 
   return (
@@ -32,7 +35,7 @@ export function FunnelBrand() {
       {asking && (
         <LeaveConfirmDialog
           onCancel={() => setAsking(false)}
-          onConfirm={() => router.push(HREF)}
+          onConfirm={() => router.push(localePath(locale, HREF))}
         />
       )}
     </>

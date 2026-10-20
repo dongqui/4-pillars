@@ -14,6 +14,13 @@ const PATTERNS = [
   /\b(?:redirect|router\.push|router\.replace)\(\s*[`"']\/(?!api\/|\$\{)/,
   /new URL\(\s*[`"']\/(?!api\/|\$\{)/,
   /<a\s[^>]*href=[`"']\/(?!api\/|\$\{)/,
+  // 변수를 넘기는 자리도 본다 — 상수로 빼거나 식별자로 넘기면 위 셋을 우연히 피한다.
+  // router.push(x) 는 localePath(...) 로 감싼 인자만 허용한다.
+  /\brouter\.(?:push|replace)\(\s*(?!localePath\()[A-Za-z_$]/,
+  // 날 <a href={식}> 은 tel·mailto·앵커·/api·localePath(...) 만 허용한다.
+  /<a\s[^>]*href=\{(?![`'"](?:tel:|mailto:|#)|[`'"]\/api\/|localePath\()/,
+  // 공유 링크처럼 origin 에 경로를 이어 붙이는 자리.
+  /location\.origin\}\//,
 ];
 
 function walk(dir: string, out: string[] = []): string[] {

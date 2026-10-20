@@ -60,6 +60,7 @@ export function proxy(req: NextRequest): NextResponse {
 }
 
 export const config = {
-  // _next 와 확장자가 있는 파일(아이콘·정적 파일)은 건너뛴다. /api 는 잡아서 헤더만 얹는다.
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // _next 와 확장자가 있는 파일(아이콘·정적 파일)은 건너뛴다. /api 는 점이 있어도 전부
+  // 잡는다 — 빠지는 순간 클라이언트가 보낸 x-locale 이 그대로 핸들러에 닿는다.
+  matcher: ["/((?!api/|_next|.*\\..*).*)", "/api", "/api/:path*"],
 };

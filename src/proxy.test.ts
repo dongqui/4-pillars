@@ -14,7 +14,8 @@ const upstream = (res: Response, name: string) => res.headers.get(`x-middleware-
 
 describe("matcher", () => {
   it("페이지·api·루트는 잡고, _next 와 파일은 안 잡는다", () => {
-    for (const url of ["/", "/ja/report", "/report", "/api/saju"])
+    // /api 는 점이 있어도 잡아야 한다 — 안 잡히면 클라이언트가 보낸 x-locale 이 그대로 핸들러에 닿는다.
+    for (const url of ["/", "/ja/report", "/report", "/api/saju", "/api/export/report.pdf", "/api"])
       expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
     for (const url of ["/_next/static/a.js", "/icon.svg", "/apple-icon.png"])
       expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
