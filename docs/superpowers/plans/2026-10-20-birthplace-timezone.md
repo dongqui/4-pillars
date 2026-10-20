@@ -503,6 +503,45 @@ WHERE time_known AND deleted_at IS NULL
 - [ ] **Step 3: 로드맵 P2 행** 의 스펙 칸을 `2026-10-20-birthplace-timezone-design.md` 로, 내용 칸의 "현지 시각 → KST 민간시각 변환 뒤 기존 경도 보정" 을 "시계 날짜로 일주, 진태양시로 시주(보정은 saju-core 에서)" 로.
 - [ ] **Step 4: 커밋** — `docs: backlog 7번 해소 표시, 원국 변경 후속 항목, 로드맵 P2 스펙 링크`
 
+### Task 12: 국가 데이터 — `countries-and-timezones` + 한국어 국가명 (2026-10-20 추가, 사용자 결정: 전 세계 국가 콤보박스)
+
+**Files:** Create `src/lib/countries.ts`, `src/lib/countries.test.ts`. `package.json` 에 `countries-and-timezones@^3.11`.
+
+**Interfaces (Produces):**
+- `isCountryCode(v: string): boolean` — 패키지가 아는 ISO alpha-2.
+- `countryTimeZones(code: string): string[]` — 패키지의 목록 그대로(알파벳순). 모르는 코드면 `[]`.
+- `defaultTimeZone(code: string): string | null` — 다중 타임존 국가는 `DEFAULT_ZONE` 표(RU→Europe/Moscow, AU→Australia/Sydney, CA→America/Toronto, BR→America/Sao_Paulo, MX→America/Mexico_City, ID→Asia/Jakarta, KZ→Asia/Almaty, AR→America/Argentina/Buenos_Aires, CL→America/Santiago, ES→Europe/Madrid, PT→Europe/Lisbon, DE→Europe/Berlin, NZ→Pacific/Auckland, MN→Asia/Ulaanbaatar, GL→America/Nuuk, UA→Europe/Kyiv, UZ→Asia/Tashkent, VN→Asia/Ho_Chi_Minh, CY→Asia/Nicosia, EC→America/Guayaquil, MY→Asia/Singapore, CN→Asia/Shanghai, US→America/New_York, PG→Pacific/Port_Moresby, PF→Pacific/Tahiti, KI→Pacific/Tarawa, CD→Africa/Lagos), 그 밖은 목록 첫 항목. 모르는 코드면 null.
+- `listCountries(): { code: string; en: string; ko: string }[]` — `ko` 기준 정렬.
+- `countryLabel(code: string, locale: Locale): string` — ko 면 한국어, 아니면 영어(P3 가 ja·zh).
+- `COUNTRY_KO: Record<string, string>` — 패키지의 248개 코드 전부.
+
+- [ ] 테스트: 248개 코드마다 `COUNTRY_KO` 가 있다 / `DEFAULT_ZONE` 값은 그 나라 목록 안에 있다 / `countryTimeZones("KR")` = `["Asia/Seoul"]`, `("US")` 에 `America/New_York` 포함 / `defaultTimeZone("RU")` = `Europe/Moscow`, `("GB")` = `Europe/London`, `("XX")` = null / `countryLabel("GB","ko")` = `영국`, `("GB","en")` = `United Kingdom`.
+- [ ] RED → 구현 → GREEN → 커밋 `feat(countries): 전 세계 국가 목록·타임존 (countries-and-timezones)`.
+
+### Task 13: 출생지 모양 — `OTHER` 를 "타임존 모양(어느 나라든)" 으로
+
+**Files:** `src/lib/regions.ts`(+test), `src/lib/profiles/input.ts`(+test), `src/lib/profiles/store.ts`(+test), `src/app/[locale]/report/_lib/subject.ts`(+test), `src/lib/profiles/to-birth-input.test.ts`, `src/app/[locale]/match/_lib/to-counterpart.ts`(+test), `src/app/[locale]/funnel/_lib/toProfileBody.test.ts`.
+
+**Interfaces:**
+- `Country` 타입·`COUNTRIES`·`"OTHER"` 삭제. `RegionCountry` 유지. `isRegionCountry(v: string): v is RegionCountry` export.
+- `BirthPlaceInput = { country: RegionCountry; regionId: string } | { country: string; timeZone: string }` — 구분은 `"regionId" in bp`.
+- zod: 두 모양의 `z.union`. 타임존 모양은 `isCountryCode(country) && !isRegionCountry(country) && countryTimeZones(country).includes(timeZone)` 아니면 거부(목록 대조, 정규화 없음).
+- `resolveBirthPlace`: 타임존 모양 → `{ timeZone, longitude: null }`.
+- `StoredBirthPlace` 그대로(`regionId: null`). store/subject 의 `bp.country !== "OTHER" ? bp.regionId : null` → `"regionId" in bp ? bp.regionId : null`.
+- `toCounterpart`: `Draft.country: string`, `timeZone: string`. 지역 국가 → 대표 지역, 아니면 `{ country, timeZone }`.
+- 테스트의 `{ country: "OTHER", timeZone: "Europe/London" }` 는 전부 `{ country: "GB", timeZone: "Europe/London" }` 로. 추가: 지역 국가+timeZone 거부, 그 나라 목록에 없는 타임존 거부, 모르는 코드 거부.
+
+### Task 14: UI — 국가 콤보박스, 나라별 타임존 셀렉트
+
+**Files:** Create `src/components/CountryCombobox.tsx` (`CountrySelect.tsx` 삭제). Modify `src/components/TimeZoneSelect.tsx`(`options: string[]` prop, 세계 목록 제거), `BirthPlaceStep.tsx`, `ReviewStep.tsx`, `NewPersonForm.tsx`, `MatchForm.tsx`.
+
+- `CountryCombobox({ value: string; onChange: (code: string) => void; locale: Locale })` — 닫힌 상태: 선택 국가 라벨 버튼. 열면 검색 인풋(자동 포커스) + 목록(`listCountries()` 를 라벨·영어명·코드로 필터, 최대 높이 스크롤). 선택하면 닫힘. `role="combobox"`/`listbox`/`option`, Escape 로 닫기.
+- BirthPlaceStep: 콤보박스 아래, 지역 국가면 지역 목록+잘 모르겠어요(지금), 아니면 `countryTimeZones` 가 1개면 "타임존: Europe/London" 한 줄, 여럿이면 `TimeZoneSelect options`. 국가를 바꾸면 지역 국가 → 대표 지역, 아니면 `{ country, timeZone: 브라우저 tz ∈ 목록 ? 그것 : defaultTimeZone(code) }`.
+- NewPersonForm: 콤보박스 + 다중 타임존 국가면 `TimeZoneSelect`. 힌트 문구 유지.
+- ReviewStep: 타임존 모양은 `${countryLabel} · ${timeZone}`.
+- 브라우저 확인: `/en/funnel` 에서 "영국" 검색 → 선택 → 타임존 한 줄; "러시아" → 셀렉트(모스크바 기본); 한국 → 지역 목록. 콘솔 오류 0.
+- 커밋 `feat(funnel,match): 국가 콤보박스 — 전 세계 국가, 나라별 타임존`.
+
 ### Task 11: 전체 검증
 
 - [ ] **Step 1:** `npm run lint` → 오류 0.
