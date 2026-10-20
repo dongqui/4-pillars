@@ -3,8 +3,7 @@ import type { FunnelData } from "../_context/FunnelContext";
 
 /**
  * 퍼널 입력을 POST /api/profiles 본문으로 변환한다.
- * toBirthInput 과 나란한 자리 — 그쪽은 사주 계산용(경도로 접힌다), 이쪽은 저장용
- * (출생지를 그대로 남겨 나중에 다시 계산할 수 있게 한다).
+ * 저장용 변환 — 출생지를 고른 그대로 남겨 나중에 다시 계산할 수 있게 한다.
  */
 export function toProfileBody(data: FunnelData): CreateProfileBody {
   if (!data.birth || !data.gender) {
@@ -20,9 +19,8 @@ export function toProfileBody(data: FunnelData): CreateProfileBody {
     birth: { year: data.birth.y, month: data.birth.m, day: data.birth.d },
     timeKnown: data.timeKnown,
     time: hasTime ? { hour: data.time!.h, minute: data.time!.m } : null,
-    birthPlace: data.birthPlace
-      ? { country: data.birthPlace.country, regionId: data.birthPlace.regionId }
-      : null,
+    // 고른 그대로(지역 또는 타임존). 타임존·경도로 푸는 건 서버(createProfile)가 한다.
+    birthPlace: data.birthPlace,
     trueSolar: data.trueSolar,
   };
 }

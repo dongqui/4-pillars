@@ -52,6 +52,19 @@ describe("toProfileBody", () => {
     expect(toProfileBody({ ...full, birthPlace: null }).birthPlace).toBeNull();
   });
 
+  it("지역 출생지는 country·regionId 만 싣는다", () => {
+    expect(toProfileBody({ ...full, birthPlace: { country: "US", regionId: "ny" } }).birthPlace).toEqual({
+      country: "US",
+      regionId: "ny",
+    });
+  });
+
+  it("OTHER 출생지는 타임존을 그대로 싣는다", () => {
+    expect(
+      toProfileBody({ ...full, birthPlace: { country: "OTHER", timeZone: "Europe/London" } }).birthPlace,
+    ).toEqual({ country: "OTHER", timeZone: "Europe/London" });
+  });
+
   it("생년월일이나 성별이 없으면 던진다", () => {
     expect(() => toProfileBody({ ...full, birth: null })).toThrow();
     expect(() => toProfileBody({ ...full, gender: null })).toThrow();

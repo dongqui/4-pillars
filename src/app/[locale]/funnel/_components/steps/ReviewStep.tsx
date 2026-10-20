@@ -3,7 +3,7 @@
 import { useFunnel } from "../../_context/FunnelContext";
 import { formatCalendarLabel, formatTime } from "../../_lib/date";
 import { useLocale } from "@/i18n/client";
-import { findRegion } from "@/lib/regions";
+import { findRegion, regionLabel } from "@/lib/regions";
 import { StepHeading } from "../StepHeading";
 
 export function ReviewStep() {
@@ -38,9 +38,11 @@ export function ReviewStep() {
   if (data.timeKnown) {
     const bp = data.birthPlace;
     let placeLabel = "출생지 모름";
-    if (bp) {
+    if (bp?.country === "OTHER") {
+      placeLabel = bp.timeZone;
+    } else if (bp) {
       const r = findRegion(bp.country, bp.regionId);
-      if (r) placeLabel = locale === "ja" ? r.ja : r.ko;
+      if (r) placeLabel = regionLabel(r, locale);
     }
     rows.push({ k: "출생지", v: placeLabel });
   }

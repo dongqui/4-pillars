@@ -26,9 +26,28 @@ test("드래프트를 리포트 주체로 옮긴다", () => {
     isLeapMonth: true,
     birth: base.birth,
     time: { hour: 15, minute: 20 },
-    birthPlace: { country: "KR", regionId: "seoul" },
+    birthPlace: { country: "KR", regionId: "seoul", timeZone: "Asia/Seoul", longitude: 126.98 },
     trueSolar: false,
   });
+});
+
+test("그 외 출생지는 타임존만 들고 지역·경도는 null — DB 행(toProfileRow)과 같은 모양", () => {
+  const draft = createProfileSchema.parse({
+    ...base,
+    time: { hour: 9, minute: 0 },
+    birthPlace: { country: "OTHER", timeZone: "Europe/London" },
+  });
+  expect(draftToSubject(draft).birthPlace).toEqual({
+    country: "OTHER",
+    regionId: null,
+    timeZone: "Europe/London",
+    longitude: null,
+  });
+});
+
+test("출생지가 없으면 null", () => {
+  const draft = createProfileSchema.parse({ ...base, timeKnown: false, time: null });
+  expect(draftToSubject(draft).birthPlace).toBeNull();
 });
 
 test("시간을 모른다고 했으면 남아 있는 시각을 버린다", () => {
