@@ -1,44 +1,85 @@
 import { describe, it, expect } from "vitest";
+import { isValidTimeZone } from "@/lib/saju-core";
 import {
   getRegions,
   findRegion,
   localeToCountry,
-  resolveLongitude,
+  resolveBirthPlace,
+  regionLabel,
   DEFAULT_REGION_ID,
+  REGION_COUNTRIES,
+  COUNTRIES,
 } from "./regions";
 
 describe("regions", () => {
-  it("KR 17개, JP 47개를 가진다", () => {
+  it("KR 17 · JP 47 · US 51 · CN 33", () => {
     expect(getRegions("KR")).toHaveLength(17);
     expect(getRegions("JP")).toHaveLength(47);
+    expect(getRegions("US")).toHaveLength(51);
+    expect(getRegions("CN")).toHaveLength(33);
   });
 
-  it("id는 국가 내에서 유일하다", () => {
-    for (const c of ["KR", "JP"] as const) {
+  it("국가 목록은 다섯이고 그 외가 마지막이다", () => {
+    expect(COUNTRIES).toEqual(["KR", "JP", "US", "CN", "OTHER"]);
+    expect(REGION_COUNTRIES).toEqual(["KR", "JP", "US", "CN"]);
+  });
+
+  it("id 는 국가 내에서 유일하다", () => {
+    for (const c of REGION_COUNTRIES) {
       const ids = getRegions(c).map((r) => r.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
   });
 
-  it("기본 지역 id가 실제로 존재한다", () => {
-    expect(findRegion("KR", DEFAULT_REGION_ID.KR)).toBeDefined();
-    expect(findRegion("JP", DEFAULT_REGION_ID.JP)).toBeDefined();
+  it("모든 지역의 tz 가 유효한 IANA 이름이다", () => {
+    for (const c of REGION_COUNTRIES) {
+      for (const r of getRegions(c)) {
+        expect(isValidTimeZone(r.tz), `${c}/${r.id}: ${r.tz}`).toBe(true);
+      }
+    }
   });
 
-  it("resolveLongitude는 선택된 지역의 경도를 반환한다", () => {
-    expect(resolveLongitude({ country: "KR", regionId: "seoul" }, "KR")).toBe(126.98);
-    expect(resolveLongitude({ country: "JP", regionId: "tokyo" }, "JP")).toBe(139.69);
+  it("기본 지역 id 가 실제로 존재한다", () => {
+    for (const c of REGION_COUNTRIES) {
+      expect(findRegion(c, DEFAULT_REGION_ID[c])).toBeDefined();
+    }
   });
 
-  it("resolveLongitude는 null이면 국가 기본 경도를 반환한다", () => {
-    expect(resolveLongitude(null, "KR")).toBe(126.98); // seoul
-    expect(resolveLongitude(null, "JP")).toBe(139.69); // tokyo
+  it("resolveBirthPlace: 지역이면 그 타임존·경도", () => {
+    expect(resolveBirthPlace({ country: "JP", regionId: "tokyo" })).toEqual({
+      timeZone: "Asia/Tokyo",
+      longitude: 139.69,
+    });
+    expect(resolveBirthPlace({ country: "US", regionId: "ny" })).toEqual({
+      timeZone: "America/New_York",
+      longitude: -74.01,
+    });
   });
 
-  it("localeToCountry는 ja→JP, 나머지는 KR (P2 전까지 지역 목록이 KR·JP 뿐)", () => {
+  it("resolveBirthPlace: 그 외는 타임존만, 경도 null", () => {
+    expect(resolveBirthPlace({ country: "OTHER", timeZone: "Europe/London" })).toEqual({
+      timeZone: "Europe/London",
+      longitude: null,
+    });
+  });
+
+  it("resolveBirthPlace: 없는 지역은 null", () => {
+    expect(resolveBirthPlace({ country: "KR", regionId: "atlantis" })).toBeNull();
+  });
+
+  it("regionLabel: ko 는 한국어, 나머지는 현지 표기", () => {
+    const ny = findRegion("US", "ny")!;
+    expect(regionLabel(ny, "ko")).toBe("뉴욕");
+    expect(regionLabel(ny, "en")).toBe("New York");
+    expect(regionLabel(ny, "ja")).toBe("New York");
+    const tokyo = findRegion("JP", "tokyo")!;
+    expect(regionLabel(tokyo, "ja")).toBe("東京都");
+  });
+
+  it("localeToCountry: ko→KR, ja→JP, en→US, zh→CN", () => {
     expect(localeToCountry("ko")).toBe("KR");
     expect(localeToCountry("ja")).toBe("JP");
-    expect(localeToCountry("en")).toBe("KR");
-    expect(localeToCountry("zh")).toBe("KR");
+    expect(localeToCountry("en")).toBe("US");
+    expect(localeToCountry("zh")).toBe("CN");
   });
 });
