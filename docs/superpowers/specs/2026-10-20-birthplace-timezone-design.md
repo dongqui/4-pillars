@@ -142,12 +142,14 @@ ja 사용자가 미국 주를 고르면 영어로 보인다 — P3 가 라벨 �
 
 ```
 { country: "KR" | "JP" | "US" | "CN", regionId: string }   // 지역 목록에 있어야 한다
-{ country: "OTHER", timeZone: string }                      // Intl.supportedValuesOf("timeZone") 에 있어야 한다
+{ country: <ISO alpha-2>, timeZone: string }               // 패키지가 아는 나라이고, 타임존이 그 나라 목록에 있어야 한다
 ```
 
-`null` 도 받는다(시간 모름일 때 퍼널이 보낸다. 옛 드래프트도 그렇다). 없는 지역·타임존은 400.
+`null` 도 받는다(시간 모름일 때 퍼널이 보낸다. 옛 드래프트도 그렇다). 없는 지역·국가·타임존은 400. 지역 목록이 있는
+네 나라를 타임존 모양으로 보내는 것도 400(지역이 경도를 준다). 구분은 `"regionId" in bp`.
 
-`FunnelData.birthPlace` 도 같은 두 모양 `| null`. `Country` 타입은 `"KR" | "JP" | "US" | "CN" | "OTHER"`.
+`FunnelData.birthPlace` 도 같은 두 모양 `| null`. `RegionCountry` 타입은 `"KR" | "JP" | "US" | "CN"`, 그 밖의 나라는 문자열 코드.
+서버 ICU 가 모르는 새 타임존(패키지가 tz 데이터보다 앞설 때)은 `countryTimeZones` 가 걸러 고를 수도 저장할 수도 없다.
 
 ### 6. 엔진 입력
 
