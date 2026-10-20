@@ -53,6 +53,9 @@ export async function handleCreateProfile(
   const body: CreateProfileBody = {
     ...d,
     time: d.timeKnown ? d.time : null,
+    // 출생지는 시계 시각을 해석하는 값이라 시간을 모르면 뜻이 없다 — 퍼널에서 고른 뒤
+    // 시간 모름으로 되돌린 잔재가 행에 남지 않게 같이 정리한다.
+    birthPlace: d.timeKnown ? d.birthPlace : null,
     isLeapMonth: d.calendar === "lunar" ? d.isLeapMonth : false,
   };
 

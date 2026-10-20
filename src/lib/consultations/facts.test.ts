@@ -12,7 +12,7 @@ const profile: ProfileRow = {
   birth: { year: 1990, month: 10, day: 25 },
   timeKnown: true,
   time: { hour: 15, minute: 20 },
-  birthPlace: { country: "KR", regionId: "seoul" },
+  birthPlace: { country: "KR", regionId: "seoul", timeZone: "Asia/Seoul", longitude: 126.98 },
   trueSolar: true,
   createdAt: "2026-07-31T00:00:00.000Z",
   isUnlocked: false,

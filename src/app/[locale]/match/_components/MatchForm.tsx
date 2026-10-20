@@ -15,6 +15,8 @@ import { PersonSelect } from "./PersonSelect";
 import { RelationPicker } from "./RelationPicker";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { useLocale } from "@/i18n/client";
+import { localeToCountry } from "@/lib/regions";
+import { preferredTimeZone } from "@/components/TimeZoneSelect";
 import { localePath } from "@/i18n/path";
 
 /** 지금 열려 있는 것 — 목록이든 폼이든 한 번에 하나다. 두 칸이 동시에 펼쳐지면
@@ -140,7 +142,12 @@ export function MatchForm({
     setFormError(null);
     // "나" 는 켠 채로, "상대" 는 끈 채로 — 내 사주는 남기려고 넣는 것이고
     // 상대는 한 번 보고 마는 경우가 흔하다(시안의 기본값).
-    setDraft({ ...emptyDraft, saved: slot === "me" });
+    setDraft({
+      ...emptyDraft,
+      saved: slot === "me",
+      country: localeToCountry(locale),
+      timeZone: preferredTimeZone(localeToCountry(locale)),
+    });
   }
 
   function updateDraft(patch: Partial<Draft>) {

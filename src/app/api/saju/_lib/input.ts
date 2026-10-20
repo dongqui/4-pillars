@@ -1,4 +1,4 @@
-import type { BirthInput, Gender } from "@/lib/saju-core";
+import { isValidTimeZone, type BirthInput, type Gender } from "@/lib/saju-core";
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -14,6 +14,15 @@ export interface ParsedRequest {
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
+}
+
+/** hour/minute 가 어느 시계인지. 없으면 엔진이 Asia/Seoul 로 본다. */
+function parseTimeZone(v: unknown): string | undefined {
+  if (v === undefined) return undefined;
+  if (typeof v !== "string" || !isValidTimeZone(v)) {
+    throw new ValidationError("timeZone은 IANA 타임존 이름이어야 합니다");
+  }
+  return v;
 }
 
 function intInRange(v: unknown, min: number, max: number, field: string): number {
@@ -63,6 +72,7 @@ export function parseRequest(raw: unknown): ParsedRequest {
     gender,
     isLeapMonth: raw.isLeapMonth === true ? true : undefined,
     longitude: typeof raw.longitude === "number" ? raw.longitude : undefined,
+    timeZone: parseTimeZone(raw.timeZone),
     applyTimeCorrection:
       typeof raw.applyTimeCorrection === "boolean" ? raw.applyTimeCorrection : undefined,
   };
