@@ -20,12 +20,18 @@ describe("upsertUser", () => {
     expect(result).toEqual({ id: "7" });
     expect(calls[0].sql).toContain("INSERT INTO users");
     expect(calls[0].sql).toContain("ON CONFLICT (provider, provider_user_id) DO UPDATE");
-    expect(calls[0].values).toEqual(["google", "g-1", "a@g.com", "지민", "http://img"]);
+    expect(calls[0].values).toEqual(["google", "g-1", "a@g.com", "지민", "http://img", "ko"]);
+  });
+  it("locale 을 저장하고 로그인마다 덮어쓴다", async () => {
+    const { client, calls } = fakeClient([{ id: 1 }]);
+    await upsertUser({ provider: "google", providerUserId: "g", locale: "ja" }, client);
+    expect(calls[0].values.at(-1)).toBe("ja");
+    expect(calls[0].sql).toMatch(/locale\s+= EXCLUDED\.locale/);
   });
   it("선택 필드는 null로 바인딩", async () => {
     const { client, calls } = fakeClient([{ id: 9 }]);
     await upsertUser({ provider: "kakao", providerUserId: "k-2" }, client);
-    expect(calls[0].values).toEqual(["kakao", "k-2", null, null, null]);
+    expect(calls[0].values).toEqual(["kakao", "k-2", null, null, null, "ko"]);
   });
 });
 

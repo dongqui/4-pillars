@@ -53,7 +53,7 @@ describe("completeOAuth", () => {
     const result = await completeOAuth(PROVIDERS.google, baseParams, d);
     expect(result.provider).toBe("google");
     expect(result.redirectTo).toBe("/ko/report");
-    expect(upserts[0]).toEqual({ provider: "google", providerUserId: "g-1", email: "a@g.com", displayName: "지민", avatarUrl: undefined });
+    expect(upserts[0]).toEqual({ provider: "google", providerUserId: "g-1", email: "a@g.com", displayName: "지민", avatarUrl: undefined, locale: "ko" });
     expect(await decodeSession(result.sessionToken)).toEqual({ userId: "42", provider: "google" });
     expect(result.userId).toBe("42");
   });

@@ -83,6 +83,7 @@ export async function POST(req: NextRequest) {
     providerUserId: config.id,
     email: config.email,
     displayName: REVIEW_DISPLAY_NAME,
+    locale,
   });
 
   const promoted = await promoteDraft(req.cookies.get(DRAFT_COOKIE)?.value ?? null, user.id, {

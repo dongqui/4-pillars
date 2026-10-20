@@ -78,6 +78,7 @@ export async function completeOAuth(
     email: profile.email,
     displayName: profile.displayName,
     avatarUrl: profile.avatarUrl,
+    locale: deps.locale,
   });
 
   const sessionToken = await encodeSession({ userId: user.id, provider: p.id });

@@ -105,6 +105,7 @@ describe("POST /api/auth/review-login", () => {
       providerUserId: "pgreview",
       email: "guest@example.com",
       displayName: "심사용 계정",
+      locale: "ko",
     });
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe(`${ORIGIN}/ko/home`);
