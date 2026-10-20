@@ -116,6 +116,24 @@ describe("타임존", () => {
     expect(c.solar).toEqual({ year: 2020, month: 3, day: 10, hour: 16, minute: 30 });
   });
 
+  it("타임존만 주고 경도를 안 주면 보정하지 않는다 — 서울 자오선으로 보정하면 14시간 틀린다", () => {
+    const c = buildChart({
+      year: 2020, month: 1, day: 1, hour: 10, minute: 0, gender: male, timeZone: "America/New_York",
+    });
+    expect(c.hour?.korean).toBe(expectHour(2020, 1, 1, 10, 0));
+  });
+
+  it("도쿄 00:59 (139.69): 옛 만세력은 분 자리 올림을 빼먹어 자시였다 — 진태양시 01:18 축시가 맞다", () => {
+    // 만세력의 보정은 분이 음수일 때만 60 을 더하고, 60 을 넘어도 시로 올리지 않았다.
+    // 동경 135° 동쪽(일본 대부분)은 이 교정으로 분 ≥ 41 출생의 시주가 바뀐다.
+    const c = buildChart({
+      year: 1990, month: 5, day: 15, hour: 0, minute: 59, gender: male,
+      timeZone: "Asia/Tokyo", longitude: 139.69,
+    });
+    expect(c.hour?.korean).toBe(expectHour(1990, 5, 15, 1, 18));
+    expect(c.hour?.branch).toBe("축");
+  });
+
   it("시간이 없으면 타임존과 무관하게 입력 날짜로 센다", () => {
     const c = buildChart({
       year: 2020, month: 1, day: 1, gender: male, timeZone: "America/New_York", longitude: -74.01,

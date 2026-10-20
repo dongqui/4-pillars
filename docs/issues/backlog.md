@@ -84,13 +84,18 @@ P2(`docs/superpowers/specs/2026-10-20-birthplace-timezone-design.md`)가 구조�
 
 **7-1. 원국이 바뀐 프로필의 저장 산출물 (2026-10-20 추가)**
 
-P2 가 서머타임·UTC+8:30 시기를 IANA 데이터로 반영하면서 한국 1948~1961·1987~1988, 일본 1948~1951 출생(시간 있음)의 시주가 바뀐다 — 교정이지만, 리포트 본문은 `chart_key` 캐시라 새 원국으로 다시 만들어지는 반면 `flows`·`matches`·상담은 프로필 id 에 매여 저장된 LLM 본문이 옛 원국으로 남는다. 한 페이지 안에서 기둥(새 원국)과 본문(옛 원국)이 어긋날 수 있다. 몇 명인지 모르고 다시 만들면 이용권·LLM 비용이 들어 P2 에서는 손대지 않았다. 영향 행 수:
+P2 로 시주가 바뀌는 기존 프로필이 두 부류 있다. (1) 서머타임·UTC+8:30 시기를 IANA 데이터로 반영하면서 한국 1948~1961·1987~1988, 일본 1948~1951 출생(시간 있음). (2) 동경 135° 동쪽(도쿄 등 일본 대부분) 출생 — 만세력의 보정이 분 ≥ 60 을 시로 올리지 않던 버그가 교정돼 분 ≥ 41(도쿄) 출생의 시주가 한 시진 뒤로 옮겨진다. 둘 다 교정이지만, 리포트 본문은 `chart_key` 캐시라 새 원국으로 다시 만들어지는 반면 `flows`·`matches`·상담은 프로필 id 에 매여 저장된 LLM 본문이 옛 원국으로 남는다. 한 페이지 안에서 기둥(새 원국)과 본문(옛 원국)이 어긋날 수 있다. 몇 명인지 모르고 다시 만들면 이용권·LLM 비용이 들어 P2 에서는 손대지 않았다. 영향 행 수:
 
 ```sql
 SELECT count(*) FROM profiles
 WHERE time_known AND deleted_at IS NULL
-  AND (birth_time_zone IS NULL OR birth_time_zone IN ('Asia/Seoul', 'Asia/Tokyo'))
-  AND ((birth_year BETWEEN 1948 AND 1961) OR (birth_year BETWEEN 1987 AND 1988));
+  AND (
+    -- (1) 서머타임·UTC+8:30 시기
+    ((birth_time_zone IS NULL OR birth_time_zone IN ('Asia/Seoul', 'Asia/Tokyo'))
+      AND ((birth_year BETWEEN 1948 AND 1961) OR (birth_year BETWEEN 1987 AND 1988)))
+    -- (2) 동경 135° 동쪽 (P2 이전 JP 행은 경도 컬럼이 없어 국가로 잡는다)
+    OR (birth_country = 'JP' AND (birth_longitude IS NULL OR birth_longitude > 135))
+  );
 ```
 
 수가 작으면 해당 프로필의 `flows`·`matches`·상담을 무효화하고 다시 만들게 하는 쪽이 간단하다.

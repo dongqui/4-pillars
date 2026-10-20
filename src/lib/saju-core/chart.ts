@@ -111,14 +111,19 @@ export function buildPillars(input: PillarsInput): Pillars {
   // 년·월·일주는 **시계 날짜**(사용자가 입력한 그 날짜), 시주만 진태양시.
   //
   // 만세력의 경도 보정은 KST 시계 전제라 60분 넘는 보정(뉴욕 ≈ 14시간)에서 깨진다.
-  // 그래서 보정은 여기서 하고 만세력에는 보정을 끈 채 시각만 넘긴다. 한국·일본
-  // (UTC+9) 입력은 만세력 보정 `시계 − round((135 − 경도) × 4)분` 과 분 단위까지 같다.
+  // 그래서 보정은 여기서 하고 만세력에는 보정을 끈 채 시각만 넘긴다. 한국(경도 < 135)
+  // 입력은 만세력 보정 `시계 − round((135 − 경도) × 4)분` 과 분 단위까지 같다. 동경 135°
+  // 동쪽(일본 대부분)은 만세력이 분 ≥ 60 을 시로 안 올리던 버그가 여기서 교정된다.
   const minute = input.minute ?? 0;
   const instant = zonedToUtc({ year, month, day, hour: input.hour, minute }, input.timeZone ?? "Asia/Seoul");
   const kst = new Date(instant.getTime() + 9 * 3600_000);
 
+  // 보정 기본값: 타임존은 줬는데 경도가 없으면 끈다 — 서울 자오선(127)으로 보정하면
+  // 뉴욕이 14시간 틀린다. 둘 다 없는 입력(P2 이전 행·옛 호출자)은 지금처럼 서울로 센다.
+  const correct =
+    input.applyTimeCorrection ?? (input.longitude !== undefined || input.timeZone === undefined);
   let hourTime = { hour: input.hour, minute };
-  if (input.applyTimeCorrection ?? true) {
+  if (correct) {
     const correction = Math.round((135 - (input.longitude ?? 127)) * 4);
     const lmt = new Date(kst.getTime() - correction * 60_000);
     hourTime = { hour: lmt.getUTCHours(), minute: lmt.getUTCMinutes() };
