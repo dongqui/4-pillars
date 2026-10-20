@@ -32,7 +32,7 @@
 | # | 하위 프로젝트 | 내용 | 의존 | 스펙 |
 |---|---|---|---|---|
 | P1 | 로케일 기반 | `Locale` 타입, `app/[locale]/` 라우팅과 proxy 판별, 사전 인프라, `<html lang>`·폰트, 언어별 포맷터, 링크·리디렉션 접두사, 언어 전환기, `users.locale`. 번역 본문은 없고 틀만 | 없음 | `2026-10-20-i18n-foundation-design.md` — **완료, main 머지 2026-10-20 (`4c0b7fa`)** |
-| P2 | 출생지·타임존 | 출생 입력에 IANA 타임존. 시계 날짜로 일주, 진태양시로 시주(보정은 saju-core 에서, 만세력은 보정 끔). 출생지 UI 를 국가(전 세계 콤보박스, `countries-and-timezones`)→지역(KR·JP·US·CN)/타임존으로. `profiles` 에 타임존·경도 컬럼(0059·0060). ja 스킵이 서울로 떨어지던 `docs/issues/backlog.md` 7번 해소 | 없음 | `2026-10-20-birthplace-timezone-design.md` — 구현 완료 2026-10-20, 머지 대기 |
+| P2 | 출생지·타임존 | 출생 입력에 IANA 타임존. 시계 날짜로 일주, 진태양시로 시주(보정은 saju-core 에서, 만세력은 보정 끔). 출생지 UI 를 국가(전 세계 콤보박스, `countries-and-timezones`)→지역(KR·JP·US·CN)/타임존으로. `profiles` 에 타임존·경도 컬럼(0059·0060). ja 스킵이 서울로 떨어지던 `docs/issues/backlog.md` 7번 해소 | 없음 | `2026-10-20-birthplace-timezone-design.md` — **완료, main 머지 2026-10-21 (`24feea0`)** |
 | P3 | UI 카피 추출·번역 | 약 4,800줄을 라우트별 네임스페이스로 옮기고 ja/en/zh 번역. 엔진 표시명(천간·오행·십성·60캐릭터·관계 문구) 포함. 라우트별 세션으로 병렬 가능 | P1 | 미작성 |
 | P4 | LLM 파이프라인 언어별 | 시스템 프롬프트·섹션 지시문·예시·머리말·축 라벨을 언어별로. 해석 캐시 4개 테이블 PK 에 `locale`, 상담에도 `locale`. `[사실]` 블록은 한자 간지로 통일. 언어별 모델 선택(일본어 품질 평가) | P1 | 미작성 |
 | P5 | Paddle 결제 | 결제 공급자 추상화(주문·확정·웹훅·환불), Paddle 오버레이 체크아웃, 통화별 가격표, `purchases` 에 provider·currency, 환불 탭 분기. 시장 매핑: ko→KRW/KCP, ja→JPY, en→USD, zh→확인 필요(Paddle 의 중국 본토 지원 범위) | P1 | 미작성 |
