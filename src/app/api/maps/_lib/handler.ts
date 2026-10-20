@@ -5,7 +5,7 @@ import {
   type MapPersonRow,
   type MapRow,
 } from "@/lib/maps/store";
-import { dayPillarOf, toMapPerson } from "@/app/map/_lib/to-map-people";
+import { dayPillarOf, toMapPerson } from "@/app/[locale]/map/_lib/to-map-people";
 
 export interface AddDeps {
   findMap: () => Promise<MapRow | null>;

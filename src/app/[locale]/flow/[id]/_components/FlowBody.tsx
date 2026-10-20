@@ -9,9 +9,9 @@ import {
   type OverviewContent,
   type ProseContent,
 } from "@/app/api/flows/_lib/sections";
-import { InfoCard } from "@/app/report/_components/InfoCard";
-import { NoteCard } from "@/app/report/_components/NoteCard";
-import { SectionHeadingRaw } from "@/app/report/_components/SectionHeading";
+import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";
+import { NoteCard } from "@/app/[locale]/report/_components/NoteCard";
+import { SectionHeadingRaw } from "@/app/[locale]/report/_components/SectionHeading";
 import type { FlowSectionView } from "../_lib/to-flow-view";
 import { NO_PIVOT_COPY } from "../_lib/v2-sections";
 import { MonthTimeline } from "./MonthTimeline";

@@ -129,7 +129,7 @@ describe("handleCreateOrder", () => {
 
   it("모바일 착지 주소는 쿼리 없이 나간다 — 포트원이 paymentId/code 를 붙이고, 복귀 경로는 쿠키다", async () => {
     const r = await handleCreateOrder(body, deps());
-    expect(r.body).toMatchObject({ redirectUrl: "https://saju.example/checkout/complete" });
+    expect(r.body).toMatchObject({ redirectUrl: "https://saju.example/api/payments/return" });
   });
 
   it("복귀 경로는 착지 주소가 아니라 next 로 따로 나간다 — 라우트가 쿠키로 심는다", async () => {

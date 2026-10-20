@@ -1,4 +1,14 @@
+import type { Locale } from "@/i18n/locales";
+
 export type Country = "KR" | "JP";
+
+/**
+ * 언어 → 출생지 기본 국가. P2(출생지·타임존) 전까지의 임시 규칙 — 지역 목록이 KR·JP 뿐이라
+ * en·zh 도 KR 로 둔다.
+ */
+export function localeToCountry(locale: Locale): Country {
+  return locale === "ja" ? "JP" : "KR";
+}
 
 export interface Region {
   /** 안정적 식별자 */

@@ -7,7 +7,7 @@ import { getBalance } from "@/lib/tickets/wallet";
 import { PaymentComplete } from "../_components/PaymentComplete";
 
 /**
- * 결제 완료 연출이 머무는 자리. /checkout/complete 가 승인을 끝낸 뒤 여기로 보낸다.
+ * 결제 완료 연출이 머무는 자리. /api/payments/return 이 승인을 끝낸 뒤 여기로 보낸다.
  *
  * 승인을 여기서 하지 않는 이유: 이 화면은 새로고침·뒤로가기로 다시 그려질 수 있다.
  * 돈을 잡는 일은 한 번만 지나가는 라우트 핸들러에 두고, 여기는 이미 확정된 결과를

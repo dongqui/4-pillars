@@ -6,6 +6,8 @@ import { CHECKOUT_NEXT_COOKIE } from "@/lib/payments/order";
 import { findOrderByPaymentId } from "@/lib/payments/store";
 import { safeNextPath } from "@/lib/nav/next-param";
 import { isUserCancel } from "@/lib/payments/cancel";
+import { localePath } from "@/i18n/path";
+import { getLocale } from "@/i18n/server";
 
 /** backTo 에 이미 쿼리가 있으면 &, 없으면 ? 로 이어 붙인다 — 실패 리다이렉트가 공유한다. */
 function withErrorMarker(backTo: string): string {
@@ -28,16 +30,19 @@ function withErrorMarker(backTo: string): string {
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const q = req.nextUrl.searchParams;
+  // 이 자리는 언어와 무관한 URL 하나다. 사용자를 보낼 화면의 언어는 proxy 가
+  // locale 쿠키에서 얹은 헤더로 읽는다.
+  const locale = await getLocale();
 
   // ⚠️ 쿠키 값도 다시 safeNextPath 에 통과시킨다. 주소창으로 이 자리에 직접 닿을 수
   // 있고, 쿠키는 우리가 심었다는 보장이 브라우저 쪽에 없다.
   const next = safeNextPath(req.cookies.get(CHECKOUT_NEXT_COOKIE)?.value);
   // 실패하면 충전 화면으로 되돌린다 — 복귀 경로는 그대로 들고 간다.
-  const backTo = `/checkout?next=${encodeURIComponent(next)}`;
+  const backTo = localePath(locale, `/checkout?next=${encodeURIComponent(next)}`);
 
   /** 어디로 가든 쓰고 버릴 쿠키는 여기서 지운다. */
   const go = (path: string): NextResponse => {
-    const res = NextResponse.redirect(new URL(path, req.nextUrl.origin));
+    const res = NextResponse.redirect(new URL(localePath(locale, path), req.nextUrl.origin));
     res.cookies.delete(CHECKOUT_NEXT_COOKIE);
     return res;
   };
@@ -74,7 +79,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   } catch (e) {
     // 조회 장애면 웹훅이 뒤이어 확정한다. 사용자를 충전 화면으로 돌려보내면
     // 잔액이 이미 올라가 있는 경우 화면이 그 값을 보여준다.
-    console.error("[/checkout/complete] 확정 실패", e);
+    console.error("[/api/payments/return] 확정 실패", e);
   }
 
   if (!ok) return go(withErrorMarker(backTo));

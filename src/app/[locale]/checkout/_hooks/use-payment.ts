@@ -77,7 +77,7 @@ export function usePayment(next: string) {
             : await PortOne.requestPayment({ ...base, payMethod: "CARD" });
 
         // 모바일은 여기까지 오지 않는다 — 결제창이 페이지를 떠났고,
-        // 돌아올 때는 /checkout/complete 가 받는다.
+        // 돌아올 때는 /api/payments/return 이 받는다.
         // code 가 있으면 실패다. 사용자가 결제창을 닫아도 이 갈래로 오는데, 그건
         // 오류가 아니다 — 문구 없이 버튼만 다시 눌리게 둔다.
         if (res && isUserCancel(res)) {

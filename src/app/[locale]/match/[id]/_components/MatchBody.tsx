@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { MatchInterpretation } from "@/app/api/matches/_lib/sections";
 import type { RelationInput } from "@/lib/matches/relation-types";
-import { SectionHeadingRaw } from "@/app/report/_components/SectionHeading";
-import { CardGrid } from "@/app/report/_components/CardGrid";
-import { InfoCard } from "@/app/report/_components/InfoCard";
-import { NoteCard } from "@/app/report/_components/NoteCard";
+import { SectionHeadingRaw } from "@/app/[locale]/report/_components/SectionHeading";
+import { CardGrid } from "@/app/[locale]/report/_components/CardGrid";
+import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";
+import { NoteCard } from "@/app/[locale]/report/_components/NoteCard";
 import { matchSectionHeadings, type SectionHeadingView } from "../_lib/to-section-headings";
 
 const SECTION = "mt-[72px]";

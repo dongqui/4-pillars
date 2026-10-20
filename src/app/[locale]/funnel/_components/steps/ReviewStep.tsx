@@ -2,12 +2,13 @@
 
 import { useFunnel } from "../../_context/FunnelContext";
 import { formatCalendarLabel, formatTime } from "../../_lib/date";
-import { getLocale } from "../../_lib/locale";
+import { useLocale } from "@/i18n/client";
 import { findRegion } from "@/lib/regions";
 import { StepHeading } from "../StepHeading";
 
 export function ReviewStep() {
   const { data } = useFunnel();
+  const locale = useLocale();
 
   const rows: { k: string; v: string }[] = [
     { k: "이름", v: data.name.trim() || "-" },
@@ -39,7 +40,7 @@ export function ReviewStep() {
     let placeLabel = "출생지 모름";
     if (bp) {
       const r = findRegion(bp.country, bp.regionId);
-      if (r) placeLabel = getLocale() === "ja" ? r.ja : r.ko;
+      if (r) placeLabel = locale === "ja" ? r.ja : r.ko;
     }
     rows.push({ k: "출생지", v: placeLabel });
   }

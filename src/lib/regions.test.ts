@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   getRegions,
   findRegion,
+  localeToCountry,
   resolveLongitude,
   DEFAULT_REGION_ID,
 } from "./regions";
@@ -32,5 +33,12 @@ describe("regions", () => {
   it("resolveLongitude는 null이면 국가 기본 경도를 반환한다", () => {
     expect(resolveLongitude(null, "KR")).toBe(126.98); // seoul
     expect(resolveLongitude(null, "JP")).toBe(139.69); // tokyo
+  });
+
+  it("localeToCountry는 ja→JP, 나머지는 KR (P2 전까지 지역 목록이 KR·JP 뿐)", () => {
+    expect(localeToCountry("ko")).toBe("KR");
+    expect(localeToCountry("ja")).toBe("JP");
+    expect(localeToCountry("en")).toBe("KR");
+    expect(localeToCountry("zh")).toBe("KR");
   });
 });

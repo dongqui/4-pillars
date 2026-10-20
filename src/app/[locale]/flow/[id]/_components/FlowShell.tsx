@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import type { FlowRow } from "@/lib/flows/store";
-import { formatPeriod } from "@/app/flow/_lib/to-confirm";
+import { formatPeriod } from "@/app/[locale]/flow/_lib/to-confirm";
 
 /**
  * 헤더 + 본문 조립. MatchShell 과 같은 이유로 헤더는 즉시 그려져야 한다 —

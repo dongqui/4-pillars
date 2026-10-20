@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 import type { PublicDomain, PublicFlowReportV2 } from "@/app/api/flows/_lib/v2/presentation";
-import { InfoCard } from "@/app/report/_components/InfoCard";
-import { NoteCard } from "@/app/report/_components/NoteCard";
+import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";
+import { NoteCard } from "@/app/[locale]/report/_components/NoteCard";
 import { CTA, DISCLAIMER, NO_PIVOT_COPY, REFERENCE_COPY, V2_SECTIONS, monthAnchor } from "../_lib/v2-sections";
 import { monthRange } from "../_lib/current-month";
 import { MonthTimelineV2 } from "./MonthTimelineV2";

@@ -121,7 +121,9 @@ export async function handleCreateOrder(
       currency: "CURRENCY_KRW",
       // 모바일은 결제창이 페이지를 떠난다. 돌아올 자리를 여기서 정한다.
       // 쿼리는 싣지 않는다 — 포트원이 자기 쿼리를 붙이고, 복귀 경로는 쿠키로 간다.
-      redirectUrl: `${origin}/checkout/complete`,
+      // 언어와 무관하게 하나다: 기계 간 약속은 언어를 모른다. 언어는 확정 뒤 보낼
+      // 화면에만 필요하고, 그건 복귀 핸들러가 locale 쿠키에서 읽는다.
+      redirectUrl: `${origin}/api/payments/return`,
       customer: { fullName, email },
     },
   };

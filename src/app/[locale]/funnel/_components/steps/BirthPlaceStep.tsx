@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useFunnel } from "../../_context/FunnelContext";
-import { getLocale, localeToCountry } from "../../_lib/locale";
-import { getRegions, DEFAULT_REGION_ID, type Region } from "@/lib/regions";
+import { useLocale } from "@/i18n/client";
+import { getRegions, DEFAULT_REGION_ID, localeToCountry, type Region } from "@/lib/regions";
 import { StepHeading } from "../StepHeading";
 
 export function BirthPlaceStep() {
   const { data, update } = useFunnel();
-  const locale = getLocale();
+  const locale = useLocale();
   const country = localeToCountry(locale);
   const regions = useMemo(() => getRegions(country), [country]);
   const [q, setQ] = useState("");
