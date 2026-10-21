@@ -1,0 +1,27 @@
+import { describe, it, expect } from "vitest";
+import { hangulLeaves } from "./parity";
+import { messages as common } from "./common";
+
+/**
+ * ko 외 사전에 한글이 남아 있으면 번역이 빠진 것이다. 한자(甲·五行)는 통과한다.
+ * 네임스페이스가 늘면 여기 한 줄 추가한다 — 자동 수집을 하지 않는 이유는 import 목록이
+ * 곧 "번역이 끝난 네임스페이스" 의 명시적 선언이기 때문이다.
+ */
+const NAMESPACES = { common } as const;
+
+const NON_KO = ["ja", "en", "zh"] as const;
+
+describe("ko 외 사전에 한글이 없다", () => {
+  for (const [name, m] of Object.entries(NAMESPACES)) {
+    for (const l of NON_KO) {
+      it(`${name}.${l}`, () => {
+        expect(hangulLeaves(m[l])).toEqual([]);
+      });
+    }
+  }
+
+  // 스펙 §4 "단계 사이의 스텁": D1 이 채우면 it 으로 바꾼다.
+  it.todo("saju — D1 전까지 ko 폴백");
+  it.todo("characters — D1 전까지 ko 폴백");
+  it.todo("relations — D1 전까지 ko 폴백");
+});

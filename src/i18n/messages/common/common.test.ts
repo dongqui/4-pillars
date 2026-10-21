@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { LOCALES } from "@/i18n/locales";
 import { messages, t } from "./index";
 import { ko } from "./ko";
-import { emptyLeaves, keyTree } from "../parity";
+import { emptyLeaves, expectParity, keyTree } from "../parity";
 
 describe("common 사전", () => {
   it("네 언어의 키 트리가 ko 와 같다", () => {
@@ -18,5 +18,24 @@ describe("common 사전", () => {
     expect(t("ja").localeName).toBe("日本語");
     expect(t("en").back).toBe("Back");
     expect(t("ko")).toBe(ko);
+  });
+});
+
+describe("common 용어표와 공용 낱말", () => {
+  it("용어표는 네 언어가 같은 키를 가진다", () => {
+    expectParity(messages);
+    expect(t("ko").terms.dayMaster).toBe("일간");
+    expect(t("en").terms.tenGod.비견).toBe("Friend");
+  });
+
+  it("이용권 n장은 언어별 복수형을 안다", () => {
+    expect(t("ko").tickets(3)).toBe("이용권 3장");
+    expect(t("en").tickets(1)).toBe("1 ticket");
+    expect(t("en").tickets(2)).toBe("2 tickets");
+  });
+
+  it("생년월일 라벨은 시각이 없으면 '시간 모름' 을 붙인다", () => {
+    expect(t("ko").birthLabel("1990년 4월 5일", null)).toBe("1990년 4월 5일 · 시간 모름");
+    expect(t("ko").birthLabel("1990년 4월 5일", "오전 7:20")).toBe("1990년 4월 5일 · 오전 7:20");
   });
 });
