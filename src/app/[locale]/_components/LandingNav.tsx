@@ -1,14 +1,18 @@
 import { Link } from "@/i18n/Link";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/landing";
 import { AppBrand } from "@/components/AppBrand";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UserMenu } from "./UserMenu";
 
 interface LandingNavProps {
+  locale: Locale;
   /** 로그인하지 않았으면 null. 이름은 page.tsx 에서 폴백까지 끝내고 넘어온다. */
   displayName: string | null;
 }
 
-export function LandingNav({ displayName }: LandingNavProps) {
+export function LandingNav({ locale, displayName }: LandingNavProps) {
+  const m = t(locale).nav;
   return (
     <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/[.82] backdrop-blur-md">
       <div className="mx-auto flex h-[60px] max-w-[1120px] items-center justify-between gap-3.5 px-5 md:h-[68px] md:px-8">
@@ -25,13 +29,13 @@ export function LandingNav({ displayName }: LandingNavProps) {
                 href="/login"
                 className="rounded-[10px] px-3.5 py-2 text-[14.5px] font-medium text-slate-600 hover:bg-slate-100"
               >
-                로그인
+                {m.login}
               </Link>
               <Link
                 href="/funnel?step=name"
                 className="whitespace-nowrap rounded-xl bg-accent px-[18px] py-2.5 text-[14.5px] font-semibold text-white hover:bg-accent-700"
               >
-                시작하기
+                {m.start}
               </Link>
             </>
           ) : (
@@ -46,7 +50,7 @@ export function LandingNav({ displayName }: LandingNavProps) {
                 href="/home"
                 className="ml-2.5 hidden whitespace-nowrap rounded-xl bg-accent px-[18px] py-2.5 text-[14.5px] font-semibold text-white hover:bg-accent-700 md:inline-block"
               >
-                내 사주 보기
+                {m.mySaju}
               </Link>
               <UserMenu displayName={displayName} />
             </>

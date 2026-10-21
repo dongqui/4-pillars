@@ -1,7 +1,9 @@
 import { test, expect } from "vitest";
 import { getPackage } from "@/lib/payments/pricing";
 import { FEATURE_IDS } from "@/lib/tickets/features";
-import { MENU_ITEMS, TICKET_PRICE_LABEL, formatWon } from "./catalog";
+import { TICKET_PRICE_LABEL, catalog, formatWon } from "./catalog";
+
+const MENU_ITEMS = catalog("ko");
 
 test("가격은 t1 패키지에서 파생된다 — 랜딩에 숫자를 따로 적지 않는다", () => {
   expect(TICKET_PRICE_LABEL).toBe(formatWon(getPackage("t1").amount));

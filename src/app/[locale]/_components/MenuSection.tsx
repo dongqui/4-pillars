@@ -1,5 +1,7 @@
 import { Link } from "@/i18n/Link";
-import { MENU_ITEMS, TICKET_PRICE_LABEL, type MenuItem } from "../_lib/catalog";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/landing";
+import { TICKET_PRICE_LABEL, catalog, type MenuItem } from "../_lib/catalog";
 
 const CARD =
   "flex items-start justify-between gap-4 rounded-[18px] border border-slate-100 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-[transform,box-shadow] duration-200";
@@ -27,29 +29,28 @@ function Body({ item }: { item: MenuItem }) {
  * 항목도 가격도 _lib/catalog.ts 가 결제·이용권 표에서 파생시킨다 — 여기서
  * 문자열로 적으면 가격을 올릴 때 랜딩만 옛값으로 남는다.
  */
-export function MenuSection() {
+export function MenuSection({ locale }: { locale: Locale }) {
+  const m = t(locale).menu;
   return (
     <section id="menu" className="mx-auto max-w-[1120px] px-5 py-[clamp(56px,8vw,88px)] md:px-8">
       <div className="text-center">
         <h2 className="mb-3.5 text-[clamp(28px,4vw,46px)] font-bold tracking-[-0.035em] [text-wrap:balance]">
-          무료로 시작해서, 하나씩 {TICKET_PRICE_LABEL}
+          {m.title(TICKET_PRICE_LABEL)}
         </h2>
         <p className="mb-[46px] text-[clamp(16px,2vw,18px)] text-slate-400 [text-wrap:pretty]">
-          캐릭터는 무료. 구독도 패키지도 없이, 알고 싶은 것만 하나씩 열어보세요.
+          {m.lead}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MENU_ITEMS.map((item) => (
-          <Link key={item.title} href={item.href} className={`${CARD} ${HOVER}`}>
+        {catalog(locale).map((item) => (
+          <Link key={item.href} href={item.href} className={`${CARD} ${HOVER}`}>
             <Body item={item} />
           </Link>
         ))}
       </div>
 
-      <p className="mt-[34px] text-center text-sm text-slate-400">
-        열어본 내용은 언제든 다시 보실 수 있어요.
-      </p>
+      <p className="mt-[34px] text-center text-sm text-slate-400">{m.note}</p>
     </section>
   );
 }

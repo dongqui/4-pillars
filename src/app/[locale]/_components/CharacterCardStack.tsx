@@ -4,6 +4,8 @@ import { CharacterCard } from "@/components/character-card/CharacterCard";
 import { MOBILE_MAX, useViewportWidth } from "@/components/useViewportWidth";
 import { CHARACTER_KEYS } from "@/lib/saju-core/data/characters-60";
 import type { Character } from "@/lib/saju-core/character";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/landing";
 
 interface Props {
   /** 왼쪽 뒤 · 앞 · 오른쪽 뒤 순서의 세 장 */
@@ -20,6 +22,7 @@ interface Props {
  */
 export function CharacterCardStack({ cards }: Props) {
   const vw = useViewportWidth();
+  const m = t(useLocale()).cardStack;
   const mobile = vw < MOBILE_MAX;
 
   // 시안: 앞장 330 · 뒷장 300 · 뒷장을 좌우로 62px 씩 민다(모바일은 그만큼 좁힌다).
@@ -58,7 +61,7 @@ export function CharacterCardStack({ cards }: Props) {
         <span className="font-mono tracking-[0.04em] text-slate-500">
           {front.id + 1} / {CHARACTER_KEYS.length}
         </span>
-        <span>{CHARACTER_KEYS.length}가지 중 한 장</span>
+        <span>{m.oneOf(CHARACTER_KEYS.length)}</span>
       </div>
     </div>
   );

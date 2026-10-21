@@ -1,14 +1,21 @@
 import { Link } from "@/i18n/Link";
-import { characterOf } from "@/lib/saju-core/character";
+import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/landing";
+import { characterView } from "@/i18n/messages/characters";
+import { characterById } from "@/lib/saju-core/character";
 import { CharacterCardStack } from "./CharacterCardStack";
 
 /**
  * 시안이 세워 둔 세 장. 오행이 겹치지 않아 서피스 색이 서로 다르게 보인다
  * (화 · 목 · 금). 가운데 앞장은 시안과 같은 갑자다.
  */
-const STACK = [characterOf("병", "인"), characterOf("갑", "자"), characterOf("신", "미")] as const;
+// 60갑자 순번: 병인=2 · 갑자=0 · 신미=7 (characterById 의 id 는 갑자가 0).
+const STACK = [characterById(2), characterById(0), characterById(7)] as const;
 
-export function CharacterSection() {
+export function CharacterSection({ locale }: { locale: Locale }) {
+  const m = t(locale).character;
+  const cards = STACK.map((c) => characterView(locale, c));
   return (
     <section
       id="character"
@@ -18,26 +25,25 @@ export function CharacterSection() {
         <div className="flex flex-col items-center gap-[clamp(32px,4vw,56px)] md:grid md:grid-cols-2">
           <div className="min-w-0">
             <h2 className="mb-[18px] text-[clamp(28px,4vw,46px)] font-bold leading-[1.14] tracking-[-0.035em]">
-              60가지 중,
+              {m.title1}
               <br />
-              나를 닮은 한 장
+              {m.title2}
             </h2>
             <p className="mb-8 max-w-[450px] text-[17px] leading-[1.65] text-slate-500 [text-wrap:pretty]">
-              태어난 날을 기준으로 만들어지는 60가지 기본 조합을 프로젝트 사주의 언어로 풀어냅니다.
-              내가 가진 기질과 강점, 놓치기 쉬운 면까지 한 장에 담았어요.
+              {m.body}
             </p>
             <div className="flex flex-wrap items-center gap-3.5">
               <Link
                 href="/funnel?step=name"
                 className="rounded-[13px] bg-accent px-6 py-3.5 text-[15.5px] font-semibold text-white hover:bg-accent-700"
               >
-                내 캐릭터 확인하기
+                {m.cta}
               </Link>
-              <span className="text-sm font-bold text-wood-ink">무료</span>
+              <span className="text-sm font-bold text-wood-ink">{common(locale).free}</span>
             </div>
           </div>
 
-          <CharacterCardStack cards={[STACK[0], STACK[1], STACK[2]]} />
+          <CharacterCardStack cards={[cards[0], cards[1], cards[2]]} />
         </div>
       </div>
     </section>

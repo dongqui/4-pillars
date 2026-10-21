@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { isLocale } from "@/i18n/locales";
 import { localePath } from "@/i18n/path";
@@ -15,16 +15,17 @@ import { FooterCta } from "./_components/FooterCta";
  */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  if (await getSession() && isLocale(locale)) redirect(localePath(locale, "/home"));
+  if (!isLocale(locale)) notFound();
+  if (await getSession()) redirect(localePath(locale, "/home"));
 
   return (
     <div className="flex-1">
-      <LandingNav displayName={null} />
-      <Hero displayName={null} />
-      <CharacterSection />
-      <MenuSection />
-      <TrustSection />
-      <FooterCta displayName={null} />
+      <LandingNav locale={locale} displayName={null} />
+      <Hero locale={locale} displayName={null} />
+      <CharacterSection locale={locale} />
+      <MenuSection locale={locale} />
+      <TrustSection locale={locale} />
+      <FooterCta locale={locale} displayName={null} />
     </div>
   );
 }

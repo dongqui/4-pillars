@@ -64,16 +64,6 @@ const PERMANENT: readonly string[] = [
 // 단계별 — 옮기면 지운다.
 const PENDING: readonly string[] = [
   // A — 이 계획이 지운다
-  "src/app/[locale]/_components/CharacterCardStack.tsx",
-  "src/app/[locale]/_components/CharacterSection.tsx",
-  "src/app/[locale]/_components/FooterCta.tsx",
-  "src/app/[locale]/_components/Hero.tsx",
-  "src/app/[locale]/_components/LandingNav.tsx",
-  "src/app/[locale]/_components/MenuSection.tsx",
-  "src/app/[locale]/_components/ReportPreview.tsx",
-  "src/app/[locale]/_components/TrustSection.tsx",
-  "src/app/[locale]/_components/UserMenu.tsx",
-  "src/app/[locale]/_lib/catalog.ts",
   "src/app/[locale]/funnel/_components/CalculatingScreen.tsx",
   "src/app/[locale]/funnel/_components/FunnelFooter.tsx",
   "src/app/[locale]/funnel/_components/FunnelLayout.tsx",
