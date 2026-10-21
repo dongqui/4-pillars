@@ -11,7 +11,7 @@ const base: ProfileRow = {
   birth: { year: 1990, month: 2, day: 20 },
   timeKnown: true,
   time: { hour: 4, minute: 30 },
-  birthPlace: { country: "KR", regionId: "busan" },
+  birthPlace: { country: "KR", regionId: "busan", timeZone: "Asia/Seoul", longitude: 129.08 },
   trueSolar: true,
   createdAt: "2026-07-31T00:00:00.000Z",
   isUnlocked: false,
@@ -32,24 +32,29 @@ describe("toBirthInput", () => {
     });
   });
 
-  it("출생지가 있으면 그 지역 대표 경도를 쓴다", () => {
-    // 부산 = 129.08 (src/lib/regions.ts)
+  it("출생지가 있으면 저장된 타임존·경도를 그대로 넘기고 보정을 켠다", () => {
+    const input = toBirthInput(base);
+    expect(input.timeZone).toBe("Asia/Seoul");
+    expect(input.applyTimeCorrection).toBe(true);
+    // 부산 = 129.08 — 지역 목록이 아니라 행이 든 값이다
     expect(toBirthInput(base).longitude).toBe(129.08);
   });
 
-  // 퍼널은 브라우저 로케일로 국가 기본값을 골랐지만 서버에는 그 정보가 없고
-  // 저장된 프로필에도 남아 있지 않다. saju-core 기본값(127, 서울)에 맡긴다.
-  it("출생지를 건너뛴 프로필은 longitude 를 넘기지 않는다", () => {
-    expect(toBirthInput({ ...base, birthPlace: null }).longitude).toBeUndefined();
+  it("그 외 국가(경도 null)는 타임존만 넘기고 보정을 끈다", () => {
+    const input = toBirthInput({
+      ...base,
+      birthPlace: { country: "GB", regionId: null, timeZone: "Europe/London", longitude: null },
+    });
+    expect(input.timeZone).toBe("Europe/London");
+    expect(input.longitude).toBeUndefined();
+    expect(input.applyTimeCorrection).toBe(false);
   });
 
-  it("모르는 지역·국가면 longitude 를 넘기지 않는다", () => {
-    expect(
-      toBirthInput({ ...base, birthPlace: { country: "KR", regionId: "atlantis" } }).longitude,
-    ).toBeUndefined();
-    expect(
-      toBirthInput({ ...base, birthPlace: { country: "US", regionId: "hawaii" } }).longitude,
-    ).toBeUndefined();
+  it("P2 이전의 null 출생지는 타임존·경도를 안 넘기고 보정은 그대로 둔다 — 엔진이 서울(127)로 센다", () => {
+    const input = toBirthInput({ ...base, birthPlace: null });
+    expect(input.timeZone).toBeUndefined();
+    expect(input.longitude).toBeUndefined();
+    expect(input.applyTimeCorrection).toBe(true);
   });
 
   it("시간을 모르면 hour·minute 이 undefined — 시주가 생기지 않는다", () => {

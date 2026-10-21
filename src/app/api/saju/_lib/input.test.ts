@@ -32,6 +32,19 @@ describe("parseRequest", () => {
     expect(input.isLeapMonth).toBe(true);
   });
 
+  it("timeZone 을 통과시킨다", () => {
+    const { input } = parseRequest({ ...valid, timeZone: "America/New_York" });
+    expect(input.timeZone).toBe("America/New_York");
+  });
+
+  it("timeZone 미입력은 undefined", () => {
+    expect(parseRequest(valid).input.timeZone).toBeUndefined();
+  });
+
+  it("해석할 수 없는 timeZone 은 거부", () => {
+    expect(() => parseRequest({ ...valid, timeZone: "Mars/Olympus" })).toThrow(ValidationError);
+  });
+
   it.each([
     ["본문이 객체가 아님", null],
     ["이름 누락", { ...valid, name: "" }],

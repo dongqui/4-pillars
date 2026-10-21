@@ -40,6 +40,8 @@ const dbRow = {
   birth_minute: 20,
   birth_country: "KR",
   birth_region_id: "seoul",
+  birth_time_zone: "Asia/Seoul",
+  birth_longitude: 126.98,
   true_solar: true,
   created_at: "2026-07-31T00:00:00.000Z",
   is_unlocked: false,
@@ -72,7 +74,7 @@ describe("toProfileRow", () => {
       birth: { year: 1990, month: 10, day: 25 },
       timeKnown: true,
       time: { hour: 15, minute: 20 },
-      birthPlace: { country: "KR", regionId: "seoul" },
+      birthPlace: { country: "KR", regionId: "seoul", timeZone: "Asia/Seoul", longitude: 126.98 },
       trueSolar: true,
       createdAt: "2026-07-31T00:00:00.000Z",
       isUnlocked: false,
@@ -95,8 +97,73 @@ describe("toProfileRow", () => {
   });
 
   it("출생지를 건너뛴 행은 birthPlace 가 null", () => {
-    const row = toProfileRow({ ...dbRow, birth_country: null, birth_region_id: null });
+    const row = toProfileRow({
+      ...dbRow,
+      birth_country: null,
+      birth_region_id: null,
+      birth_time_zone: null,
+      birth_longitude: null,
+    });
     expect(row.birthPlace).toBeNull();
+  });
+
+  it("타임존 컬럼이 없는 옛 행은 country/region_id 로 역산한다", () => {
+    const row = toProfileRow({
+      ...dbRow,
+      birth_country: "JP",
+      birth_region_id: "tokyo",
+      birth_time_zone: null,
+      birth_longitude: null,
+    });
+    expect(row.birthPlace).toEqual({
+      country: "JP",
+      regionId: "tokyo",
+      timeZone: "Asia/Tokyo",
+      longitude: 139.69,
+    });
+  });
+
+  it("역산할 수 없는 옛 행(빠진 regionId)은 birthPlace null", () => {
+    const row = toProfileRow({
+      ...dbRow,
+      birth_country: "JP",
+      birth_region_id: "gone",
+      birth_time_zone: null,
+      birth_longitude: null,
+    });
+    expect(row.birthPlace).toBeNull();
+  });
+
+  it("타임존 컬럼이 있으면 지역 목록보다 저장된 값이 우선이다", () => {
+    const row = toProfileRow({
+      ...dbRow,
+      birth_country: "JP",
+      birth_region_id: "gone",
+      birth_time_zone: "Asia/Tokyo",
+      birth_longitude: 139.69,
+    });
+    expect(row.birthPlace).toEqual({
+      country: "JP",
+      regionId: "gone",
+      timeZone: "Asia/Tokyo",
+      longitude: 139.69,
+    });
+  });
+
+  it("타임존 모양 행(지역 목록 없는 나라)은 regionId·longitude 가 null", () => {
+    const row = toProfileRow({
+      ...dbRow,
+      birth_country: "GB",
+      birth_region_id: null,
+      birth_time_zone: "Europe/London",
+      birth_longitude: null,
+    });
+    expect(row.birthPlace).toEqual({
+      country: "GB",
+      regionId: null,
+      timeZone: "Europe/London",
+      longitude: null,
+    });
   });
 });
 
@@ -163,13 +230,13 @@ describe("createProfile", () => {
     expect(await createProfile("7", newProfile, client)).toEqual({ id: "42" });
 
     expect(calls[1].sql).toContain("INSERT INTO profiles");
-    // 15개 위치 바인딩 전부를 컬럼 순서대로 고정한다 — toContain(null)처럼 위치를
+    // 17개 위치 바인딩 전부를 컬럼 순서대로 고정한다 — toContain(null)처럼 위치를
     // 안 가리면 birth_hour/birth_country 같은 컬럼이 뒤바뀌어도 테스트가 안 잡는다.
     // 순서는 store.ts의 INSERT 컬럼 목록과 동일하다:
     // user_id, name, gender, calendar, is_leap_month,
     // birth_year, birth_month, birth_day,
     // time_known, birth_hour, birth_minute,
-    // birth_country, birth_region_id, true_solar, kind
+    // birth_country, birth_region_id, birth_time_zone, birth_longitude, true_solar, kind
     expect(calls[1].values).toEqual([
       "7",
       "이정숙",
@@ -184,9 +251,39 @@ describe("createProfile", () => {
       null,
       null,
       null,
+      null,
+      null,
       true,
       "saved",
     ]);
+  });
+
+  it("지역 출생지는 타임존·경도를 풀어서 같이 적는다", async () => {
+    const { client, calls } = fakeClient([{ n: 1 }], [{ id: 43 }]);
+    await createProfile(
+      "7",
+      { ...newProfile, timeKnown: true, time: { hour: 9, minute: 0 }, birthPlace: { country: "JP", regionId: "tokyo" } },
+      client,
+    );
+    expect(calls[1].values.slice(11, 15)).toEqual(["JP", "tokyo", "Asia/Tokyo", 139.69]);
+  });
+
+  it("그 외 출생지는 타임존만 적고 지역·경도는 null", async () => {
+    const { client, calls } = fakeClient([{ n: 1 }], [{ id: 44 }]);
+    await createProfile(
+      "7",
+      { ...newProfile, timeKnown: true, time: { hour: 9, minute: 0 }, birthPlace: { country: "GB", timeZone: "Europe/London" } },
+      client,
+    );
+    expect(calls[1].values.slice(11, 15)).toEqual(["GB", null, "Europe/London", null]);
+  });
+
+  it("지역 목록에 없는 출생지는 INSERT 하지 않고 던진다", async () => {
+    const { client, calls } = fakeClient([{ n: 1 }], [{ id: 45 }]);
+    await expect(
+      createProfile("7", { ...newProfile, birthPlace: { country: "KR", regionId: "atlantis" } }, client),
+    ).rejects.toThrow("알 수 없는 출생지");
+    expect(calls).toHaveLength(1);
   });
 
   it("한도에 도달하면 ProfileLimitError 를 던지고 INSERT 하지 않는다", async () => {

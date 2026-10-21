@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import type { Country } from "@/lib/regions";
+import type { BirthPlaceInput } from "@/lib/regions";
 
 export type Gender = "male" | "female";
 export type Calendar = "solar" | "lunar";
@@ -14,7 +14,8 @@ export interface FunnelData {
   birth: { y: number; m: number; d: number } | null;
   timeKnown: boolean;
   time: { h: number; m: number } | null;
-  birthPlace: { country: Country; regionId: string } | null;
+  /** 시간을 알면 항상 값이 있다(잘 모르겠어요 = 국가 대표 지역). 시간 모름이면 null. */
+  birthPlace: BirthPlaceInput | null;
   trueSolar: boolean;
 }
 

@@ -46,6 +46,18 @@ function baseDeps(over: Partial<Parameters<typeof handleCreateProfile>[1]> = {})
 }
 
 describe("handleCreateProfile", () => {
+  // 퍼널에서 출생지를 고른 뒤 뒤로 가 시간 모름으로 바꾸면 FunnelData.birthPlace 가 남아
+  // 본문에 실린다. time 을 timeKnown 으로 정리하는 것과 같은 자리에서 같이 정리한다 —
+  // 타임존 없이는 뜻이 없는 값이 행에 남지 않게.
+  it("시간 모름이면 birthPlace 도 null 로 정리한다", async () => {
+    const create = okCreate();
+    await handleCreateProfile(
+      { ...validBody, timeKnown: false, time: null },
+      baseDeps({ create }),
+    );
+    expect(create.mock.calls[0][1].birthPlace).toBeNull();
+  });
+
   // 계정의 첫 저장 프로필이 "나" 가 된다. 이 호출이 빠지면 primary 가 영영 null 로
   // 남고, 상담·지도가 다시 휴리스틱(최신 / 가장 오래된 것)으로 물러선다.
   it("저장한 프로필이면 '나' 후보로 올린다", async () => {

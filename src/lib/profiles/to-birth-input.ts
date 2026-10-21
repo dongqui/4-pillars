@@ -1,11 +1,5 @@
 import type { BirthInput } from "@/lib/saju-core";
-import { findRegion, type Country } from "@/lib/regions";
 import type { ProfileRow } from "./store";
-
-/** ProfileRow.birthPlace.country 는 DB 에서 온 string 이라 좁혀서 쓴다. */
-function toCountry(v: string): Country | null {
-  return v === "KR" || v === "JP" ? v : null;
-}
 
 /**
  * toBirthInput 이 실제로 읽는 필드만 묶는다. ReportSubject(익명 드래프트 포함)와
@@ -17,12 +11,14 @@ export type BirthInputSource = Pick<
 >;
 
 /**
- * 저장된 프로필을 사주 계산 입력으로 되돌린다.
- * 퍼널의 toBirthInput(FunnelData 기준)과 나란한 자리 — 이쪽은 DB 행 기준이다.
+ * 저장된 프로필을 사주 계산 입력으로 되돌린다. 리포트·궁합·흐름·상담이 전부 이 길을 지난다.
+ *
+ * 출생지는 행이 든 타임존·경도를 그대로 넘긴다 — 지역 목록을 다시 보지 않는다.
+ * - "그 외" 국가(경도 null): 타임존만 넘기고 보정을 끈다. 시계 시각이 그대로 시주다.
+ * - null(P2 이전에 건너뛴 행): 아무것도 안 넘긴다. 엔진이 지금처럼 Asia/Seoul·서울(127)로 센다.
  */
 export function toBirthInput(profile: BirthInputSource): BirthInput {
   const { birth, time, birthPlace } = profile;
-  const country = birthPlace ? toCountry(birthPlace.country) : null;
 
   return {
     year: birth.year,
@@ -33,12 +29,8 @@ export function toBirthInput(profile: BirthInputSource): BirthInput {
     calendar: profile.calendar,
     isLeapMonth: profile.calendar === "lunar" ? profile.isLeapMonth : undefined,
     gender: profile.gender,
-    // 출생지를 건너뛴(또는 모르는 지역인) 프로필은 경도를 남기지 않는다 —
-    // saju-core 가 기본값 127(서울)을 쓴다. 퍼널은 브라우저 로케일로 국가
-    // 기본값을 골랐지만 서버에는 그 정보가 없다.
-    longitude: country && birthPlace
-      ? findRegion(country, birthPlace.regionId)?.lon
-      : undefined,
-    applyTimeCorrection: profile.trueSolar,
+    timeZone: birthPlace?.timeZone,
+    longitude: birthPlace?.longitude ?? undefined,
+    applyTimeCorrection: profile.trueSolar && !(birthPlace && birthPlace.longitude === null),
   };
 }

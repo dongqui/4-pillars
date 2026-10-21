@@ -1,5 +1,6 @@
 import type { CreateProfileBody } from "@/lib/profiles/input";
-import type { ProfileRow } from "@/lib/profiles/store";
+import type { ProfileRow, StoredBirthPlace } from "@/lib/profiles/store";
+import { resolveBirthPlace, type BirthPlaceInput } from "@/lib/regions";
 
 /**
  * 리포트 한 장을 만드는 데 필요한 값. 저장된 프로필과 아직 계정이 없는 익명 드래프트가
@@ -27,7 +28,22 @@ export function draftToSubject(draft: CreateProfileBody): ReportSubject {
     isLeapMonth: draft.isLeapMonth,
     birth: draft.birth,
     time: draft.timeKnown ? draft.time : null,
-    birthPlace: draft.birthPlace,
+    birthPlace: draft.birthPlace ? toStoredBirthPlace(draft.birthPlace) : null,
     trueSolar: draft.trueSolar,
+  };
+}
+
+/**
+ * 드래프트의 출생지(고른 것)를 DB 행이 드는 모양(푼 것)으로. createProfile 이 저장할 때
+ * 하는 계산과 같다 — 로그인 전후로 타임존·경도가 달라지면 안 된다.
+ * 지역 목록에서 사라진 regionId 면 null(toProfileRow 의 역산 실패와 같다).
+ */
+function toStoredBirthPlace(bp: BirthPlaceInput): StoredBirthPlace | null {
+  const resolved = resolveBirthPlace(bp);
+  if (!resolved) return null;
+  return {
+    country: bp.country,
+    regionId: "regionId" in bp ? bp.regionId : null,
+    ...resolved,
   };
 }

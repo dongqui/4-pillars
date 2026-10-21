@@ -1,4 +1,5 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { isRegionCountry, resolveBirthPlace, type BirthPlaceInput } from "@/lib/regions";
 
 // 재수출 — store.test.ts 를 비롯한 기존 import 경로를 깨지 않는다.
 export type { SqlClient };
@@ -61,9 +62,11 @@ export interface ProfileRow {
   timeKnown: boolean;
   /** timeKnown 이 false 면 항상 null */
   time: { hour: number; minute: number } | null;
-  /** 출생지를 건너뛰면 null. toBirthInput 이 이 경우 longitude 를 넘기지 않아
-   *  saju-core 기본값 127(서울)이 쓰인다 — 국가 기본 경도로 물러서지 않는다. */
-  birthPlace: { country: string; regionId: string } | null;
+  /**
+   * 저장된 출생지. null 은 시간을 몰라 출생지를 안 물었거나, P2(2026-10-20) 이전에
+   * 건너뛴 행 — 엔진이 Asia/Seoul·서울 경도로 센다.
+   */
+  birthPlace: StoredBirthPlace | null;
   trueSolar: boolean;
   createdAt: string;
   /** entitlements 조인에서 파생 — 이 프로필의 전체 리포트에 이용권을 쓴 적이 있으면 true. */
@@ -81,7 +84,49 @@ export interface ProfileRow {
   deletedAt: string | null;
 }
 
-export type CreateProfileInput = Omit<ProfileRow, "id" | "createdAt" | "isUnlocked" | "deletedAt">;
+/**
+ * 행이 직접 드는 타임존·경도. 지역 목록이 개정돼도 저장된 값이 우선이다.
+ * country/regionId 는 화면 라벨용. "그 외" 는 regionId·longitude 가 null(보정 없음).
+ */
+export interface StoredBirthPlace {
+  country: string;
+  regionId: string | null;
+  timeZone: string;
+  longitude: number | null;
+}
+
+/** 생성 입력. 출생지는 사용자가 고른 모양(BirthPlaceInput)으로 받고 createProfile 이 푼다. */
+export type CreateProfileInput = Omit<
+  ProfileRow,
+  "id" | "createdAt" | "isUnlocked" | "deletedAt" | "birthPlace"
+> & { birthPlace: BirthPlaceInput | null };
+
+/**
+ * DB 행의 출생지 컬럼 → StoredBirthPlace.
+ * 타임존 컬럼이 있으면 그대로(P2 이후 행). 없으면 country/region_id 로 지역 목록에서
+ * 역산한다(P2 이전 행). 역산도 안 되면 null — 엔진이 서울로 센다.
+ */
+function toStoredBirthPlace(r: Record<string, unknown>): StoredBirthPlace | null {
+  const country = r.birth_country;
+  const regionId = r.birth_region_id;
+  const timeZone = r.birth_time_zone;
+  const longitude = r.birth_longitude;
+  if (typeof country !== "string") return null;
+
+  if (typeof timeZone === "string") {
+    return {
+      country,
+      regionId: typeof regionId === "string" ? regionId : null,
+      timeZone,
+      longitude: typeof longitude === "number" ? longitude : null,
+    };
+  }
+
+  if (typeof regionId !== "string" || !isRegionCountry(country)) return null;
+  const resolved = resolveBirthPlace({ country, regionId });
+  return resolved ? { country, regionId, ...resolved } : null;
+}
+
 
 /**
  * kind 컬럼 → ProfileKind.
@@ -103,8 +148,6 @@ export function toProfileRow(r: Record<string, unknown>): ProfileRow {
   const timeKnown = r.time_known === true;
   const hour = r.birth_hour;
   const minute = r.birth_minute;
-  const country = r.birth_country;
-  const regionId = r.birth_region_id;
 
   return {
     id: String(r.id),
@@ -122,10 +165,7 @@ export function toProfileRow(r: Record<string, unknown>): ProfileRow {
       timeKnown && typeof hour === "number" && typeof minute === "number"
         ? { hour, minute }
         : null,
-    birthPlace:
-      typeof country === "string" && typeof regionId === "string"
-        ? { country, regionId }
-        : null,
+    birthPlace: toStoredBirthPlace(r),
     trueSolar: r.true_solar === true,
     createdAt: String(r.created_at),
     isUnlocked: r.is_unlocked === true,
@@ -273,17 +313,25 @@ export async function createProfile(
     if (count >= MAX_TEMP_PROFILES) throw new CounterpartLimitError();
   }
 
+  // 출생지는 고른 것(국가·지역 또는 타임존)과 푼 것(타임존·경도)을 같이 적는다 —
+  // 지역 목록이 바뀌어도 이 행의 계산은 흔들리지 않는다. 스키마가 이미 거른 입력이라
+  // 여기서 못 푸는 건 프로그래밍 오류다.
+  const bp = input.birthPlace;
+  const resolved = bp ? resolveBirthPlace(bp) : null;
+  if (bp && !resolved) throw new Error("createProfile: 알 수 없는 출생지");
+
   const rows = await client`
     INSERT INTO profiles (
       user_id, name, gender, calendar, is_leap_month,
       birth_year, birth_month, birth_day,
       time_known, birth_hour, birth_minute,
-      birth_country, birth_region_id, true_solar, kind
+      birth_country, birth_region_id, birth_time_zone, birth_longitude, true_solar, kind
     ) VALUES (
       ${userId}::bigint, ${input.name}, ${input.gender}, ${input.calendar}, ${input.isLeapMonth},
       ${input.birth.year}, ${input.birth.month}, ${input.birth.day},
       ${input.timeKnown}, ${input.time?.hour ?? null}, ${input.time?.minute ?? null},
-      ${input.birthPlace?.country ?? null}, ${input.birthPlace?.regionId ?? null}, ${input.trueSolar},
+      ${bp?.country ?? null}, ${bp && "regionId" in bp ? bp.regionId : null},
+      ${resolved?.timeZone ?? null}, ${resolved?.longitude ?? null}, ${input.trueSolar},
       ${input.kind}
     )
     RETURNING id

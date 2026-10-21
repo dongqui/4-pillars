@@ -62,6 +62,11 @@ export function BirthDateStep() {
         }
         className="mb-[18px] md:mb-5 md:max-w-[240px]"
       />
+      {data.calendar === "lunar" && (
+        <p className="-mt-2 mb-4 text-xs text-slate-500">
+          음력은 한국 음력 기준이에요. 중국 음력과 드물게 하루 다를 수 있어요.
+        </p>
+      )}
       <PickerField
         value={birth ? formatDate(birth) : null}
         placeholder="생년월일 선택"

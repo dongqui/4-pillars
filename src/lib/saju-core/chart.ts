@@ -7,6 +7,7 @@ import {
 } from "@fullstackfamily/manseryeok";
 import { isStem, type Stem } from "./data/stems";
 import { isBranch, type Branch } from "./data/branches";
+import { zonedToUtc } from "./time-zone";
 
 export type Gender = "male" | "female";
 
@@ -26,9 +27,14 @@ export interface BirthInput {
   /** 음력 윤달 여부 */
   isLeapMonth?: boolean;
   gender: Gender;
-  /** 경도 (기본 127, 서울) — 진태양시 보정에 사용 */
+  /**
+   * hour/minute 가 어느 시계인지 — IANA 타임존. 없으면 Asia/Seoul(기존 호출자).
+   * 서머타임·UTC+8:30 같은 역사적 규칙은 IANA 데이터를 따른다.
+   */
+  timeZone?: string;
+  /** 출생지 경도 (기본 127, 서울 근사). 시주 보정에만 쓴다 */
   longitude?: number;
-  /** 진태양시 보정 적용 (기본 true) */
+  /** 진태양시 보정 적용 (기본 true). 끄면 시계 시각이 그대로 시주다 */
   applyTimeCorrection?: boolean;
 }
 
@@ -53,7 +59,11 @@ export interface Chart {
   dayMaster: Stem;
   /** 성별 (대운 방향 결정에 사용) */
   gender: Gender;
-  /** 계산에 실제 사용된 양력 날짜 */
+  /**
+   * KST 시계 날짜·시각. 대운(luck.ts)이 이 값을 KST 시계 JD 로 절기와 비교한다.
+   * 해외 출생은 입력 날짜와 다를 수 있다(뉴욕 10:00 EST = 다음 날 00:00 KST).
+   * 시간 미입력이면 입력 양력 날짜 그대로, hour 는 null.
+   */
   solar: { year: number; month: number; day: number; hour: number | null; minute: number };
   /** 원본 라이브러리 결과 */
   raw: SajuResult;
@@ -92,26 +102,57 @@ export function buildPillars(input: PillarsInput): Pillars {
     day = solar.day;
   }
 
-  const hasHour = input.hour !== undefined;
-  const raw = calculateSaju(year, month, day, input.hour, input.minute ?? 0, {
-    longitude: input.longitude,
-    applyTimeCorrection: input.applyTimeCorrection,
+  if (input.hour === undefined) {
+    // 시간이 없으면 타임존도 뜻이 없다 — 년·월·일주는 입력(시계) 날짜로 센다.
+    const raw = calculateSaju(year, month, day);
+    return assemble(raw, null, { year, month, day, hour: null, minute: 0 });
+  }
+
+  // 년·월·일주는 **시계 날짜**(사용자가 입력한 그 날짜), 시주만 진태양시.
+  //
+  // 만세력의 경도 보정은 KST 시계 전제라 60분 넘는 보정(뉴욕 ≈ 14시간)에서 깨진다.
+  // 그래서 보정은 여기서 하고 만세력에는 보정을 끈 채 시각만 넘긴다. 한국(경도 < 135)
+  // 입력은 만세력 보정 `시계 − round((135 − 경도) × 4)분` 과 분 단위까지 같다. 동경 135°
+  // 동쪽(일본 대부분)은 만세력이 분 ≥ 60 을 시로 안 올리던 버그가 여기서 교정된다.
+  const minute = input.minute ?? 0;
+  const instant = zonedToUtc({ year, month, day, hour: input.hour, minute }, input.timeZone ?? "Asia/Seoul");
+  const kst = new Date(instant.getTime() + 9 * 3600_000);
+
+  // 보정 기본값: 타임존은 줬는데 경도가 없으면 끈다 — 서울 자오선(127)으로 보정하면
+  // 뉴욕이 14시간 틀린다. 둘 다 없는 입력(P2 이전 행·옛 호출자)은 지금처럼 서울로 센다.
+  const correct =
+    input.applyTimeCorrection ?? (input.longitude !== undefined || input.timeZone === undefined);
+  let hourTime = { hour: input.hour, minute };
+  if (correct) {
+    const correction = Math.round((135 - (input.longitude ?? 127)) * 4);
+    const lmt = new Date(kst.getTime() - correction * 60_000);
+    hourTime = { hour: lmt.getUTCHours(), minute: lmt.getUTCMinutes() };
+  }
+
+  const raw = calculateSaju(year, month, day, hourTime.hour, hourTime.minute, {
+    applyTimeCorrection: false,
   });
-
   const hour =
-    hasHour && raw.hourPillar && raw.hourPillarHanja
-      ? parsePillar(raw.hourPillar, raw.hourPillarHanja)
-      : null;
+    raw.hourPillar && raw.hourPillarHanja ? parsePillar(raw.hourPillar, raw.hourPillarHanja) : null;
 
+  return assemble(raw, hour, {
+    year: kst.getUTCFullYear(),
+    month: kst.getUTCMonth() + 1,
+    day: kst.getUTCDate(),
+    hour: kst.getUTCHours(),
+    minute: kst.getUTCMinutes(),
+  });
+}
+
+function assemble(raw: SajuResult, hour: Pillar | null, solar: Pillars["solar"]): Pillars {
   const dayPillar = parsePillar(raw.dayPillar, raw.dayPillarHanja);
-
   return {
     year: parsePillar(raw.yearPillar, raw.yearPillarHanja),
     month: parsePillar(raw.monthPillar, raw.monthPillarHanja),
     day: dayPillar,
     hour,
     dayMaster: dayPillar.stem,
-    solar: { year, month, day, hour: input.hour ?? null, minute: input.minute ?? 0 },
+    solar,
     raw,
   };
 }
