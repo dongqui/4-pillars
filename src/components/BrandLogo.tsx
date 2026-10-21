@@ -1,3 +1,8 @@
+"use client";
+
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/common";
+
 export type BrandSize = "xs" | "sm" | "md" | "lg";
 /** dark: 밝은 배경 위(어두운 박스 + 흰 막대). light: 어두운 배경 위(흰 박스 + 어두운 막대). */
 export type BrandTone = "dark" | "light";
@@ -35,6 +40,7 @@ interface BrandLogoProps {
 
 /** 마크(네 기둥) + 워드마크(PROJECT 사주). 링크가 필요하면 AppBrand 로 감싼다. */
 export function BrandLogo({ size = "md", tone = "dark", className = "" }: BrandLogoProps) {
+  const locale = useLocale();
   const s = SIZES[size];
   const barRgb = tone === "dark" ? "255, 255, 255" : "17, 24, 39";
   const opacities = BAR_OPACITY[tone];
@@ -77,7 +83,7 @@ export function BrandLogo({ size = "md", tone = "dark", className = "" }: BrandL
           PROJECT
         </span>
         <span className="font-bold" style={{ fontSize: s.name, letterSpacing: "-0.03em" }}>
-          사주
+          {t(locale).brandMark}
         </span>
       </span>
     </span>

@@ -6,7 +6,9 @@ import {
   estimateProgress,
   resolveStartedAt,
 } from "./progress";
-import { LOADING_PRESETS, LOADING_TIPS, type LoadingPresetKey } from "./presets";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/loading";
+import { loadingPresets, loadingTips, type LoadingPresetKey } from "./presets";
 
 const TICK_MS = 200;
 const TIP_MS = 4_600;
@@ -27,7 +29,11 @@ export function LoadingScreen({
   variant?: "page" | "overlay";
   title?: string;
 }) {
-  const p = LOADING_PRESETS[preset];
+  const locale = useLocale();
+  const m = t(locale);
+  const p = loadingPresets(locale)[preset];
+  const tips = loadingTips(locale);
+  const tipCount = tips.length;
   // SSR 과 첫 하이드레이션이 같게 0 에서 시작한다 — 시각은 effect 에서만 읽는다.
   const [elapsed, setElapsed] = useState(0);
   const [tip, setTip] = useState(0);
@@ -48,12 +54,12 @@ export function LoadingScreen({
     const tick = () => setElapsed(Date.now() - startedAt);
     tick();
     const t = setInterval(tick, TICK_MS);
-    const tipT = setInterval(() => setTip((i) => (i + 1) % LOADING_TIPS.length), TIP_MS);
+    const tipT = setInterval(() => setTip((i) => (i + 1) % tipCount), TIP_MS);
     return () => {
       clearInterval(t);
       clearInterval(tipT);
     };
-  }, [variant]);
+  }, [variant, tipCount]);
 
   const progress = estimateProgress(elapsed, p.expectedMs);
   const active = activeStepIndex(progress, p.steps.length);
@@ -117,7 +123,7 @@ export function LoadingScreen({
                 </span>
                 {now && <span className="ld-rise mt-0.5 block text-[13px] text-slate-400">{s.sub}</span>}
               </span>
-              {done && <span className="flex-none text-[12.5px] font-semibold text-slate-300">완료</span>}
+              {done && <span className="flex-none text-[12.5px] font-semibold text-slate-300">{m.done}</span>}
             </li>
           );
         })}
@@ -126,13 +132,13 @@ export function LoadingScreen({
       <div className="rounded-[20px] border border-slate-100 bg-white px-[22px] py-5 shadow-[0_1px_3px_rgba(17,24,39,.04)]">
         <div className="mb-2.5 flex items-center gap-2">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
-          <span className="text-[12px] font-bold tracking-[0.04em] text-accent">알고 계셨나요</span>
+          <span className="text-[12px] font-bold tracking-[0.04em] text-accent">{m.didYouKnow}</span>
         </div>
         <p key={tip} className="ld-rise m-0 min-h-[51px] text-[15px] leading-[1.7] text-slate-700 [text-wrap:pretty]">
-          {LOADING_TIPS[tip]}
+          {tips[tip]}
         </p>
         <div aria-hidden className="mt-3.5 flex gap-[5px]">
-          {LOADING_TIPS.map((_, i) => (
+          {tips.map((_, i) => (
             <span
               key={i}
               className={`h-1.5 rounded-full transition-all duration-300 ${

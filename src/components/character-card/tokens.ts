@@ -1,4 +1,4 @@
-import type { Element } from "@/lib/saju-core/data/stems";
+import type { Element, YinYang } from "@/lib/saju-core/data/stems";
 
 /**
  * 카드 표면 전용 오행 토큰 (B24 확정값).
@@ -36,3 +36,6 @@ export function mix(from: string, to: string, t: number): string {
   const b = channels(to);
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 }
+
+/** 음양 글리프. 카드는 글자(陽·陰)만 보여주고 언어를 모른다. */
+export const YIN_YANG_HANJA: Record<YinYang, string> = { 양: "陽", 음: "陰" };

@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/Link";
 import type { PersonOption } from "@/lib/profiles/option";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/picker";
 import { Chevron } from "./Chevron";
 
 interface Props {
@@ -31,6 +33,7 @@ interface Props {
  * 받는다. SubjectSelect 는 router.replace 로, 흐름 선택 화면은 useState 로 받는다.
  */
 export function PersonPicker({ people, selectedId, onPick, trailing }: Props) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -137,7 +140,7 @@ export function PersonPicker({ people, selectedId, onPick, trailing }: Props) {
               <span aria-hidden className="text-[16px] font-normal leading-none">
                 +
               </span>
-              새 프로필 추가
+              {t(locale).addProfile}
             </Link>
           </div>
         </div>

@@ -2,6 +2,8 @@
 
 import { useCallback, useId, useRef } from "react";
 import { Button } from "@/components/Button";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/common";
 
 interface Props {
   title: string;
@@ -21,6 +23,7 @@ interface Props {
  * 포커스 트랩, 바깥 inert, Esc 를 브라우저가 해준다.
  */
 export function PickerSheet({ title, onConfirm, onCancel, children }: Props) {
+  const locale = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -58,7 +61,7 @@ export function PickerSheet({ title, onConfirm, onCancel, children }: Props) {
         fullWidth
         className="mt-4 rounded-[14px] py-[15px] text-base shadow-none"
       >
-        확인
+        {t(locale).confirm}
       </Button>
     </dialog>
   );

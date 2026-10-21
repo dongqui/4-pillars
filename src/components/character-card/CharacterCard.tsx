@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Character } from "@/lib/saju-core/character";
-import { CARD_LIGHT_ACCENTS, CARD_TONES, mix, rgba } from "./tokens";
+import { CARD_LIGHT_ACCENTS, CARD_TONES, YIN_YANG_HANJA, mix, rgba } from "./tokens";
 
 /**
  * 60캐릭터 카드 — 랜딩 스택 · 리빌 · 홈이 모두 이 하나를 쓴다 (B24).
@@ -56,7 +56,7 @@ export function CharacterCard({ character, w = 400, zoomW, light = false }: Char
   const surface = light ? "#fff" : tone.surface;
 
   // 장면명은 항상 한 줄이다. 줄바꿈 대신 글자 수로 크기를 한 단계 내린다.
-  const sceneSize = scene.name.length <= 9 ? 84 : 72;
+  const sceneSize = [...scene.name].length <= 9 ? 84 : 72;
 
   const glow: CSSProperties = {
     position: "absolute",
@@ -150,7 +150,7 @@ export function CharacterCard({ character, w = 400, zoomW, light = false }: Char
                   color: light ? "#94A3B8" : "rgba(255,255,255,.5)",
                 }}
               >
-                {family.yinYang === "양" ? "陽" : "陰"} · {tone.hanja}
+                {YIN_YANG_HANJA[family.yinYang]} · {tone.hanja}
               </span>
             </div>
             <div
