@@ -1,10 +1,11 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import type { TitledText } from "../_lib/report-content";
 
-export function StrengthsSection({ items }: { items: TitledText[] }) {
+export function StrengthsSection({ locale, items }: { locale: Locale; items: TitledText[] }) {
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="strengths" />
+      <SectionHeading locale={locale} section="strengths" />
       <div className="border border-slate-200 rounded-2xl overflow-hidden">
         {items.map((item, i) => (
           <div

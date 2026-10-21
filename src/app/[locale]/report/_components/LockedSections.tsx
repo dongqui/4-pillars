@@ -6,6 +6,7 @@ import { Link } from "@/i18n/Link";
 import { useLocale } from "@/i18n/client";
 import { loginHref } from "@/lib/nav/next-param";
 import { useUnlock } from "../_hooks/use-unlock";
+import { t } from "@/i18n/messages/report";
 
 export function LockedSections({
   sections,
@@ -35,13 +36,14 @@ export function LockedSections({
 
   const { unlock, status, error } = useUnlock(profileId);
   const locale = useLocale();
+  const m = t(locale).locked;
   const pending = status !== "idle";
 
   // 이용권을 쓰려면 계정이 있어야 한다. 비로그인에게는 이 버튼의 첫 단계가 로그인이고,
   // 로그인하는 순간 퍼널에서 맡겨둔 드래프트가 프로필로 승격된다.
   // ReportRateLimited 와 같은 값이다 — <Link> 가 /login 에 접두사를 붙인다.
   const login = loginHref("/report", locale);
-  const label = pending ? "여는 중이에요…" : "이용권 1장으로 전체 보기";
+  const label = pending ? m.opening : m.unlock;
 
   const CTA_CLASS =
     "block w-full max-w-[360px] text-base font-semibold text-white bg-accent py-4 rounded-[14px] shadow-[0_8px_20px_rgba(37,99,235,.28)] text-center hover:bg-accent-700 disabled:opacity-50";
@@ -52,7 +54,7 @@ export function LockedSections({
   // 아예 숨긴다 — 눌러도 아무것도 못 여는 버튼은 사용자가 오류로 읽는다.
   const cta = !isLoggedIn ? (
     <Link href={login} className={CTA_CLASS}>
-      로그인하고 전체 결과 보기
+      {m.loginCta}
     </Link>
   ) : profileId ? (
     <button type="button" onClick={unlock} disabled={pending} className={CTA_CLASS}>
@@ -74,7 +76,7 @@ export function LockedSections({
         ))}
         <div ref={inlineRef} className="mt-5 text-center flex flex-col items-center gap-3.5">
           <p className="text-[15px] text-slate-500 m-0 [text-wrap:pretty]">
-            나머지 결과가 궁금하신가요?
+            {m.question}
           </p>
           {cta}
           {error && (

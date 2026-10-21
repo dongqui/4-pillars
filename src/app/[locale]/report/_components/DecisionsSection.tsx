@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import { DECISION_AXES, axisRows } from "@/app/api/saju/_lib/sections";
 import type { DecisionsContent } from "../_lib/report-content";
@@ -6,11 +7,11 @@ import type { DecisionsContent } from "../_lib/report-content";
  * 축이 고정된 섹션이라 라벨을 화면이 들고 있지 않는다 — axes.ts 에서 읽는다.
  * 06 은 본문이 2~3문장이라 관계(09)의 두 칸 배치 대신 라벨을 본문 위에 얹는다.
  */
-export function DecisionsSection({ content }: { content: DecisionsContent }) {
+export function DecisionsSection({ locale, content }: { locale: Locale; content: DecisionsContent }) {
   const rows = axisRows(DECISION_AXES, content);
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="decisions" />
+      <SectionHeading locale={locale} section="decisions" />
       <div className="border border-slate-200 rounded-2xl overflow-hidden">
         {rows.map((row, i) => (
           <div

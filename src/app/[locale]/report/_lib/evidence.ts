@@ -1,40 +1,44 @@
 // SajuAnalysis(계산값) → 리포트 01 "근거 자세히 보기" 패널.
 // LLM 은 여기 관여하지 않는다. 숫자를 지어내지 못하게 하려고 계산값은 전부 여기서 만든다.
+// 표시명(간지 읽기·십성·강약·용신 태그)은 saju 어댑터가 그 언어로 바꾼다 — 엔진은 한국어 키로 돈다.
 
-import type { SajuAnalysis } from "@/lib/saju-core";
-import { STEMS, type Element } from "@/lib/saju-core/data/stems";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/report";
+import {
+  ELEMENT_ORDER,
+  branchName,
+  elementSlug,
+  isYang,
+  elementName,
+  stemName,
+  strengthName,
+  tenGodName,
+  yongsinTag,
+} from "@/i18n/messages/saju";
+import type { SajuAnalysis, TenGod } from "@/lib/saju-core";
+import { STEMS } from "@/lib/saju-core/data/stems";
 import { BRANCHES } from "@/lib/saju-core/data/branches";
 import type {
   ChartEvidence,
   ElementCount,
-  ElementKey,
   EvidenceTag,
   PillarCell,
   PillarColumn,
 } from "./report-content";
 
-export const EVIDENCE_DISCLAIMER =
-  "위 요소들은 개별 점수가 아니라 서로의 관계 속에서 종합적으로 해석되며, 이 리포트의 모든 결과는 이 원국 데이터를 근거로 작성되었습니다. 특정 오행이 적다는 것만으로 좋고 나쁨을 단정하지 않습니다.";
 
-const ELEMENT_KEY: Record<Element, ElementKey> = {
-  목: "wood",
-  화: "fire",
-  토: "earth",
-  금: "metal",
-  수: "water",
-};
-
-const ORDER: Element[] = ["목", "화", "토", "금", "수"];
 
 /** 화면은 시→년 순으로 읽는다 (오른쪽이 년주). */
 const SLOTS = ["hour", "day", "month", "year"] as const;
 
-export function toChartEvidence(analysis: SajuAnalysis, year: number): ChartEvidence {
+export function toChartEvidence(locale: Locale, analysis: SajuAnalysis, year: number): ChartEvidence {
   const { chart, elements, tenGods, strength, yongsin, daeun } = analysis;
+  const m = t(locale).chart;
 
   // 십성은 (자리, 천간/지지)로 찾는다
   const tenGodAt = (slot: string, kind: "stem" | "branch") =>
     tenGods.cells.find((c) => c.position === slot && c.kind === kind)?.tenGod ?? null;
+  const tenGodLabel = (g: TenGod | null) => (g === null ? "-" : tenGodName(locale, g));
 
   const pillars: PillarColumn[] = [];
   for (const slot of SLOTS) {
@@ -43,22 +47,23 @@ export function toChartEvidence(analysis: SajuAnalysis, year: number): ChartEvid
     const isDayMaster = slot === "day";
     const stem: PillarCell = {
       char: pillar.hanja[0],
-      ko: pillar.stem,
-      element: ELEMENT_KEY[STEMS[pillar.stem].element],
-      tenGod: isDayMaster ? "일간 · 我" : (tenGodAt(slot, "stem") ?? "-"),
+      reading: stemName(locale, pillar.stem),
+      element: elementSlug(STEMS[pillar.stem].element),
+      tenGod: isDayMaster ? m.dayMasterCell : tenGodLabel(tenGodAt(slot, "stem")),
     };
     const branch: PillarCell = {
       char: pillar.hanja[1],
-      ko: pillar.branch,
-      element: ELEMENT_KEY[BRANCHES[pillar.branch].element],
-      tenGod: tenGodAt(slot, "branch") ?? "-",
+      reading: branchName(locale, pillar.branch),
+      element: elementSlug(BRANCHES[pillar.branch].element),
+      tenGod: tenGodLabel(tenGodAt(slot, "branch")),
     };
     pillars.push(isDayMaster ? { slot, isDayMaster, stem, branch } : { slot, stem, branch });
   }
 
-  const max = Math.max(...ORDER.map((el) => elements.counts[el]));
-  const elementBars: ElementCount[] = ORDER.map((el) => ({
-    element: ELEMENT_KEY[el],
+  const max = Math.max(...ELEMENT_ORDER.map((el) => elements.counts[el]));
+  const elementBars: ElementCount[] = ELEMENT_ORDER.map((el) => ({
+    element: elementSlug(el),
+    name: elementName(locale, el),
     count: elements.counts[el],
     max,
   }));
@@ -71,23 +76,23 @@ export function toChartEvidence(analysis: SajuAnalysis, year: number): ChartEvid
     const pillar = chart[slot];
     if (!pillar) continue;
     for (const stem of [pillar.stem, BRANCHES[pillar.branch].mainStem]) {
-      if (STEMS[stem].yinYang === "양") yang += 1;
+      if (isYang(STEMS[stem].yinYang)) yang += 1;
       else yin += 1;
     }
   }
 
   // 태그: 신강약 · 용신 · 희신 · 개수가 많은 십성 상위 3개.
   // 신살(역마·화개 등)은 saju-core 에 계산이 없어 넣지 않는다.
-  const topTenGods = Object.entries(tenGods.distribution)
+  const topTenGods = (Object.entries(tenGods.distribution) as [TenGod, number][])
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
   const tags: EvidenceTag[] = [
-    { label: strength.level, tone: "accent" },
-    { label: `용신 · ${yongsin.yongsin}`, tone: "metal" },
-    { label: `희신 · ${yongsin.huisin}`, tone: "fire" },
+    { label: strengthName(locale, strength.level), tone: "accent" },
+    { label: yongsinTag(locale, "yongsin", yongsin.yongsin), tone: "metal" },
+    { label: yongsinTag(locale, "huisin", yongsin.huisin), tone: "fire" },
     ...topTenGods.map(([name, n]): EvidenceTag => ({
-      label: n > 1 ? `${name} ×${n}` : name,
+      label: n > 1 ? m.tagCount(tenGodName(locale, name), n) : tenGodName(locale, name),
       tone: "neutral",
     })),
   ];
@@ -98,7 +103,7 @@ export function toChartEvidence(analysis: SajuAnalysis, year: number): ChartEvid
   const age = year - chart.solar.year + 1;
   const daeunStrip = daeun.periods.map((p) => ({
     gan: p.pillarHanja,
-    age: `${p.startAge}–${p.startAge + 9}세`,
+    age: m.ageRange(p.startAge, p.startAge + 9),
     ...(age >= p.startAge && age < p.startAge + 10 ? { now: true } : {}),
   }));
 
@@ -106,9 +111,9 @@ export function toChartEvidence(analysis: SajuAnalysis, year: number): ChartEvid
     pillars,
     elements: elementBars,
     yinYang: { yang, yin },
-    strength: { level: strength.level, percent: Math.round(strength.ratio * 100) },
+    strength: { level: strengthName(locale, strength.level), percent: Math.round(strength.ratio * 100) },
     tags,
     daeunStrip,
-    disclaimer: EVIDENCE_DISCLAIMER,
+    disclaimer: m.disclaimer,
   };
 }

@@ -11,13 +11,13 @@ import { ReportBody } from "./ReportBody";
 import { sampleReport } from "../_lib/report-content.fixture";
 
 const html = renderToStaticMarkup(
-  <ReportBody content={sampleReport} access={{ isLoggedIn: true, isUnlocked: true }} />,
+  <ReportBody locale="ko" content={sampleReport} access={{ isLoggedIn: true, isUnlocked: true }} />,
 );
 
 /** 머리말이 렌더된 위치. SectionHeading 이 "no · category" 를 그대로 찍는다. */
 function headingPositions(keys: SectionKey[]) {
   return keys.map((key) => {
-    const { no, category } = sectionHeading(key);
+    const { no, category } = sectionHeading("ko", key);
     const needle = `${no} · ${category}`;
     return { needle, at: html.indexOf(needle) };
   });

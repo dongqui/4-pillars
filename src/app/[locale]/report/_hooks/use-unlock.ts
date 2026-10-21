@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/report";
 
 /** opening: 차감은 끝났고 유료 섹션을 만드는 refresh 를 기다리는 중 — 화면 전체를 로딩으로 덮는다. */
 export type UnlockStatus = "idle" | "pending" | "opening";
@@ -48,14 +49,14 @@ export function useUnlock(profileId: string | undefined) {
         router.push(localePath(locale, `/login?next=${back}`));
         return;
       }
-      if (!res.ok) throw new Error("리포트를 열지 못했습니다");
+      if (!res.ok) throw new Error(t(locale).unlockFailed);
 
       // 200 은 spent 와 already 둘 다다. 화면이 할 일은 같다 — 다시 그린다.
       setStatus("opening");
       router.refresh();
       // opening 을 풀지 않는다: refresh 가 끝나면 이 컴포넌트 자체가 사라진다.
     } catch (e) {
-      setError(e instanceof Error ? e.message : "리포트를 열지 못했습니다");
+      setError(e instanceof Error ? e.message : t(locale).unlockFailed);
       setStatus("idle");
     }
   }, [profileId, router, locale]);

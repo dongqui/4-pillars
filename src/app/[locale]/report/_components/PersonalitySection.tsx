@@ -1,17 +1,20 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import { ChartEvidence } from "./ChartEvidence";
 import type { TraitNote, ChartEvidence as ChartEvidenceData } from "../_lib/report-content";
 
 export function PersonalitySection({
+  locale,
   items,
   evidence,
 }: {
+  locale: Locale;
   items: TraitNote[];
   evidence: ChartEvidenceData;
 }) {
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="overview" />
+      <SectionHeading locale={locale} section="overview" />
       <div className="flex flex-col gap-3">
         {items.map((item, i) => (
           <div key={i} className="border border-slate-200 rounded-[14px] px-5 py-[18px]">

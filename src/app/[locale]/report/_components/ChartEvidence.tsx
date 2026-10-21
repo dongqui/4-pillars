@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/report";
 import type {
   ChartEvidence as ChartEvidenceData,
   ElementKey,
@@ -14,22 +16,13 @@ function pct(n: number, d: number): string {
   return `${d > 0 ? Math.round((n / d) * 100) : 0}%`;
 }
 
-const EL: Record<
-  ElementKey,
-  { soft: string; ink: string; bar: string; ko: string; han: string }
-> = {
-  wood: { soft: "bg-wood-soft", ink: "text-wood-ink", bar: "bg-wood", ko: "목", han: "木" },
-  fire: { soft: "bg-fire-soft", ink: "text-fire-ink", bar: "bg-fire", ko: "화", han: "火" },
-  earth: { soft: "bg-earth-soft", ink: "text-earth-ink", bar: "bg-earth", ko: "토", han: "土" },
-  metal: { soft: "bg-metal-soft", ink: "text-metal-ink", bar: "bg-metal", ko: "금", han: "金" },
-  water: { soft: "bg-water-soft", ink: "text-water-ink", bar: "bg-water", ko: "수", han: "水" },
-};
-
-const SLOT_LABEL: Record<PillarColumn["slot"], string> = {
-  hour: "시주 時",
-  day: "일주 日",
-  month: "월주 月",
-  year: "년주 年",
+/** 오행 색과 한자 글리프. 이름은 언어별이라 evidence 가 실어 온다(ElementCount.name). */
+const EL: Record<ElementKey, { soft: string; ink: string; bar: string; han: string }> = {
+  wood: { soft: "bg-wood-soft", ink: "text-wood-ink", bar: "bg-wood", han: "木" },
+  fire: { soft: "bg-fire-soft", ink: "text-fire-ink", bar: "bg-fire", han: "火" },
+  earth: { soft: "bg-earth-soft", ink: "text-earth-ink", bar: "bg-earth", han: "土" },
+  metal: { soft: "bg-metal-soft", ink: "text-metal-ink", bar: "bg-metal", han: "金" },
+  water: { soft: "bg-water-soft", ink: "text-water-ink", bar: "bg-water", han: "水" },
 };
 
 const TAG_TONE_CLASS: Record<TagTone, string> = {
@@ -41,6 +34,8 @@ const TAG_TONE_CLASS: Record<TagTone, string> = {
 
 function PillarCellBlock({ cell, ringed, marginTop }: { cell: PillarCell; ringed?: boolean; marginTop?: boolean }) {
   const el = EL[cell.element];
+  // ko 외 언어는 읽기가 글리프와 같은 한자라 읽기 줄을 빼고 오행 글자만 남긴다.
+  const sub = cell.reading === cell.char ? el.han : `${cell.reading} · ${el.han}`;
   return (
     <div
       className={`${el.soft} rounded-[10px] py-3 text-center ${marginTop ? "mt-1.5" : ""} ${
@@ -48,19 +43,17 @@ function PillarCellBlock({ cell, ringed, marginTop }: { cell: PillarCell; ringed
       }`}
     >
       <div className={`text-[clamp(24px,5vw,32px)] font-bold leading-none ${el.ink}`}>{cell.char}</div>
-      <div className={`text-[11px] font-semibold mt-1 ${el.ink}`}>
-        {cell.ko} · {el.han}
-      </div>
+      <div className={`text-[11px] font-semibold mt-1 ${el.ink}`}>{sub}</div>
     </div>
   );
 }
 
-function PillarColumnView({ column }: { column: PillarColumn }) {
+function PillarColumnView({ column, label }: { column: PillarColumn; label: string }) {
   const isDay = column.slot === "day";
   return (
     <div>
       <div className={`text-center text-xs font-semibold mb-1.5 ${isDay ? "text-accent" : "text-slate-400"}`}>
-        {SLOT_LABEL[column.slot]}
+        {label}
       </div>
       <div className={`text-center text-[11px] mb-[5px] ${isDay ? "text-accent font-semibold" : "text-slate-500"}`}>
         {column.stem.tenGod}
@@ -73,6 +66,7 @@ function PillarColumnView({ column }: { column: PillarColumn }) {
 }
 
 export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
+  const m = t(useLocale()).chart;
   const [open, setOpen] = useState(false);
   const yinYangTotal = evidence.yinYang.yang + evidence.yinYang.yin;
 
@@ -87,8 +81,8 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
         }`}
       >
         <span className="flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-[13.5px] font-semibold text-slate-600">내 사주의 근거 자세히 보기</span>
-          <span className="text-xs text-slate-400">원국 · 오행 · 십성 · 대운</span>
+          <span className="text-[13.5px] font-semibold text-slate-600">{m.toggle}</span>
+          <span className="text-xs text-slate-400">{m.toggleSub}</span>
         </span>
         <span
           className={`flex-none w-[22px] h-[22px] rounded-full text-slate-400 flex items-center justify-center text-2xl transition-transform duration-[250ms] ${
@@ -103,24 +97,24 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
       {open && (
         <div className="border border-dashed border-t-0 border-slate-300 rounded-b-xl -mt-1.5 px-[18px] pt-[26px] pb-5 bg-[#FCFDFE]">
           {/* 원국 */}
-          <div className="text-[13px] font-bold text-slate-700 mb-3.5">사주 원국 · 四柱</div>
+          <div className="text-[13px] font-bold text-slate-700 mb-3.5">{m.title}</div>
           <div className="grid grid-cols-4 gap-2">
             {evidence.pillars.map((column) => (
-              <PillarColumnView key={column.slot} column={column} />
+              <PillarColumnView key={column.slot} column={column} label={m.pillars[column.slot]} />
             ))}
           </div>
 
           {/* 오행 + 음양/강약 */}
           <div className="grid gap-4 mt-6 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
             <div className="border border-slate-100 rounded-xl py-[18px] px-5">
-              <div className="text-[13px] font-bold text-slate-700 mb-3.5">오행 분포</div>
+              <div className="text-[13px] font-bold text-slate-700 mb-3.5">{m.elements}</div>
               <div className="flex flex-col gap-[11px]">
                 {evidence.elements.map((e) => {
                   const el = EL[e.element];
                   return (
                     <div key={e.element} className="flex items-center gap-2.5">
-                      <div className={`w-10 text-[13px] font-semibold ${el.ink}`}>
-                        {el.ko} {el.han}
+                      <div className={`w-14 text-[13px] font-semibold ${el.ink}`}>
+                        {e.name === el.han ? el.han : `${e.name} ${el.han}`}
                       </div>
                       <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div className={`h-full ${el.bar}`} style={{ width: pct(e.count, e.max) }} />
@@ -135,9 +129,9 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
             <div className="flex flex-col gap-4">
               <div className="border border-slate-100 rounded-xl py-[18px] px-5">
                 <div className="flex justify-between mb-2.5">
-                  <span className="text-[13px] font-bold text-slate-700">음양 비율</span>
+                  <span className="text-[13px] font-bold text-slate-700">{m.yinYang}</span>
                   <span className="text-xs font-semibold text-slate-500">
-                    양 {evidence.yinYang.yang} · 음 {evidence.yinYang.yin}
+                    {m.yinYangCount(evidence.yinYang.yang, evidence.yinYang.yin)}
                   </span>
                 </div>
                 <div className="h-2 rounded-full overflow-hidden flex">
@@ -148,14 +142,14 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
                   <div className="flex-1 bg-slate-700" />
                 </div>
                 <div className="flex justify-between mt-1.5">
-                  <span className="text-[11px] text-amber-700">양陽</span>
-                  <span className="text-[11px] text-slate-500">음陰</span>
+                  <span className="text-[11px] text-amber-700">{m.yangEnd}</span>
+                  <span className="text-[11px] text-slate-500">{m.yinEnd}</span>
                 </div>
               </div>
 
               <div className="border border-slate-100 rounded-xl py-[18px] px-5">
                 <div className="flex justify-between mb-2.5">
-                  <span className="text-[13px] font-bold text-slate-700">일간 강약</span>
+                  <span className="text-[13px] font-bold text-slate-700">{m.strength}</span>
                   <span className="text-xs font-semibold text-wood-ink">
                     {evidence.strength.level} {evidence.strength.percent}%
                   </span>
@@ -167,8 +161,8 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
                   />
                 </div>
                 <div className="flex justify-between mt-1.5">
-                  <span className="text-[11px] text-slate-300">신약</span>
-                  <span className="text-[11px] text-slate-300">신강</span>
+                  <span className="text-[11px] text-slate-300">{m.strengthEnds[0]}</span>
+                  <span className="text-[11px] text-slate-300">{m.strengthEnds[1]}</span>
                 </div>
               </div>
             </div>
@@ -176,7 +170,7 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
 
           {/* 십성 · 신살 · 용신 */}
           <div className="border border-slate-100 rounded-xl py-[18px] px-5 mt-4">
-            <div className="text-[13px] font-bold text-slate-700 mb-3">십성 · 신살 · 용신</div>
+            <div className="text-[13px] font-bold text-slate-700 mb-3">{m.tags}</div>
             <div className="flex flex-wrap gap-2">
               {evidence.tags.map((tag, i) => (
                 <span
@@ -191,7 +185,7 @@ export function ChartEvidence({ evidence }: { evidence: ChartEvidenceData }) {
 
           {/* 대운 */}
           <div className="border border-slate-100 rounded-xl pt-[18px] px-5 pb-[14px] mt-4 overflow-x-auto">
-            <div className="text-[13px] font-bold text-slate-700 mb-3">대운 흐름 · 10년 주기</div>
+            <div className="text-[13px] font-bold text-slate-700 mb-3">{m.daeun}</div>
             <div className="flex gap-1.5 min-w-[480px]">
               {evidence.daeunStrip.map((d, i) => (
                 <div

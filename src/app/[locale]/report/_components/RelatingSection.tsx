@@ -1,18 +1,23 @@
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/report";
 import { SectionHeading } from "./SectionHeading";
 import { CtaCard } from "./CtaCard";
 import { ctaHref } from "../_lib/cta";
 import type { KeyValue } from "../_lib/report-content";
 
 export function RelatingSection({
+  locale,
   rows,
   isLoggedIn,
 }: {
+  locale: Locale;
   rows: KeyValue[];
   isLoggedIn: boolean;
 }) {
+  const m = t(locale).relating;
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="relating" />
+      <SectionHeading locale={locale} section="relating" />
       <div className="border border-slate-200 rounded-2xl overflow-hidden">
         {rows.map((row, i) => (
           <div
@@ -29,9 +34,9 @@ export function RelatingSection({
       {/* 관계 맺는 방식을 읽은 직후, 그 관계들이 실제로 어떻게 놓여 있는지로 잇는다.
           지도는 이용권을 쓰지 않아 무료로 적는다 (app/_lib/catalog.ts 와 같은 결). */}
       <CtaCard
-        title="내 주변 사람들은 나에게 어떤 자리일까요?"
-        desc="한 사람씩 추가하면 그 사람이 나에게 어떤 역할인지 보여요. 몇 명이든 무료예요."
-        label="관계 지도 열기 →"
+        title={m.cta.title}
+        desc={m.cta.desc}
+        label={m.cta.label}
         href={ctaHref("/map", isLoggedIn)}
       />
     </section>

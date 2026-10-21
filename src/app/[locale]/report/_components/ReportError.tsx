@@ -1,5 +1,6 @@
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
+import { t } from "@/i18n/messages/report";
 
 /**
  * 해석을 하나도 확보하지 못했을 때. <main> 안에 들어간다 —
@@ -10,20 +11,21 @@ import { getLocale } from "@/i18n/server";
  */
 export async function ReportError({ retryHref }: { retryHref: string }) {
   const locale = await getLocale();
+  const m = t(locale).error;
   return (
     <div
       role="alert"
       className="flex flex-col items-center justify-center py-[clamp(80px,20vw,160px)] text-center"
     >
-      <div className="text-[22px] font-bold tracking-tight">리포트를 만들지 못했어요</div>
+      <div className="text-[22px] font-bold tracking-tight">{m.title}</div>
       <p className="text-[15px] text-slate-500 mt-3 max-w-[380px]">
-        해석을 쓰는 중에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.
+        {m.desc}
       </p>
       <a
         href={localePath(locale, retryHref)}
         className="mt-7 rounded-xl bg-accent px-5 py-[11px] text-[14.5px] font-semibold text-white hover:opacity-90"
       >
-        다시 시도
+        {m.retry}
       </a>
     </div>
   );

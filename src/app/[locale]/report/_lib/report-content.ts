@@ -16,9 +16,9 @@ export type WorkStyleContent = SectionContent<"workStyle">;
 /** 원국 한 칸(천간 또는 지지) — ← SajuAnalysis.chart */
 export interface PillarCell {
   char: string; // 한자 (甲, 子 …)
-  ko: string;   // 한글 (갑, 자)
+  reading: string; // 그 언어의 읽기 (ko 갑·자, 나머지는 한자 — 글리프와 같으면 화면이 줄을 숨긴다)
   element: ElementKey;
-  tenGod: string; // 십성 (비견 …); 일간 칸은 "일간 · 我"
+  tenGod: string; // 십성 표시명; 일간 칸은 사전의 dayMasterCell
 }
 export interface PillarColumn {
   slot: "hour" | "day" | "month" | "year";
@@ -27,7 +27,7 @@ export interface PillarColumn {
   branch: PillarCell;
 }
 /** 오행 막대 — ← SajuAnalysis.elements */
-export interface ElementCount { element: ElementKey; count: number; max: number }
+export interface ElementCount { element: ElementKey; /** 그 언어의 오행 이름(목·木·Wood) */ name: string; count: number; max: number }
 
 export type TagTone = "neutral" | "metal" | "fire" | "accent";
 export interface EvidenceTag { label: string; tone: TagTone }

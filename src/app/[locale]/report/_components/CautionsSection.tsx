@@ -1,10 +1,11 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import { NoteCard } from "./NoteCard";
 
-export function CautionsSection({ cautions, tip }: { cautions: string[]; tip: string }) {
+export function CautionsSection({ locale, cautions, tip }: { locale: Locale; cautions: string[]; tip: string }) {
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="cautions" />
+      <SectionHeading locale={locale} section="cautions" />
       <div className="flex flex-col gap-3">
         {cautions.map((caution, i) => (
           <div key={i} className="border border-slate-200 rounded-[14px] px-5 py-[18px]">

@@ -68,18 +68,6 @@ const PERMANENT: readonly string[] = [
 // 단계별 — 옮기면 지운다.
 const PENDING: readonly string[] = [
   // A — 이 계획이 지운다
-  "src/app/[locale]/report/_components/ChartEvidence.tsx",
-  "src/app/[locale]/report/_components/CompatibilitySection.tsx",
-  "src/app/[locale]/report/_components/EnvironmentSection.tsx",
-  "src/app/[locale]/report/_components/LockedSections.tsx",
-  "src/app/[locale]/report/_components/OuterInnerSection.tsx",
-  "src/app/[locale]/report/_components/RelatingSection.tsx",
-  "src/app/[locale]/report/_components/ReportError.tsx",
-  "src/app/[locale]/report/_components/ReportRateLimited.tsx",
-  "src/app/[locale]/report/_components/ReportShell.tsx",
-  "src/app/[locale]/report/_hooks/use-unlock.ts",
-  "src/app/[locale]/report/_lib/evidence.ts",
-  "src/app/[locale]/report/_lib/to-meta.ts",
   // B1 — 지도
   "src/app/[locale]/map/[share]/page.tsx",
   "src/app/[locale]/map/_components/AddPersonModal.tsx",

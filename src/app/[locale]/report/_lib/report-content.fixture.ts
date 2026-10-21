@@ -3,7 +3,7 @@
 // 용어를 쓰고, 나머지는 용어 없이 쉬운 말로 쓴다.
 
 import type { ReportContent } from "./report-content";
-import { EVIDENCE_DISCLAIMER } from "./evidence";
+import { t } from "@/i18n/messages/report";
 
 export const sampleReport: ReportContent = {
   meta: { name: "홍길동", birthLine: "양력 1990.02.20 04:30 · 갑자일주" },
@@ -33,17 +33,17 @@ export const sampleReport: ReportContent = {
   ],
   evidence: {
     pillars: [
-      { slot: "hour", stem: { char: "丙", ko: "병", element: "fire", tenGod: "식신" }, branch: { char: "寅", ko: "인", element: "wood", tenGod: "비견" } },
-      { slot: "day", isDayMaster: true, stem: { char: "甲", ko: "갑", element: "wood", tenGod: "일간 · 我" }, branch: { char: "子", ko: "자", element: "water", tenGod: "정인" } },
-      { slot: "month", stem: { char: "戊", ko: "무", element: "earth", tenGod: "편재" }, branch: { char: "寅", ko: "인", element: "wood", tenGod: "비견" } },
-      { slot: "year", stem: { char: "庚", ko: "경", element: "metal", tenGod: "편관" }, branch: { char: "午", ko: "오", element: "fire", tenGod: "상관" } },
+      { slot: "hour", stem: { char: "丙", reading: "병", element: "fire", tenGod: "식신" }, branch: { char: "寅", reading: "인", element: "wood", tenGod: "비견" } },
+      { slot: "day", isDayMaster: true, stem: { char: "甲", reading: "갑", element: "wood", tenGod: "일간 · 我" }, branch: { char: "子", reading: "자", element: "water", tenGod: "정인" } },
+      { slot: "month", stem: { char: "戊", reading: "무", element: "earth", tenGod: "편재" }, branch: { char: "寅", reading: "인", element: "wood", tenGod: "비견" } },
+      { slot: "year", stem: { char: "庚", reading: "경", element: "metal", tenGod: "편관" }, branch: { char: "午", reading: "오", element: "fire", tenGod: "상관" } },
     ],
     elements: [
-      { element: "wood", count: 3, max: 3 },
-      { element: "fire", count: 2, max: 3 },
-      { element: "earth", count: 1, max: 3 },
-      { element: "metal", count: 1, max: 3 },
-      { element: "water", count: 1, max: 3 },
+      { element: "wood", name: "목", count: 3, max: 3 },
+      { element: "fire", name: "화", count: 2, max: 3 },
+      { element: "earth", name: "토", count: 1, max: 3 },
+      { element: "metal", name: "금", count: 1, max: 3 },
+      { element: "water", name: "수", count: 1, max: 3 },
     ],
     yinYang: { yang: 5, yin: 3 },
     strength: { level: "신강", percent: 62 },
@@ -60,7 +60,7 @@ export const sampleReport: ReportContent = {
       { gan: "戊子", age: "52–61세" }, { gan: "己丑", age: "62–71세" },
     ],
     // 실제 화면과 같은 문구를 쓴다. 여기 문자열을 따로 두면 둘이 조용히 어긋난다.
-    disclaimer: EVIDENCE_DISCLAIMER,
+    disclaimer: t("ko").chart.disclaimer,
   },
   outerVsInner: {
     outward: "침착하고 단단한 사람. 감정 기복이 적고, 맡은 일은 조용히 끝까지 해내는 믿음직한 인상을 줘요.",

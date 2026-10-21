@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { t as reportMessages } from "@/i18n/messages/report";
 import { z } from "zod";
 import { SECTIONS, type SectionSpec } from "./registry";
 
@@ -28,15 +30,15 @@ export function sectionVersion(key: SectionKey): number {
   return spec(key).version;
 }
 
-/** 화면 머리말 한 줄. no 는 레지스트리 선언 순서에서 나온다. */
+/** 화면 머리말 한 줄. no 는 레지스트리 선언 순서에서, 문구는 report 사전에서(스펙 §4) 나온다. */
 export interface SectionHeadingMeta {
   no: string;
   category: string;
   title: string;
 }
 
-export function sectionHeading(key: SectionKey): SectionHeadingMeta {
-  const { category, title } = spec(key).heading;
+export function sectionHeading(locale: Locale, key: SectionKey): SectionHeadingMeta {
+  const { category, title } = reportMessages(locale).headings[key];
   return {
     no: String(SECTION_KEYS.indexOf(key) + 1).padStart(2, "0"),
     category,
@@ -48,8 +50,8 @@ export function sectionHeading(key: SectionKey): SectionHeadingMeta {
  * 무료 사용자에게 보여줄 잠금 목록. 화면이 그리는 것과 같은 순서·번호다 —
  * 목록을 따로 손으로 적어 두면 섹션 순서를 바꿀 때 조용히 어긋난다.
  */
-export function paidSectionHeadings(): SectionHeadingMeta[] {
-  return PAID_SECTION_KEYS.map(sectionHeading);
+export function paidSectionHeadings(locale: Locale): SectionHeadingMeta[] {
+  return PAID_SECTION_KEYS.map((k) => sectionHeading(locale, k));
 }
 
 /**

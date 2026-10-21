@@ -3,7 +3,7 @@ import { analyze } from "@/lib/saju-core";
 import { toChartEvidence } from "./evidence";
 
 const analysis = analyze({ year: 1990, month: 2, day: 20, hour: 4, minute: 30, gender: "male" });
-const evidence = toChartEvidence(analysis, 2026);
+const evidence = toChartEvidence("ko", analysis, 2026);
 
 describe("toChartEvidence", () => {
   it("시주가 있으면 기둥 4개를 시→년 순으로 낸다", () => {
@@ -12,7 +12,7 @@ describe("toChartEvidence", () => {
 
   it("시주가 없으면 기둥 3개", () => {
     const noHour = analyze({ year: 1990, month: 2, day: 20, gender: "male" });
-    expect(toChartEvidence(noHour, 2026).pillars.map((p) => p.slot)).toEqual([
+    expect(toChartEvidence("ko", noHour, 2026).pillars.map((p) => p.slot)).toEqual([
       "day",
       "month",
       "year",
@@ -29,7 +29,7 @@ describe("toChartEvidence", () => {
     for (const col of evidence.pillars) {
       for (const cell of [col.stem, col.branch]) {
         expect(cell.char).toHaveLength(1);
-        expect(cell.ko).toHaveLength(1);
+        expect(cell.reading).toHaveLength(1);
         expect(["wood", "fire", "earth", "metal", "water"]).toContain(cell.element);
       }
     }
@@ -78,21 +78,21 @@ describe("toChartEvidence", () => {
 
     it("구간 안쪽 연도는 해당 대운만 now 로 표시한다", () => {
       const midYear = firstYear + 5;
-      const strip = toChartEvidence(analysis, midYear).daeunStrip;
+      const strip = toChartEvidence("ko", analysis, midYear).daeunStrip;
       const flagged = strip.filter((d) => d.now);
       expect(flagged).toHaveLength(1);
       expect(flagged[0].gan).toBe(targetPeriod.pillarHanja);
     });
 
     it("구간 첫 세는 나이 해는 해당 대운만 now 로 표시한다", () => {
-      const strip = toChartEvidence(analysis, firstYear).daeunStrip;
+      const strip = toChartEvidence("ko", analysis, firstYear).daeunStrip;
       const flagged = strip.filter((d) => d.now);
       expect(flagged).toHaveLength(1);
       expect(flagged[0].gan).toBe(targetPeriod.pillarHanja);
     });
 
     it("구간 마지막 세는 나이 해는 해당 대운만 now 로 표시하고 다음 대운으로 넘어가지 않는다", () => {
-      const strip = toChartEvidence(analysis, lastYear).daeunStrip;
+      const strip = toChartEvidence("ko", analysis, lastYear).daeunStrip;
       const flagged = strip.filter((d) => d.now);
       expect(flagged).toHaveLength(1);
       expect(flagged[0].gan).toBe(targetPeriod.pillarHanja);
@@ -101,5 +101,18 @@ describe("toChartEvidence", () => {
 
   it("면책 문구가 붙는다", () => {
     expect(evidence.disclaimer.length).toBeGreaterThan(0);
+  });
+});
+
+describe("toChartEvidence 의 언어", () => {
+  it("ja 는 읽기 줄이 한자라 글리프와 같고, 십성·강약은 사전 값", () => {
+    const ja = toChartEvidence("ja", analysis, 2026);
+    for (const p of ja.pillars) {
+      expect(p.stem.reading).toBe(p.stem.char);
+      expect(p.branch.reading).toBe(p.branch.char);
+    }
+    const ko = toChartEvidence("ko", analysis, 2026);
+    expect(ko.pillars[0].stem.reading).not.toBe(ko.pillars[0].stem.char);
+    expect(ja.disclaimer).not.toMatch(/\p{Script=Hangul}/u);
   });
 });

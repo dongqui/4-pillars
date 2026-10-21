@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { getLocale } from "@/i18n/server";
+import { t } from "@/i18n/messages/report";
 
 /**
  * 헤더까지의 껍데기. 본문을 children 으로 받는 이유는 스트리밍이다 —
@@ -10,7 +12,7 @@ import { AppHeader } from "@/components/AppHeader";
  * 직접 조립했는데, 같은 줄을 화면마다 손으로 베끼다 보니 조금씩 달라져 있었다.
  * "공유하기" 만 이 화면의 것이라 여기 남는다.
  */
-export function ReportShell({
+export async function ReportShell({
   displayName,
   children,
 }: {
@@ -18,6 +20,7 @@ export function ReportShell({
   displayName: string | null;
   children: ReactNode;
 }) {
+  const m = t(await getLocale()).shell;
   return (
     <div className="bg-white min-h-screen text-slate-900 leading-normal break-keep [overflow-wrap:break-word]">
       <AppHeader displayName={displayName}>
@@ -27,7 +30,7 @@ export function ReportShell({
           type="button"
           className="inline-flex h-[34px] cursor-pointer items-center rounded-[10px] border border-slate-200 bg-white px-[14px] text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
         >
-          공유하기
+          {m.share}
         </button>
       </AppHeader>
       <main className="max-w-[720px] mx-auto px-[clamp(20px,5vw,24px)] pt-[clamp(36px,7vw,64px)] pb-24">

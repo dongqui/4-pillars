@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/report";
 import { SectionHeading } from "./SectionHeading";
 import { CardGrid } from "./CardGrid";
 import { NoteCard, TipCard } from "./NoteCard";
@@ -23,6 +25,7 @@ function ConditionItem({ text, tone }: { text: string; tone: "good" | "bad" }) {
 }
 
 export function EnvironmentSection({
+  locale,
   energizing,
   draining,
   summary,
@@ -30,6 +33,7 @@ export function EnvironmentSection({
   roles,
   roleNote,
 }: {
+  locale: Locale;
   energizing: string[];
   draining: string[];
   summary: string;
@@ -37,12 +41,13 @@ export function EnvironmentSection({
   roles: string[];
   roleNote: string;
 }) {
+  const m = t(locale).env;
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="environment" />
+      <SectionHeading locale={locale} section="environment" />
       <CardGrid>
         <div className="border border-accent-200 bg-accent-50 rounded-2xl px-[22px] py-5">
-          <div className="text-[13px] font-bold text-accent mb-3.5">힘이 나는 조건</div>
+          <div className="text-[13px] font-bold text-accent mb-3.5">{m.energizing}</div>
           <div className="flex flex-col gap-[11px]">
             {energizing.map((item, i) => (
               <ConditionItem key={`${item}-${i}`} text={item} tone="good" />
@@ -50,7 +55,7 @@ export function EnvironmentSection({
           </div>
         </div>
         <div className="border border-slate-200 rounded-2xl px-[22px] py-5">
-          <div className="text-[13px] font-bold text-slate-400 mb-3.5">기운이 빠지는 조건</div>
+          <div className="text-[13px] font-bold text-slate-400 mb-3.5">{m.draining}</div>
           <div className="flex flex-col gap-[11px]">
             {draining.map((item, i) => (
               <ConditionItem key={`${item}-${i}`} text={item} tone="bad" />
@@ -61,7 +66,7 @@ export function EnvironmentSection({
       <NoteCard>
         <EmphasizedText text={summary} emphasis={emphasis} />
       </NoteCard>
-      <TipCard label="강점이 드러나는 자리">
+      <TipCard label={m.roles}>
         <div className="flex flex-wrap gap-1.5 mb-2.5">
           {roles.map((role, i) => (
             <span

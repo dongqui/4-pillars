@@ -1,12 +1,13 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import { CardGrid } from "./CardGrid";
 import { InfoCard } from "./InfoCard";
 import type { LabeledText } from "../_lib/report-content";
 
-export function LoveSection({ items }: { items: LabeledText[] }) {
+export function LoveSection({ locale, items }: { locale: Locale; items: LabeledText[] }) {
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="love" />
+      <SectionHeading locale={locale} section="love" />
       <CardGrid>
         {items.map((item) => (
           <InfoCard key={item.label} label={item.label}>

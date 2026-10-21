@@ -106,13 +106,15 @@ async function ProfileReport({
     return rateLimited ? <ReportRateLimited /> : <ReportError retryHref={retryHref} />;
   }
 
+  const locale = await getLocale();
   const content = toReportContent(
+    locale,
     analysis,
     interpretation,
-    toReportMeta(subject, analysis.chart),
+    toReportMeta(locale, subject, analysis.chart),
     year,
   );
-  return <ReportBody content={content} access={access} profileId={profileId} />;
+  return <ReportBody locale={locale} content={content} access={access} profileId={profileId} />;
 }
 
 export default async function ReportPage({
@@ -141,7 +143,7 @@ export default async function ReportPage({
     if (draft === null) {
       return (
         <ReportShell displayName={displayName}>
-          <ReportBody content={sampleReport} access={access} />
+          <ReportBody locale={locale} content={sampleReport} access={access} />
         </ReportShell>
       );
     }

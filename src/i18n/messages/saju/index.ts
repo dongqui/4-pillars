@@ -57,3 +57,12 @@ export function elementProfileCopy(locale: Locale, verdict: ElementVerdict): Ele
     absentNote: verdict.absent.includes(verdict.lacking) ? m.absentNote(lacking) : null,
   };
 }
+
+/** 오행의 영문 슬러그 — 화면의 색 토큰·CSS 클래스 키다. 한글 키를 라우트 코드에 적지 않으려고 여기 둔다. */
+export type ElementSlug = "wood" | "fire" | "earth" | "metal" | "water";
+export const ELEMENT_ORDER: readonly Element[] = ["목", "화", "토", "금", "수"];
+const ELEMENT_SLUG: Record<Element, ElementSlug> = { 목: "wood", 화: "fire", 토: "earth", 금: "metal", 수: "water" };
+export const elementSlug = (el: Element): ElementSlug => ELEMENT_SLUG[el];
+
+/** 음양 판정. 라우트 코드에 한글 리터럴("양")을 적지 않으려고 여기 둔다. */
+export const isYang = (yy: YinYang): boolean => yy === "양";

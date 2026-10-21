@@ -29,22 +29,22 @@ const ilju = `${chart.day.korean}일주`;
 
 describe("toReportMeta", () => {
   it("이름은 그대로 옮긴다", () => {
-    expect(toReportMeta(base, chart).name).toBe("홍길동");
+    expect(toReportMeta("ko", base, chart).name).toBe("홍길동");
   });
 
   it("양력·날짜·시각·일주를 한 줄로", () => {
-    expect(toReportMeta(base, chart).birthLine).toBe(`양력 1990.02.20 04:30 · ${ilju}`);
+    expect(toReportMeta("ko", base, chart).birthLine).toBe(`양력 1990년 2월 20일 오전 4:30 · ${ilju}`);
   });
 
-  it("월·일·시·분을 두 자리로 채운다", () => {
+  it("날짜·시각은 format.ts 표기를 따른다", () => {
     const p = { ...base, birth: { year: 2001, month: 3, day: 5 }, time: { hour: 9, minute: 7 } };
-    expect(toReportMeta(p, chart).birthLine).toBe(`양력 2001.03.05 09:07 · ${ilju}`);
+    expect(toReportMeta("ko", p, chart).birthLine).toBe(`양력 2001년 3월 5일 오전 9:07 · ${ilju}`);
   });
 
   // 환산된 양력을 "음력"이라 적으면 사용자가 자기 입력을 알아보지 못한다.
   it("음력은 사용자가 입력한 음력 날짜를 그대로 쓴다", () => {
     const p = { ...base, calendar: "lunar" as const, birth: { year: 1963, month: 4, day: 12 } };
-    expect(toReportMeta(p, chart).birthLine).toBe(`음력 1963.04.12 04:30 · ${ilju}`);
+    expect(toReportMeta("ko", p, chart).birthLine).toBe(`음력 1963년 4월 12일 오전 4:30 · ${ilju}`);
   });
 
   it("윤달을 표기한다", () => {
@@ -54,12 +54,19 @@ describe("toReportMeta", () => {
       isLeapMonth: true,
       birth: { year: 1963, month: 4, day: 12 },
     };
-    expect(toReportMeta(p, chart).birthLine).toBe(`음력 1963.04.12 윤달 04:30 · ${ilju}`);
+    expect(toReportMeta("ko", p, chart).birthLine).toBe(`음력 1963년 4월 12일 윤달 오전 4:30 · ${ilju}`);
   });
 
   // 00:00 으로 적으면 자시 출생으로 읽힌다.
   it("시간을 모르면 시각을 뺀다", () => {
     const p = { ...base, timeKnown: false, time: null };
-    expect(toReportMeta(p, chart).birthLine).toBe(`양력 1990.02.20 · ${ilju}`);
+    expect(toReportMeta("ko", p, chart).birthLine).toBe(`양력 1990년 2월 20일 · ${ilju}`);
+  });
+});
+
+describe("toReportMeta 의 언어", () => {
+  it("en 은 영어 날짜·AM/PM·한자 일주", () => {
+    const line = toReportMeta("en", base, chart).birthLine;
+    expect(line).toBe(`Solar February 20, 1990 4:30 AM · ${chart.day.hanja} Day Pillar`);
   });
 });

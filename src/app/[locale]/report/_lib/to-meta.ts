@@ -1,10 +1,12 @@
+import { formatDate, formatTime } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/report";
 import type { Chart } from "@/lib/saju-core";
 import type { ReportSubject } from "./subject";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /**
- * 히어로 상단 한 줄. "양력 1990.02.20 04:30 · 갑자일주"
+ * 히어로 상단 한 줄. "양력 1990년 2월 20일 오전 4:30 · 갑자일주"
  *
  * 날짜는 chart.solar 가 아니라 profile.birth 에서 온다 — 음력 입력은 chart 에서
  * 양력으로 환산돼 있어서, 그걸 쓰면 "음력" 라벨에 환산된 양력 날짜가 붙는다.
@@ -12,18 +14,23 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * chart 를 받는 이유는 일주 하나다.
  */
 export function toReportMeta(
+  locale: Locale,
   profile: ReportSubject,
   chart: Chart,
 ): { name: string; birthLine: string } {
   const { year, month, day } = profile.birth;
   const isLunar = profile.calendar === "lunar";
-  const calendar = isLunar ? "음력" : "양력";
-  const leap = isLunar && profile.isLeapMonth ? " 윤달" : "";
-  // 시각을 00:00 으로 적으면 자시 출생으로 읽힌다. 모르면 통째로 뺀다.
-  const time = profile.time ? ` ${pad(profile.time.hour)}:${pad(profile.time.minute)}` : "";
-
+  const cal = common(locale).terms.calendar;
+  const m = t(locale).meta;
   return {
     name: profile.name,
-    birthLine: `${calendar} ${year}.${pad(month)}.${pad(day)}${leap}${time} · ${chart.day.korean}일주`,
+    birthLine: m.birthLine({
+      calendar: isLunar ? cal.lunar : cal.solar,
+      date: formatDate(locale, { y: year, m: month, d: day }),
+      leap: isLunar && profile.isLeapMonth,
+      // 시각을 00:00 으로 적으면 자시 출생으로 읽힌다. 모르면 통째로 뺀다.
+      time: profile.time ? formatTime(locale, { h: profile.time.hour, m: profile.time.minute }) : null,
+      dayPillar: m.dayPillar(chart.day.korean, chart.day.hanja),
+    }),
   };
 }

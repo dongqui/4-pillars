@@ -1,4 +1,5 @@
 import { sectionHeading, type SectionKey } from "@/app/api/saju/_lib/sections";
+import type { Locale } from "@/i18n/locales";
 
 /**
  * 번호·카테고리·제목을 그대로 그리는 순수 표시부. match(궁합) 리포트는 섹션
@@ -18,7 +19,7 @@ export function SectionHeadingRaw({ no, category, title }: { no: string; categor
  * 섹션 머리말. 번호·카테고리·제목을 여기서 받지 않고 레지스트리에서 읽는다 —
  * 컴포넌트마다 번호를 적어 두면 순서를 바꿀 때 화면과 잠금 목록이 갈라진다.
  */
-export function SectionHeading({ section }: { section: SectionKey }) {
-  const { no, category, title } = sectionHeading(section);
+export function SectionHeading({ locale, section }: { locale: Locale; section: SectionKey }) {
+  const { no, category, title } = sectionHeading(locale, section);
   return <SectionHeadingRaw no={no} category={category} title={title} />;
 }

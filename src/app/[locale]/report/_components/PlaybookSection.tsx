@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
 import { CardGrid } from "./CardGrid";
 import type { TitledText } from "../_lib/report-content";
@@ -6,10 +7,10 @@ import type { TitledText } from "../_lib/report-content";
  * 리포트를 닫는 실천 카드. 03 강점의 번호 배지와 08 환경의 accent 카드에서
  * 이미 쓰는 어휘를 합쳤다 — 새 스타일이 아니라 한 단계 강조다.
  */
-export function PlaybookSection({ items }: { items: TitledText[] }) {
+export function PlaybookSection({ locale, items }: { locale: Locale; items: TitledText[] }) {
   return (
     <section className="mt-[72px]">
-      <SectionHeading section="playbook" />
+      <SectionHeading locale={locale} section="playbook" />
       <CardGrid>
         {items.map((item, i) => (
           <div
