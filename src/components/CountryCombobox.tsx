@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/i18n/locales";
 import { countryLabel, listCountries } from "@/lib/countries";
+import { t } from "@/i18n/messages/country";
 import { enterPick, filterCountries } from "./country-combobox-logic";
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
  * 검색은 화면 라벨·영어 이름·코드에 걸린다. 고르면 닫힌다. 문구는 한국어 — P3 가 번역한다.
  */
 export function CountryCombobox({ value, onChange, locale, className = "" }: Props) {
+  const m = t(locale);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,7 +60,7 @@ export function CountryCombobox({ value, onChange, locale, className = "" }: Pro
         aria-expanded={open}
         aria-controls={listId}
         aria-haspopup="listbox"
-        aria-label="태어난 나라"
+        aria-label={m.countryAria}
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-[15px] text-slate-900 outline-none focus:border-accent"
       >
@@ -82,15 +84,15 @@ export function CountryCombobox({ value, onChange, locale, className = "" }: Pro
                 if (code) pick(code);
               }
             }}
-            placeholder="나라 검색"
-            aria-label="나라 검색"
+            placeholder={m.searchPlaceholder}
+            aria-label={m.searchAria}
             aria-controls={listId}
             className="mb-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[15px] outline-none placeholder:text-slate-300 focus:border-accent"
           />
           <ul
             id={listId}
             role="listbox"
-            aria-label="나라 목록"
+            aria-label={m.listAria}
             className="max-h-[220px] overflow-y-auto divide-y divide-slate-100"
           >
             {filtered.map((c) => {
@@ -110,7 +112,7 @@ export function CountryCombobox({ value, onChange, locale, className = "" }: Pro
               );
             })}
             {filtered.length === 0 && (
-              <li className="px-3 py-2.5 text-sm text-slate-400">검색 결과가 없어요</li>
+              <li className="px-3 py-2.5 text-sm text-slate-400">{m.noResult}</li>
             )}
           </ul>
         </div>

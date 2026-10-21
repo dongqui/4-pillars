@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { loginHref } from "@/lib/nav/next-param";
 import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/menu";
 import { SupportDialog } from "@/components/support/SupportDialog";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import type { SupportKind } from "@/lib/support/types";
@@ -15,11 +16,7 @@ interface Props {
 }
 
 /** 시안의 메뉴 순서 그대로. 로그인 상태에서만 보인다 — 문의는 계정에 묶여야 답장할 곳이 생긴다. */
-const SUPPORT_ITEMS: { kind: SupportKind; label: string }[] = [
-  { kind: "error", label: "오류 문의" },
-  { kind: "feedback", label: "피드백 보내기" },
-  { kind: "refund", label: "환불 요청" },
-];
+const SUPPORT_KINDS: SupportKind[] = ["error", "feedback", "refund"];
 
 /**
  * 헤더 오른쪽 오버플로 메뉴. 시안은 점 세 개만 있고 내용이 없어서,
@@ -30,6 +27,7 @@ const SUPPORT_ITEMS: { kind: SupportKind; label: string }[] = [
  */
 export function AppMenu({ displayName }: Props) {
   const locale = useLocale();
+  const m = t(locale);
   const [open, setOpen] = useState(false);
   const [support, setSupport] = useState<SupportKind | null>(null);
   // 로그인하고 나면 보던 화면으로 되돌아와야 한다 — 이 메뉴는 화면 위에 얹혀 있어서
@@ -68,7 +66,7 @@ export function AppMenu({ displayName }: Props) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label="메뉴"
+        aria-label={m.menuAria}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -84,13 +82,13 @@ export function AppMenu({ displayName }: Props) {
         <div
           id={menuId}
           role="menu"
-          aria-label="계정 메뉴"
+          aria-label={m.accountAria}
           className="absolute right-0 top-[calc(100%+8px)] w-[184px] overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-[0_12px_28px_-8px_rgba(15,23,42,.18)]"
         >
           {displayName === null ? (
             <>
               <p className="px-4 pb-1.5 pt-1 text-[12.5px] text-slate-400 [text-wrap:pretty]">
-                로그인하면 캐릭터와 리포트가 계정에 저장돼요.
+                {m.loginHint}
               </p>
               <Link
                 href={loginHref(pathname, locale)}
@@ -98,28 +96,28 @@ export function AppMenu({ displayName }: Props) {
                 onClick={() => setOpen(false)}
                 className="block px-4 py-2.5 text-left text-sm font-semibold text-accent hover:bg-slate-50"
               >
-                로그인
+                {m.login}
               </Link>
             </>
           ) : (
             <>
-              {SUPPORT_ITEMS.map((it) => (
+              {SUPPORT_KINDS.map((kind) => (
                 <button
-                  key={it.kind}
+                  key={kind}
                   type="button"
                   role="menuitem"
                   onClick={() => {
                     setOpen(false);
-                    setSupport(it.kind);
+                    setSupport(kind);
                   }}
                   className="block w-full cursor-pointer px-4 py-2.5 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50"
                 >
-                  {it.label}
+                  {m.support[kind]}
                 </button>
               ))}
               <div className="my-1.5 border-t border-slate-100" role="separator" />
               <p className="truncate px-4 pb-1.5 pt-1 text-[12.5px] text-slate-400">
-                {displayName}님
+                {m.honorific(displayName)}
               </p>
               {/* 로그아웃은 POST 전용 라우트라 링크가 아니라 폼이어야 한다. */}
               <form action="/api/auth/logout" method="post">
@@ -128,7 +126,7 @@ export function AppMenu({ displayName }: Props) {
                   role="menuitem"
                   className="block w-full cursor-pointer px-4 py-2.5 text-left text-sm font-medium text-slate-500 hover:bg-slate-50"
                 >
-                  로그아웃
+                  {m.logout}
                 </button>
               </form>
             </>

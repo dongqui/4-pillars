@@ -1,6 +1,8 @@
 "use client";
 
 import { countryTimeZones, defaultTimeZone } from "@/lib/countries";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/country";
 
 /**
  * 브라우저의 타임존. 서버 렌더·실패 시 null.
@@ -38,6 +40,7 @@ interface Props {
 
 /** 타임존이 여럿인 나라의 타임존 선택. 옵션은 호출자가 그 나라 목록으로 준다. */
 export function TimeZoneSelect({ options, value, onChange, id, className = "" }: Props) {
+  const locale = useLocale();
   const list = options.includes(value) ? options : [value, ...options];
 
   return (
@@ -45,7 +48,7 @@ export function TimeZoneSelect({ options, value, onChange, id, className = "" }:
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      aria-label="타임존"
+      aria-label={t(locale).timeZoneAria}
       className={`w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] text-slate-900 outline-none focus:border-accent ${className}`}
     >
       {list.map((tz) => (
