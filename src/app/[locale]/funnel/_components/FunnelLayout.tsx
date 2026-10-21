@@ -1,8 +1,12 @@
+"use client";
+
 import { FunnelBrand } from "./FunnelBrand";
 import { Stepper } from "./Stepper";
 import { FunnelProgress } from "./FunnelProgress";
 import { ProgressBar } from "@/components/ProgressBar";
 import { type StepKey } from "../_lib/steps";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/funnel";
 
 interface Props {
   index: number;
@@ -19,25 +23,26 @@ interface Props {
  * CTA 는 바닥에 고정된다. 데스크톱은 좌측 레일 + 가운데 정렬 본문(기존 데스크톱 시안).
  */
 export function FunnelLayout({ index, steps, total, footer, children, onBack, showBack }: Props) {
+  const m = t(useLocale()).layout;
   return (
     <div className="flex h-dvh flex-col md:min-h-screen md:h-auto md:flex-row">
       {/* 데스크톱 좌측 레일 */}
       <aside className="hidden md:flex flex-none w-[400px] bg-slate-50 border-r border-slate-200 px-11 py-11 flex-col">
         <FunnelBrand />
         <div className="mt-11">
-          <div className="text-[13px] font-semibold text-accent mb-2.5">사주 정보 입력</div>
+          <div className="text-[13px] font-semibold text-accent mb-2.5">{m.eyebrow}</div>
           <h2 className="text-[26px] font-bold tracking-tight leading-tight">
-            몇 가지만 알려주시면
+            {m.title1}
             <br />
-            사주를 분석해드려요
+            {m.title2}
           </h2>
           <p className="text-sm text-slate-500 leading-relaxed mt-3.5">
-            정확한 출생 정보일수록 더 깊이 있는 리포트를 받아보실 수 있어요.
+            {m.lead}
           </p>
         </div>
         <Stepper index={index} steps={steps} />
         <div className="mt-auto pt-8 flex items-center gap-2 text-[12.5px] text-slate-400">
-          🔒 입력 정보는 안전하게 보관돼요
+          {m.secure}
         </div>
       </aside>
 
@@ -49,7 +54,7 @@ export function FunnelLayout({ index, steps, total, footer, children, onBack, sh
             <button
               type="button"
               onClick={onBack}
-              aria-label="이전"
+              aria-label={m.backAria}
               className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-[11px] border-0 bg-transparent p-0 text-slate-700 hover:bg-slate-50 ${
                 showBack ? "visible" : "invisible"
               }`}

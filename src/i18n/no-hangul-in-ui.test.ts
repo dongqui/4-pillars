@@ -68,18 +68,6 @@ const PERMANENT: readonly string[] = [
 // 단계별 — 옮기면 지운다.
 const PENDING: readonly string[] = [
   // A — 이 계획이 지운다
-  "src/app/[locale]/funnel/_components/CalculatingScreen.tsx",
-  "src/app/[locale]/funnel/_components/FunnelFooter.tsx",
-  "src/app/[locale]/funnel/_components/FunnelLayout.tsx",
-  "src/app/[locale]/funnel/_components/LeaveConfirmDialog.tsx",
-  "src/app/[locale]/funnel/_components/Stepper.tsx",
-  "src/app/[locale]/funnel/_components/steps/BirthDateStep.tsx",
-  "src/app/[locale]/funnel/_components/steps/BirthPlaceStep.tsx",
-  "src/app/[locale]/funnel/_components/steps/BirthTimeStep.tsx",
-  "src/app/[locale]/funnel/_components/steps/GenderStep.tsx",
-  "src/app/[locale]/funnel/_components/steps/NameStep.tsx",
-  "src/app/[locale]/funnel/_components/steps/ReviewStep.tsx",
-  "src/app/[locale]/funnel/_lib/date.ts",
   "src/app/[locale]/report/_components/ChartEvidence.tsx",
   "src/app/[locale]/report/_components/CompatibilitySection.tsx",
   "src/app/[locale]/report/_components/EnvironmentSection.tsx",
@@ -92,7 +80,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/report/_hooks/use-unlock.ts",
   "src/app/[locale]/report/_lib/evidence.ts",
   "src/app/[locale]/report/_lib/to-meta.ts",
-  "src/app/[locale]/reveal/_components/Reveal.tsx",
   // B1 — 지도
   "src/app/[locale]/map/[share]/page.tsx",
   "src/app/[locale]/map/_components/AddPersonModal.tsx",

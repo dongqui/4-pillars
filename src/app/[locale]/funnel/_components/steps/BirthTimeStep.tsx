@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { PickerSheet } from "@/components/wheel-picker/PickerSheet";
 import { WheelPicker } from "@/components/wheel-picker/WheelPicker";
-import { pad2, range } from "@/components/wheel-picker/model";
+import { range } from "@/components/wheel-picker/model";
+import { useLocale } from "@/i18n/client";
+import { formatTime } from "@/i18n/format";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/funnel";
 import { useFunnel, type FunnelData } from "../../_context/FunnelContext";
-import { formatTime } from "../../_lib/date";
 import { StepHeading } from "../StepHeading";
 import { PickerField } from "../PickerField";
 
@@ -20,6 +23,8 @@ const DEFAULT_DRAFT: Time = { h: 12, m: 0 };
 
 export function BirthTimeStep() {
   const { data, update } = useFunnel();
+  const locale = useLocale();
+  const m = t(locale).time;
   const time = data.time;
   const [draft, setDraft] = useState<Time | null>(null);
 
@@ -34,19 +39,19 @@ export function BirthTimeStep() {
       <StepHeading
         title={
           <>
-            태어난 시간을
-            <br className="md:hidden" /> 알려주세요
+            {m.title1}
+            <br className="md:hidden" /> {m.title2}
           </>
         }
-        sub="시(時) 기둥 계산에 사용돼요."
+        sub={m.sub}
         gap="mb-7 md:mb-8"
       />
 
       <PickerField
-        value={data.timeKnown ? (time ? formatTime(time) : null) : "시간 모름"}
-        placeholder="시간 선택"
+        value={data.timeKnown ? (time ? formatTime(locale, time) : null) : common(locale).unknownTime}
+        placeholder={m.placeholder}
         icon="🕓"
-        aria-label="태어난 시간"
+        aria-label={m.aria}
         muted={!data.timeKnown}
         onClick={open}
       />
@@ -62,14 +67,14 @@ export function BirthTimeStep() {
         }`}
       >
         <span className="text-[15px] md:text-base">{data.timeKnown ? "○" : "●"}</span>
-        태어난 시간을 몰라요
+        {m.dontKnow}
       </button>
 
       {/* 열 값은 함수형으로 갱신한다 — 두 열을 연달아 굴리면 스크롤 확정 타이머가
           같은 틱에 몰려 오고, 닫힌 초안을 쓰면 나중 열이 앞 열의 값을 되돌린다. */}
       {draft && (
         <PickerSheet
-          title="태어난 시간"
+          title={m.sheetTitle}
           onCancel={() => setDraft(null)}
           onConfirm={() => {
             update({ time: draft, timeKnown: true });
@@ -80,19 +85,19 @@ export function BirthTimeStep() {
             columns={[
               {
                 id: "h",
-                label: "시",
+                label: m.wheel.hour.label,
                 values: HOURS,
                 value: draft.h,
-                format: (v) => `${pad2(v)}시`,
+                format: m.wheel.hour.format,
                 onChange: (h) => setDraft((p) => p && { ...p, h }),
               },
               {
                 id: "min",
-                label: "분",
+                label: m.wheel.minute.label,
                 values: MINUTES,
                 value: draft.m,
-                format: (v) => `${pad2(v)}분`,
-                onChange: (m) => setDraft((p) => p && { ...p, m }),
+                format: m.wheel.minute.format,
+                onChange: (mi) => setDraft((p) => p && { ...p, m: mi }),
               },
             ]}
           />

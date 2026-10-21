@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/Button";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/funnel";
 
 interface Props {
   canNext: boolean;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function FunnelFooter({ canNext, isLast, showBack, onNext, onBack }: Props) {
+  const m = t(useLocale()).footer;
   return (
     <div className="flex items-center justify-between gap-4">
       <button
@@ -20,14 +23,14 @@ export function FunnelFooter({ canNext, isLast, showBack, onNext, onBack }: Prop
           showBack ? "visible" : "invisible"
         }`}
       >
-        ← 이전
+        {m.prev}
       </button>
       <Button
         onClick={onNext}
         disabled={!canNext}
         className="w-full rounded-[14px] px-10 py-4 text-base shadow-[0_6px_16px_rgba(37,99,235,.28)] md:w-auto md:shadow-[0_8px_20px_rgba(37,99,235,.28)]"
       >
-        {isLast ? "사주 분석 시작" : "다음"}
+        {isLast ? m.start : m.next}
       </Button>
     </div>
   );

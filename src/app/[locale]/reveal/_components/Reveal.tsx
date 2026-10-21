@@ -9,6 +9,7 @@ import { HANDOFF_KEY } from "@/lib/characters/handoff";
 import type { Character } from "@/lib/saju-core/character";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/reveal";
 
 interface Props {
   character: Character;
@@ -34,7 +35,7 @@ export function Reveal({ character, name }: Props) {
     return () => clearTimeout(t);
   }, []);
 
-  const who = name.trim() ? `${name.trim()}님의` : "당신의";
+  const m = t(locale);
   const cardW = vw < MOBILE_MAX ? Math.min(vw - 40, 370) : 470;
 
   function goHome() {
@@ -61,11 +62,11 @@ export function Reveal({ character, name }: Props) {
       />
 
       {!done ? (
-        <CharacterLoadingBlock line="캐릭터를 찾고 있어요" />
+        <CharacterLoadingBlock line={m.loading} />
       ) : (
         <div className="relative flex w-full flex-col items-center px-5">
           <div className="pv-fade mb-5 text-[13px] font-semibold tracking-[0.1em] text-white/45">
-            {who} 사주 캐릭터
+            {m.title(name.trim())}
           </div>
           <div className="pv-cardin">
             <CharacterCard character={character} w={cardW} />
@@ -75,7 +76,7 @@ export function Reveal({ character, name }: Props) {
             onClick={goHome}
             className="pv-rise mt-7 rounded-[14px] bg-white px-[30px] py-4 text-base font-semibold text-slate-900 hover:opacity-90"
           >
-            시작하기
+            {m.start}
           </button>
         </div>
       )}

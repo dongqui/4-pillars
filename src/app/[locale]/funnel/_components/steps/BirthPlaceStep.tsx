@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useFunnel } from "../../_context/FunnelContext";
 import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/funnel";
 import {
   getRegions,
   regionLabel,
@@ -32,6 +33,7 @@ function placeForCountry(code: string): BirthPlaceInput {
 export function BirthPlaceStep() {
   const { data, update } = useFunnel();
   const locale = useLocale();
+  const m = t(locale).place;
   const [q, setQ] = useState("");
 
   // 진입 시 로케일의 국가 대표 지역을 프리셋. 시간을 알면 출생지는 늘 값이 있다 —
@@ -56,8 +58,8 @@ export function BirthPlaceStep() {
   return (
     <div>
       <StepHeading
-        title="어디서 태어났나요?"
-        sub="출생지 시간대와 경도로 시(時)를 보정해요."
+        title={m.title}
+        sub={m.sub}
         gap="mb-5 md:mb-6"
       />
 
@@ -73,8 +75,8 @@ export function BirthPlaceStep() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="지역 검색"
-            aria-label="지역 검색"
+            placeholder={m.searchPlaceholder}
+            aria-label={m.searchAria}
             className="mb-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] outline-none placeholder:text-slate-300 focus:border-accent"
           />
 
@@ -96,7 +98,7 @@ export function BirthPlaceStep() {
               </li>
             ))}
             {filtered.length === 0 && (
-              <li className="px-4 py-3 text-sm text-slate-400">검색 결과가 없어요</li>
+              <li className="px-4 py-3 text-sm text-slate-400">{m.noResult}</li>
             )}
           </ul>
 
@@ -111,7 +113,7 @@ export function BirthPlaceStep() {
             }`}
           >
             <span className="text-[15px] md:text-base">{isDefault ? "●" : "○"}</span>
-            잘 모르겠어요 (나라의 대표 지역으로 계산해요)
+            {m.dontKnow}
           </button>
         </>
       ) : (
@@ -126,11 +128,11 @@ export function BirthPlaceStep() {
             // 단일 타임존 나라는 IANA 이름을 보이지 않는다 — 패키지(zone1970.tab)가 1970년 이후
             // 규칙이 같은 나라에 다른 나라의 존 이름을 주기 때문(덴마크 → Europe/Berlin). 계산은 같다.
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[15px] text-slate-700">
-              이 나라의 시간대로 계산해요.
+              {m.singleZone}
             </p>
           )}
           <p className="mt-2 text-xs text-slate-500">
-            경도 보정 없이 시계 시각으로 시(時)를 봐요.
+            {m.noCorrection}
           </p>
         </>
       )}

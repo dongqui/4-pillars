@@ -1,20 +1,17 @@
+"use client";
+
 import { type StepKey } from "../_lib/steps";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/funnel";
 
 interface Props {
   index: number;
   steps: StepKey[];
 }
 
-const meta: Record<StepKey, { label: string; sub: string }> = {
-  name: { label: "이름", sub: "리포트 표시 이름" },
-  gender: { label: "성별", sub: "양·음 기운 해석" },
-  birth: { label: "생년월일", sub: "만세력 환산" },
-  time: { label: "태어난 시간", sub: "시주 계산" },
-  birthplace: { label: "출생지", sub: "지역 기반 조정" },
-  review: { label: "확인", sub: "입력 내용 검토" },
-};
 
 export function Stepper({ index, steps }: Props) {
+  const meta = t(useLocale()).stepper;
   const last = steps.length - 1;
   return (
     <nav className="mt-11 flex flex-col">

@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/Button";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/funnel";
 
 interface LeaveConfirmDialogProps {
   onConfirm: () => void;
@@ -16,6 +18,7 @@ interface LeaveConfirmDialogProps {
  * 멈추지 않는다.)
  */
 export function LeaveConfirmDialog({ onConfirm, onCancel }: LeaveConfirmDialogProps) {
+  const m = t(useLocale()).leave;
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -44,18 +47,18 @@ export function LeaveConfirmDialog({ onConfirm, onCancel }: LeaveConfirmDialogPr
       className="m-auto w-[calc(100%-2.5rem)] max-w-[360px] rounded-2xl bg-white p-6 text-slate-900 shadow-[0_24px_48px_-12px_rgba(15,23,42,.35)] backdrop:bg-slate-900/40"
     >
       <h2 id={titleId} className="text-[17px] font-bold tracking-tight">
-        입력을 그만두시겠어요?
+        {m.title}
       </h2>
       <p id={descId} className="mt-2 text-sm leading-relaxed text-slate-500">
-        지금 나가면 입력한 사주 정보가 사라져요. 다시 오시면 처음부터 입력해야 해요.
+        {m.desc}
       </p>
       <div className="mt-5 flex gap-2.5">
         {/* showModal 은 첫 포커스 가능 요소에 포커스를 준다 — 안전한 쪽을 앞에 둔다. */}
         <Button variant="secondary" fullWidth onClick={onCancel}>
-          계속 입력
+          {m.stay}
         </Button>
         <Button variant="danger" fullWidth onClick={onConfirm}>
-          나가기
+          {m.leave}
         </Button>
       </div>
     </dialog>
