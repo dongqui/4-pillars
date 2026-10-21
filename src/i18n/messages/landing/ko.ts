@@ -11,7 +11,8 @@ export const ko = {
     title2: "어떤 사람인가요?",
     lead: "한 번에 다 알 필요는 없어요. 알고 싶은 것부터 하나씩.",
     /** "내 캐릭터는 무료. 더 깊이 보고 싶은 것만 개당 1,000원." 의 조각. */
-    pricing: { before: "내 캐릭터는", free: "무료", middle: ". 더 깊이 보고 싶은 것만", after: "." },
+    /** 조각 사이 공백은 사전이 가진다 — ja·zh 는 띄어 쓰지 않는다. */
+    pricing: { before: "내 캐릭터는 ", free: "무료", middle: ". 더 깊이 보고 싶은 것만 ", after: "." },
     perTicket: (price: string) => `개당 ${price}`,
     ctaNew: "내 리포트 만들기",
     ctaMine: "내 리포트 보기",

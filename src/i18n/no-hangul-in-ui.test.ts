@@ -165,14 +165,18 @@ function isAllowed(path: string): boolean {
 
 /**
  * 블록 주석·줄 주석·JSX 주석을 벗긴다. 문자열 안의 `//` 까지 정확히 가르진 않는다 — URL 은
- * 한글이 없다. `console.*` 와 `throw new Error(` 줄은 개발자용 텍스트라 같이 벗긴다 —
- * 사용자에게 나가는 오류는 handler 의 body.error 이고 그쪽은 C 가 오류 키로 바꾼다.
+ * 한글이 없다. `console.*` 줄은 개발자용 텍스트라 같이 벗긴다. `throw new Error(` 줄은
+ * **서버 모듈에서만** 벗긴다 — 클라이언트("use client") 의 throw 는 `setError(e.message)` 로
+ * 사용자에게 그대로 보이는 경우가 있다(checkout/_hooks/use-payment.ts). 서버의 사용자용
+ * 오류는 handler 의 body.error 이고 그쪽은 C 가 오류 키로 바꾼다.
  */
 function stripComments(src: string): string {
-  return src
+  const isClient = /^\s*["']use client["']/m.test(src);
+  const stripped = src
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/(^|[^:"'`])\/\/.*$/gm, "$1")
-    .replace(/^.*\b(?:console\.\w+|throw new Error)\(.*$/gm, "");
+    .replace(/^.*\bconsole\.\w+\(.*$/gm, "");
+  return isClient ? stripped : stripped.replace(/^.*\bthrow new Error\(.*$/gm, "");
 }
 
 function firstHangulLine(src: string): string | null {

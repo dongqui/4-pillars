@@ -4,7 +4,7 @@ A 단계(`claude/ui-copy-i18n-29ea8b`, 계획 `2026-10-21-ui-copy-i18n-stage-a.m
 
 ## 모든 세션에 공통
 
-- **읽을 것**: 스펙 `docs/superpowers/specs/2026-10-20-ui-copy-i18n-design.md` (§1 문체·용어표, §3 사전 구조, §4 읽는 방식, §5 공유 파일 규칙, §6 테스트). 본보기: `src/i18n/messages/landing/`(라우트 사전), `src/i18n/messages/support/`(함수 값·튜플·null), `src/i18n/messages/report/`(레지스트리 참조). 먼저 superpowers:writing-plans 로 자기 계획을 쓰고 TDD 로 구현한다.
+- **읽을 것**: 스펙 `docs/superpowers/specs/2026-10-20-ui-copy-i18n-design.md` (§1 문체·용어표, §3 사전 구조, §4 읽는 방식, §5 공유 파일 규칙, §6 테스트). 본보기: `src/i18n/messages/landing/`(라우트 사전), `src/i18n/messages/support/`(함수 값·튜플·null), `src/i18n/messages/report/`·`relations/`(엔진·레지스트리 문구를 **리터럴로 복사**하고 테스트로 원본과 대조 — 런타임 import 는 프롬프트를 클라이언트 번들에 싣는다). 먼저 superpowers:writing-plans 로 자기 계획을 쓰고 TDD 로 구현한다.
 - **A 가 만든 인터페이스 (바꾸지 않는다)**:
   - `src/i18n/messages/parity.ts`: `expectParity(messages)`, `hangulLeaves(obj)`.
   - `src/i18n/messages/common`: `terms`(사주 용어표 — 천간·지지·오행·음양·십성·십성 그룹·달력·이용권 등), `confirm/cancel/save/delete/login/logout/start/free/member/brandMark`, `tickets(n)`, `unknownTime`, `birthLabel(date, time|null)`, `legal.{terms,privacy}`.
@@ -54,4 +54,4 @@ A 단계(`claude/ui-copy-i18n-29ea8b`, 계획 `2026-10-21-ui-copy-i18n-stage-a.m
 - 파일: `src/lib/countries.ts`, `src/lib/regions.ts` 와 그 테스트만. 사전 모양이 아니라 데이터 모듈 안의 `Record<Locale, …>` 이다(스펙 §2 예외).
 - `countries.ts`: `COUNTRY_KO` 곁에 `COUNTRY_JA`·`COUNTRY_ZH`(248개국, 같은 키 집합 — 테스트로 잠근다), `countryLabel(code, locale)` 이 네 언어를 돌려주고(en 은 지금처럼 패키지 영어명), `listCountries()`·`filterCountries` 가 그 언어 이름으로도 검색된다.
 - `regions.ts`: `label`(한국어) + `local`(현지 표기) 를 `label: Record<Locale, string>` 으로, `regionLabel(r, locale)` 이 네 언어.
-- 완료 기준: `PENDING`/`PERMANENT` 의 `src/lib/{countries,regions}.ts` 줄 제거(영구 목록에 있다 — 지운다), 테스트 통과, `/ja/funnel` 출생지 단계에서 나라·지역이 일본어로.
+- 완료 기준: 네 언어 키 일치 테스트(`COUNTRY_JA`·`COUNTRY_ZH` 가 `COUNTRY_KO` 와 같은 키 집합, 지역 `label` 네 언어)와 `countryLabel`·`regionLabel` 이 네 언어를 돌려주는 테스트 통과, `/ja/funnel` 출생지 단계에서 나라·지역이 일본어로. 두 파일은 `COUNTRY_KO`·한국어 지역 라벨을 계속 가지므로 잔존 검사의 영구 허용에 그대로 둔다.

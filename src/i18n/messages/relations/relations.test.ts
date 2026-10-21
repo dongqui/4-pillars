@@ -41,3 +41,25 @@ describe("relations 사전", () => {
     expect(relationBadgeLabel("ko", "충").name).toBe("불꽃");
   });
 });
+
+describe("ko 리터럴은 원본 데이터와 어긋나지 않는다 — 런타임 참조 대신 복사한 값", () => {
+  it("유형 라벨·역할은 RELATION_TYPES, 섹션은 RELATION_COPY 전 칸", async () => {
+    const { RELATION_TYPES } = await import("@/lib/matches/relation-types");
+    const { VARIANT_SECTION_KEYS } = await import("@/lib/matches/relation-copy");
+    for (const id of RELATION_TYPE_IDS) {
+      const spec = RELATION_TYPES[id];
+      expect(messages.ko.types[id].label).toBe(spec.label);
+      expect(messages.ko.types[id].roles).toEqual(spec.roles === null || spec.roles === "free" ? null : spec.roles);
+      for (const s of VARIANT_SECTION_KEYS) {
+        const { category, title } = RELATION_COPY[id][s];
+        expect(messages.ko.sections[id][s], `${id}.${s}`).toEqual({ category, title });
+      }
+    }
+  });
+
+  it("관계 종류·배지는 relationship.ts 의 라벨", async () => {
+    const { RELATION_LABELS, BADGE_LABELS } = await import("@/lib/saju-core");
+    expect(messages.ko.kinds).toEqual(RELATION_LABELS);
+    expect(messages.ko.badges).toEqual(BADGE_LABELS);
+  });
+});

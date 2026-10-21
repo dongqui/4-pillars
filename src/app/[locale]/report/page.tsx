@@ -19,7 +19,7 @@ import { draftToSubject, type ReportSubject } from "./_lib/subject";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
 import { toReportMeta } from "./_lib/to-meta";
 import { toReportContent } from "./_lib/to-report-content";
-import { sampleReport } from "./_lib/report-content.fixture";
+import { sampleReportFor } from "./_lib/report-content.fixture";
 import { ReportShell } from "./_components/ReportShell";
 import { ReportBody } from "./_components/ReportBody";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
@@ -143,7 +143,7 @@ export default async function ReportPage({
     if (draft === null) {
       return (
         <ReportShell displayName={displayName}>
-          <ReportBody locale={locale} content={sampleReport} access={access} />
+          <ReportBody locale={locale} content={sampleReportFor(locale)} access={access} />
         </ReportShell>
       );
     }

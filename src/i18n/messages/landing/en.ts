@@ -6,7 +6,7 @@ export const en: typeof ko = {
     title1: "What kind of person",
     title2: "are you?",
     lead: "You don't need all of it at once. Start with what you want to know.",
-    pricing: { before: "Your character is", free: "free", middle: ". Go deeper only where you want to, at", after: "." },
+    pricing: { before: "Your character is ", free: "free", middle: ". Go deeper only where you want to, at ", after: "." },
     perTicket: (price: string) => `${price} each`,
     ctaNew: "Create my report",
     ctaMine: "View my report",

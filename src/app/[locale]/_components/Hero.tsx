@@ -29,9 +29,9 @@ export function Hero({ locale, displayName }: HeroProps) {
         {m.lead}
       </p>
       <p className="mx-auto mb-[30px] max-w-[460px] text-[16.5px] leading-[1.6] text-slate-400 [text-wrap:pretty]">
-        {m.pricing.before}{" "}
+        {m.pricing.before}
         <strong className="whitespace-nowrap font-semibold text-slate-600">{m.pricing.free}</strong>
-        {m.pricing.middle}{" "}
+        {m.pricing.middle}
         <strong className="whitespace-nowrap font-semibold text-slate-600">
           {m.perTicket(TICKET_PRICE_LABEL)}
         </strong>

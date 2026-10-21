@@ -1,16 +1,27 @@
-import { SECTIONS } from "@/app/api/saju/_lib/sections/registry";
 import type { SectionKey } from "@/app/api/saju/_lib/sections/derive";
 
 /**
  * 리포트(src/app/[locale]/report) 의 문구.
  *
- * `headings` 의 ko 는 레지스트리의 `heading` 을 **참조**한다 — 레지스트리가 한국어 원본이고
- * (프롬프트에는 실리지 않는 화면 문구다, 스펙 §4), 베끼면 어긋날 길만 생긴다. ja·en·zh 는 리터럴.
+ * `headings` 의 ko 는 레지스트리의 `heading` 을 **리터럴로 복사**한다 — 레지스트리를 런타임으로 import 하면 프롬프트가
+ * 클라이언트 번들에 실린다. 복사가 어긋나지 않는지는 report.test.ts 가 레지스트리와 대조한다.
  */
 export const ko = {
-  headings: Object.fromEntries(
-    (Object.keys(SECTIONS) as SectionKey[]).map((k) => [k, SECTIONS[k].heading]),
-  ) as Record<SectionKey, { category: string; title: string }>,
+  headings: {
+    overview: { category: "핵심 성향", title: "이렇게 보이는 데는 이유가 있어요" },
+    outerVsInner: { category: "겉과 속", title: "남이 보는 나 vs 실제 내면" },
+    strengths: { category: "타고난 강점", title: "이런 순간에 빛나요" },
+    cautions: { category: "주의할 패턴", title: "나도 모르게 반복하는 것들" },
+    emotion: { category: "감정과 스트레스", title: "힘들 때 이런 패턴이 나타나요" },
+    decisions: { category: "선택과 결정", title: "중요한 순간, 나는 어떻게 움직일까" },
+    workStyle: { category: "일하는 방식", title: "일할 때 드러나는 나만의 리듬" },
+    environment: { category: "잘 맞는 환경", title: "능력이 잘 드러나는 조건" },
+    relating: { category: "사람을 대하는 방식", title: "관계에서의 나" },
+    love: { category: "연애와 관계", title: "연애할 때 반복되는 관계 패턴" },
+    compatibility: { category: "궁합", title: "당신과 잘 맞는 사람의 특징" },
+    wealth: { category: "재물", title: "돈이 모이는 방식과 새어나가는 지점" },
+    playbook: { category: "나를 잘 쓰는 법", title: "내 성향을 내 편으로 만드는 방법" },
+  } as Record<SectionKey, { category: string; title: string }>,
   /** 히어로 상단 한 줄. 날짜·시각은 format.ts, 일주는 호출자가 그 언어로 넣는다. */
   meta: {
     birthLine: (p: { calendar: string; date: string; leap: boolean; time: string | null; dayPillar: string }) =>

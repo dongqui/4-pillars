@@ -146,3 +146,15 @@ describe("toReportContent", () => {
     }
   });
 });
+
+describe("sampleReportFor", () => {
+  it("데모의 계산값 문구는 언어를 따른다 — 본문 샘플은 그대로", async () => {
+    const { sampleReportFor, sampleReport } = await import("./report-content.fixture");
+    const en = sampleReportFor("en");
+    expect(en.meta.birthLine).toBe("Solar February 20, 1990 4:30 AM · 甲子 Day Pillar");
+    expect(en.evidence.elements[0].name).toBe("Wood");
+    expect(en.evidence.disclaimer).not.toMatch(/\p{Script=Hangul}/u);
+    expect(en.headline).toBe(sampleReport.headline);
+    expect(sampleReportFor("ko")).toEqual({ ...sampleReport, meta: { ...sampleReport.meta, birthLine: "양력 1990년 2월 20일 오전 4:30 · 갑자일주" } });
+  });
+});

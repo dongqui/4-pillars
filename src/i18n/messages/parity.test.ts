@@ -33,3 +33,17 @@ describe("hangulLeaves", () => {
     expect(hangulLeaves({ a: "甲", b: { c: "갑", d: () => "x" } })).toEqual(["b.c"]);
   });
 });
+
+describe("배열과 함수 리프", () => {
+  it("hangulLeaves 는 배열 안과 함수 본문의 한글도 잡는다", () => {
+    expect(hangulLeaves({ chips: ["甲", "갑"], f: (n: number) => `이용권 ${n}장`, g: (n: number) => `${n} tickets` })).toEqual([
+      "chips.1",
+      "f",
+    ]);
+  });
+
+  it("emptyLeaves 는 배열 안의 빈 문자열을 잡고, keyTree 는 배열 길이가 다르면 다르다", () => {
+    expect(emptyLeaves({ a: ["x", ""] })).toEqual(["a.1"]);
+    expect(keyTree({ a: ["x", "y"] })).not.toEqual(keyTree({ a: ["x"] }));
+  });
+});
