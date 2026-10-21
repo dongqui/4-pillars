@@ -16,7 +16,7 @@ export const ko = {
     birthLine: (p: { calendar: string; date: string; leap: boolean; time: string | null; dayPillar: string }) =>
       `${p.calendar} ${p.date}${p.leap ? " 윤달" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,
     /** "갑자일주" — ko 는 한글 간지, 나머지는 한자. */
-    dayPillar: (korean: string, hanja: string) => `${korean}일주`,
+    dayPillar: (p: { korean: string; hanja: string }) => `${p.korean}일주`,
   },
   chart: {
     toggle: "내 사주의 근거 자세히 보기",

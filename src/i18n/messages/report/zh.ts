@@ -19,7 +19,7 @@ export const zh: typeof ko = {
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " 闰月" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,
-    dayPillar: (_korean: string, hanja: string) => `${hanja}日柱`,
+    dayPillar: (p) => `${p.hanja}日柱`,
   },
   chart: {
     toggle: "查看我命盘的依据",

@@ -30,7 +30,7 @@ export function toReportMeta(
       leap: isLunar && profile.isLeapMonth,
       // 시각을 00:00 으로 적으면 자시 출생으로 읽힌다. 모르면 통째로 뺀다.
       time: profile.time ? formatTime(locale, { h: profile.time.hour, m: profile.time.minute }) : null,
-      dayPillar: m.dayPillar(chart.day.korean, chart.day.hanja),
+      dayPillar: m.dayPillar({ korean: chart.day.korean, hanja: chart.day.hanja }),
     }),
   };
 }

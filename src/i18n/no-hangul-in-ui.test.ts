@@ -67,7 +67,6 @@ const PERMANENT: readonly string[] = [
 
 // 단계별 — 옮기면 지운다.
 const PENDING: readonly string[] = [
-  // A — 이 계획이 지운다
   // B1 — 지도
   "src/app/[locale]/map/[share]/page.tsx",
   "src/app/[locale]/map/_components/AddPersonModal.tsx",

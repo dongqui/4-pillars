@@ -19,7 +19,7 @@ export const ja: typeof ko = {
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " 閏月" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,
-    dayPillar: (_korean: string, hanja: string) => `${hanja}日柱`,
+    dayPillar: (p) => `${p.hanja}日柱`,
   },
   chart: {
     toggle: "命式の根拠を詳しく見る",

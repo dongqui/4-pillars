@@ -19,7 +19,7 @@ export const en: typeof ko = {
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " (leap month)" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,
-    dayPillar: (_korean: string, hanja: string) => `${hanja} Day Pillar`,
+    dayPillar: (p) => `${p.hanja} Day Pillar`,
   },
   chart: {
     toggle: "See the evidence behind my chart",
