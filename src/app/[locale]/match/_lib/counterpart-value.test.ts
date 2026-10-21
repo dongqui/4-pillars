@@ -25,11 +25,11 @@ function inputOf(draft: Draft) {
 
 describe("newCounterpartOption", () => {
   it("저장된 사람과 같은 모양의 줄이 된다 — 목록에 그대로 끼워 넣는다", () => {
-    expect(newCounterpartOption(inputOf(filledDraft), true)).toEqual({
+    expect(newCounterpartOption("ko", inputOf(filledDraft), true)).toEqual({
       id: NEW_COUNTERPART_ID,
       name: "새사람",
       initial: "새",
-      birthLabel: "1990.04.05 · 09:30",
+      birthLabel: "1990년 4월 5일 · 오전 9:30",
       saved: true,
     });
   });
@@ -40,11 +40,11 @@ describe("newCounterpartOption", () => {
 
   it("시간을 모르면 시각 자리에 '시간 모름' 이 선다", () => {
     const draft = { ...filledDraft, timeKnown: false };
-    expect(newCounterpartOption(inputOf(draft), true).birthLabel).toBe("1990.04.05 · 시간 모름");
+    expect(newCounterpartOption("ko", inputOf(draft), true).birthLabel).toBe("1990년 4월 5일 · 시간 모름");
   });
 
   it("저장하지 않기로 하면 saved=false — 목록이 '· 저장 안 함' 을 붙인다", () => {
-    expect(newCounterpartOption(inputOf(filledDraft), false).saved).toBe(false);
+    expect(newCounterpartOption("ko", inputOf(filledDraft), false).saved).toBe(false);
   });
 });
 

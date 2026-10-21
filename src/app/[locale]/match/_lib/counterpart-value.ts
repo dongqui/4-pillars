@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { CreateProfileBody } from "@/lib/profiles/input";
 import { personOptionFromInput, type PersonOption } from "./to-person-option";
 
@@ -27,8 +28,8 @@ export const NEW_COUNTERPART_ID = "new";
  * 저장된 사람과 같은 줄 모양을 쓴다. 아직 프로필 행이 없으므로(만드는 건 제출
  * 시점의 /api/matches 다) 여기서 표시용 줄만 만들어 끼운다.
  */
-export function newCounterpartOption(input: CreateProfileBody, save: boolean): PersonOption {
-  return personOptionFromInput(NEW_COUNTERPART_ID, input, save);
+export function newCounterpartOption(locale: Locale, input: CreateProfileBody, save: boolean): PersonOption {
+  return personOptionFromInput(locale, NEW_COUNTERPART_ID, input, save);
 }
 
 /**

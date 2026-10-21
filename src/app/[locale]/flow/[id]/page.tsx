@@ -80,7 +80,7 @@ export default async function FlowResultPage({
     getUser(session.userId),
   ]);
   if (!profile) notFound();
-  const displayName = resolveDisplayName(user);
+  const displayName = resolveDisplayName(user, locale);
 
   const now = new Date();
   // 선택한 해가 지금의 명리 연도가 아니면 null 이다 — 강조할 "지금" 이 없다.

@@ -86,7 +86,7 @@ export default async function MatchResultPage({
     getUser(session.userId),
   ]);
   if (!subject || !counterpart) notFound();
-  const displayName = resolveDisplayName(user);
+  const displayName = resolveDisplayName(user, locale);
 
   const pair = analyzePair(subject, counterpart);
   // 계산이 깨지면 히어로도 못 만든다 — 껍데기만 남기고 안내로 끝낸다.

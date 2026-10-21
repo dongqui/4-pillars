@@ -35,7 +35,7 @@ export default async function MatchPage() {
     getUser(session.userId),
     listMatches(session.userId),
   ]);
-  const people = profiles.map(toPersonOption);
+  const people = profiles.map((row) => toPersonOption(locale, row));
   const past = matches.map((m) => toPastMatchView(m));
   // "나" 칸의 기본값도 users 가 답한다. 예전에는 목록의 첫 줄(= 가장 최근에 저장한
   // 사람)이 기본이라, 궁합 한 번 보고 상대를 저장하면 그 다음 방문에서 상대가 "나"
@@ -55,7 +55,7 @@ export default async function MatchPage() {
           결과 화면(/match/[id])의 MatchShell 과 같은 AppHeader 다. 안쪽 폭은
           본문(MatchForm)의 max-w-[520px] px-5/md:px-8 에 맞춘다 — 헤더가 더 넓으면
           로고가 본문 왼쪽 끝보다 바깥에 선다. */}
-      <AppHeader displayName={resolveDisplayName(user)} inner="max-w-[520px] px-5 md:px-8" />
+      <AppHeader displayName={resolveDisplayName(user, locale)} inner="max-w-[520px] px-5 md:px-8" />
       {hasSubject ? (
         // 이미 본 궁합은 MatchForm 안으로 넣는다 — 페이지의 가로폭 컨테이너를
         // 그쪽이 갖고 있어서, 밖에 두면 폭과 아래 여백이 어긋난다.

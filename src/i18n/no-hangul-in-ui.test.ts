@@ -109,7 +109,6 @@ const PENDING: readonly string[] = [
   "src/components/loading/presets.ts",
   "src/components/support/SupportDialog.tsx",
   "src/components/wheel-picker/PickerSheet.tsx",
-  "src/lib/profiles/option.ts",
   "src/lib/support/store.ts",
   "src/lib/support/types.ts",
   // B1 — 지도

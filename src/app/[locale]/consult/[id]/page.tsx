@@ -42,7 +42,7 @@ export default async function ConsultRoomPage({
   ]);
 
   return (
-    <ConsultFrame displayName={resolveDisplayName(user)}>
+    <ConsultFrame displayName={resolveDisplayName(user, locale)}>
       <ChatRoom
         consultationId={consultation.id}
         profileId={consultation.profileId}

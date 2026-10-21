@@ -44,7 +44,7 @@ export default async function ConsultPage({
   // 목록에 없는 id 는 넘기지 않는다 — 남의 id 나 지워진 id 가 URL 에 있으면
   // 셀렉터는 첫 줄을 보여주는데 POST 는 그 id 를 그대로 들고 가, 화면이 말하는
   // 사람과 상담이 근거 삼는 사람이 갈린다(같은 판단이 두 벌이 되는 자리다).
-  const people = profiles.map(toPersonOption);
+  const people = profiles.map((row) => toPersonOption(locale, row));
   const profileId = people.some((p) => p.id === asked) ? asked : people[0].id;
 
   // 목록도 위의 profileId 로 거른다 — 셀렉터가 보여주는 사람과 목록의 사람이 같아야
@@ -57,7 +57,7 @@ export default async function ConsultPage({
   const now = new Date();
 
   return (
-    <ConsultFrame displayName={resolveDisplayName(user)}>
+    <ConsultFrame displayName={resolveDisplayName(user, locale)}>
       <ConsultBoard
         profileId={profileId}
         people={people}

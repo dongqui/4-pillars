@@ -84,7 +84,7 @@ export function MatchForm({
   // 저장된 사람과 같은 모양으로 보여준다(시안).
   const newRow =
     counterpart?.kind === "new"
-      ? newCounterpartOption(counterpart.input, counterpart.save)
+      ? newCounterpartOption(locale, counterpart.input, counterpart.save)
       : null;
   const counterpartRows = newRow ? [...candidates, newRow] : candidates;
   const selectedCounterpart =
@@ -192,7 +192,7 @@ export function MatchForm({
       setFormError(body.error ?? "저장하지 못했어요");
       return;
     }
-    const added = personOptionFromInput(body.id, input, draft.saved);
+    const added = personOptionFromInput(locale, body.id, input, draft.saved);
     setPeople((prev) => [added, ...prev]);
     setSubjectId(added.id);
     setCounterpart((prev) => counterpartAfterSubjectChange(prev, added.id));

@@ -51,13 +51,13 @@ export default async function FlowPage() {
       // 서버가 파는 해를 화면이 감춘다.
       const birthYear = sajuBirthYearOf(analyze(toBirthInput(row)));
       const years = buildYearOptions({ currentYear, span: FLOW_YEAR_SPAN, birthYear, rangeOf, owned });
-      return { person: toPersonOption(row), years };
+      return { person: toPersonOption(locale, row), years };
     }),
   );
 
   return (
     <div className="min-h-screen bg-white text-slate-900 leading-normal break-keep [overflow-wrap:break-word]">
-      <AppHeader displayName={resolveDisplayName(user)} />
+      <AppHeader displayName={resolveDisplayName(user, locale)} />
       <main>
         <FlowConfirm
           people={perProfile.map((p) => p.person)}

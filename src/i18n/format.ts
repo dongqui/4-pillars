@@ -38,3 +38,16 @@ export function formatTime(locale: Locale, t: { h: number; m: number }): string 
   const h12 = t.h % 12 === 0 ? 12 : t.h % 12;
   return locale === "ko" ? `${pm ? "오후" : "오전"} ${h12}:${mm}` : `${h12}:${mm} ${pm ? "PM" : "AM"}`;
 }
+
+/** 연·월만. 흐름의 기간 문구("2027년 2월 초부터 …")가 쓴다. */
+export function formatYearMonth(locale: Locale, d: { y: number; m: number }): string {
+  switch (locale) {
+    case "ko":
+      return `${d.y}년 ${d.m}월`;
+    case "ja":
+    case "zh":
+      return `${d.y}年${d.m}月`;
+    case "en":
+      return `${EN_MONTHS[d.m - 1]} ${d.y}`;
+  }
+}

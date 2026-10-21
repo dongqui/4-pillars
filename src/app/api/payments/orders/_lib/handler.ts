@@ -96,7 +96,7 @@ export async function handleCreateOrder(
 
   // 이름은 헤더에 쓰는 표시 이름을 그대로 쓴다 — 별도로 입력받지 않는다.
   // resolveDisplayName 을 거치는 이유: 빈 이름을 결제창에 넘기지 않기 위해서다.
-  const fullName = resolveDisplayName({ displayName: buyer?.displayName ?? null });
+  const fullName = resolveDisplayName({ displayName: buyer?.displayName ?? null }, d.locale);
 
   const paymentId = d.newPaymentId();
   // 행을 먼저 만들고 결제창을 연다 — 순서가 반대면 결제는 됐는데 대조할 주문이 없다.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDate, formatNumber, formatTime } from "./format";
+import { formatDate, formatNumber, formatTime, formatYearMonth } from "./format";
 
 describe("formatNumber", () => {
   it("세 자리 쉼표, 네 언어 동일", () => {
@@ -31,5 +31,15 @@ describe("formatTime", () => {
     expect(formatTime("en", { h: 9, m: 0 })).toBe("9:00 AM");
     expect(formatTime("ja", { h: 15, m: 5 })).toBe("15:05");
     expect(formatTime("zh", { h: 9, m: 5 })).toBe("9:05");
+  });
+});
+
+describe("formatYearMonth", () => {
+  it("연·월만 — ko 는 '년 월', ja·zh 는 年月, en 은 월 이름 뒤 연도", () => {
+    const d = { y: 2027, m: 2 };
+    expect(formatYearMonth("ko", d)).toBe("2027년 2월");
+    expect(formatYearMonth("ja", d)).toBe("2027年2月");
+    expect(formatYearMonth("zh", d)).toBe("2027年2月");
+    expect(formatYearMonth("en", d)).toBe("February 2027");
   });
 });

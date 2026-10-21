@@ -121,12 +121,13 @@ export default async function ReportPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
+  const locale = await getLocale();
   const session = await getSession();
   const access = getReportAccess(sp, session);
   const param = parseProfileParam(sp);
   // 헤더 메뉴가 로그인/로그아웃 중 무엇을 내밀지 정하는 값. 계정 없이도 보이는
   // 화면이라 null 갈래가 실제로 온다 — 익명 드래프트를 보는 사람이다.
-  const displayName = session === null ? null : resolveDisplayName(await getUser(session.userId));
+  const displayName = session === null ? null : resolveDisplayName(await getUser(session.userId), locale);
 
   // ?profile=abc 처럼 형태가 틀린 값을 데모로 떨어뜨리면 사용자는 남의 리포트를
   // 보고 있다고 오해한다.
@@ -164,7 +165,7 @@ export default async function ReportPage({
   }
 
   if (session === null) {
-    const locale = await getLocale();
+
     const back = localePath(locale, `/report?profile=${param.id}`);
     redirect(localePath(locale, `/login?next=${encodeURIComponent(back)}`));
   }

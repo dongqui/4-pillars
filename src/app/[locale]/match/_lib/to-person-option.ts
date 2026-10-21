@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { CreateProfileBody } from "@/lib/profiles/input";
 import { birthLabelOf, type PersonOption } from "@/lib/profiles/option";
 
@@ -18,6 +19,7 @@ export type { PersonOption } from "@/lib/profiles/option";
  * 대신한다). 내 사주는 이미 만들어진 뒤라 진짜 id 가 들어온다.
  */
 export function personOptionFromInput(
+  locale: Locale,
   id: string,
   input: CreateProfileBody,
   saved: boolean,
@@ -27,7 +29,7 @@ export function personOptionFromInput(
     id,
     name,
     initial: Array.from(name)[0] ?? "?",
-    birthLabel: birthLabelOf({ birth: input.birth, time: input.timeKnown ? input.time : null }),
+    birthLabel: birthLabelOf(locale, { birth: input.birth, time: input.timeKnown ? input.time : null }),
     saved,
   };
 }

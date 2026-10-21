@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale } from "@/i18n/server";
 import { getSession } from "@/lib/auth/session";
 import { getUser } from "@/lib/auth/users";
 import { resolveDisplayName } from "@/lib/auth/display-name";
@@ -33,6 +34,7 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
+  const locale = await getLocale();
   const error = first(sp.error);
   const session = await getSession();
 
@@ -49,7 +51,7 @@ export default async function HomePage({
       listProfiles(session.userId),
       getBalance(session.userId),
     ]);
-    displayName = resolveDisplayName(user);
+    displayName = resolveDisplayName(user, locale);
     primaryProfileId = user?.primaryProfileId ?? null;
     entries = rows.map(toHomeEntry);
     canAdd = rows.length < MAX_PROFILES;
