@@ -28,7 +28,7 @@ describe("toServiceOption", () => {
   it("리포트는 프로필 이름", () => {
     expect(
       toServiceOption({ feature: "full_report", subject_key: "12", created_at: T, profile_name: "엄마" }),
-    ).toEqual({ target: { kind: "full_report", ref: "12" }, title: "리포트", sub: "엄마", createdAt: T });
+    ).toEqual({ target: { kind: "full_report", ref: "12" }, detail: { kind: "full_report", profileName: "엄마" }, createdAt: T });
   });
 
   it("궁합은 두 사람 이름", () => {
@@ -36,34 +36,31 @@ describe("toServiceOption", () => {
       feature: "compatibility", subject_key: "5", created_at: T,
       subject_name: "동진", counterpart_name: "민수",
     });
-    expect(o?.title).toBe("궁합");
-    expect(o?.sub).toBe("동진 × 민수");
+    expect(o?.detail).toEqual({ kind: "compatibility", names: ["동진", "민수"] });
   });
 
-  it("상담은 제목, 제목이 없으면 '제목 없는 상담'", () => {
+  it("상담은 제목, 제목이 없으면 null — 문구는 화면이 붙인다", () => {
     expect(
-      toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: 8, consult_title: "이직 고민" })?.sub,
-    ).toBe("이직 고민");
+      toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: 8, consult_title: "이직 고민" })?.detail,
+    ).toEqual({ kind: "consultation", title: "이직 고민", deleted: false });
     expect(
-      toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: 8, consult_title: null })?.sub,
-    ).toBe("제목 없는 상담");
+      toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: 8, consult_title: null })?.detail,
+    ).toEqual({ kind: "consultation", title: null, deleted: false });
   });
 
-  it("한 해의 흐름은 연도를 제목에", () => {
+  it("한 해의 흐름은 연도와 프로필 이름", () => {
     const o = toServiceOption({
       feature: "yearly_flow", subject_key: "3", created_at: T, flow_year: 2026, flow_profile_name: "동진",
     });
-    expect(o?.title).toBe("2026 한 해의 흐름");
-    expect(o?.sub).toBe("동진");
+    expect(o?.detail).toEqual({ kind: "yearly_flow", year: 2026, profileName: "동진" });
   });
 
-  it("조인 대상이 지워졌으면 '삭제된 항목' — 목록을 깨지 않는다", () => {
-    expect(toServiceOption({ feature: "full_report", subject_key: "12", created_at: T, profile_name: null })?.sub).toBe("삭제된 항목");
-    expect(toServiceOption({ feature: "compatibility", subject_key: "5", created_at: T, subject_name: null, counterpart_name: null })?.sub).toBe("삭제된 항목");
-    expect(toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: null, consult_title: null })?.sub).toBe("삭제된 항목");
+  it("조인 대상이 지워졌으면 재료가 null — 목록을 깨지 않는다", () => {
+    expect(toServiceOption({ feature: "full_report", subject_key: "12", created_at: T, profile_name: null })?.detail).toEqual({ kind: "full_report", profileName: null });
+    expect(toServiceOption({ feature: "compatibility", subject_key: "5", created_at: T, subject_name: null, counterpart_name: null })?.detail).toEqual({ kind: "compatibility", names: null });
+    expect(toServiceOption({ feature: "consultation", subject_key: "8", created_at: T, consult_id: null, consult_title: null })?.detail).toEqual({ kind: "consultation", title: null, deleted: true });
     const flow = toServiceOption({ feature: "yearly_flow", subject_key: "3", created_at: T, flow_year: null, flow_profile_name: null });
-    expect(flow?.title).toBe("한 해의 흐름");
-    expect(flow?.sub).toBe("삭제된 항목");
+    expect(flow?.detail).toEqual({ kind: "yearly_flow", year: null, profileName: null });
   });
 
   it("모르는 feature 는 버린다", () => {
@@ -86,7 +83,8 @@ describe("listServiceOptions", () => {
       [{ id: 4, center_name: "동진", created_at: "2026-09-28T00:00:00.000Z" }],
     ]);
     const list = await listServiceOptions("7", client);
-    expect(list.map((o) => o.title)).toEqual(["2026 한 해의 흐름", "관계 지도", "리포트", "기타"]);
+    expect(list.map((o) => o.detail.kind)).toEqual(["yearly_flow", "map", "full_report", "other"]);
+    expect(list[1].detail).toEqual({ kind: "map", centerName: "동진" });
     expect(list[1].target).toEqual({ kind: "map", ref: "4" });
     expect(list.at(-1)).toEqual(OTHER_OPTION);
     expect(params[0]).toContain("7");
@@ -112,7 +110,7 @@ describe("toPurchaseOption", () => {
         paid_at: T, created_at: "2026-09-30T00:00:00.000Z",
       }),
     ).toEqual({
-      purchaseId: "9", paymentId: "saju-abc", title: "이용권 6장", sub: "5,000원",
+      purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000,
       remaining: 4, refundAmount: 3000, createdAt: T,
     });
   });
@@ -122,16 +120,16 @@ describe("toPurchaseOption", () => {
       id: 9, payment_id: "p", product: "t10", amount: 10000, tickets: null, remaining: 13,
       paid_at: null, created_at: T,
     });
-    expect(o.title).toBe("이용권 13장");
+    expect(o.tickets).toBe(13);
     expect(o.createdAt).toBe(T);
   });
 
-  it("모르는 상품이면 장수 없이 '이용권'", () => {
+  it("모르는 상품이면 장수가 null", () => {
     const o = toPurchaseOption({
       id: 9, payment_id: "p", product: "legacy", amount: 1000, tickets: null, remaining: 1,
       paid_at: T, created_at: T,
     });
-    expect(o.title).toBe("이용권");
+    expect(o.tickets).toBeNull();
   });
 });
 

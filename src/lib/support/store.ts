@@ -25,7 +25,6 @@ const sql = neonSql as unknown as SqlClient;
  */
 export const OPTION_LIMIT = 30;
 
-const DELETED = "삭제된 항목";
 
 /** neon 이 timestamptz 를 문자열로도 Date 로도 줄 수 있어 한 곳에서 ISO 로 접는다. */
 function toIso(v: unknown): string {
@@ -43,24 +42,22 @@ export function toServiceOption(r: Record<string, unknown>): ServiceOption | nul
   const createdAt = toIso(r.created_at);
   switch (r.feature) {
     case "full_report":
-      return { target: { kind: "full_report", ref }, title: "리포트", sub: text(r.profile_name) ?? DELETED, createdAt };
+      return { target: { kind: "full_report", ref }, detail: { kind: "full_report", profileName: text(r.profile_name) }, createdAt };
     case "compatibility": {
       const a = text(r.subject_name);
       const b = text(r.counterpart_name);
-      return { target: { kind: "compatibility", ref }, title: "궁합", sub: a && b ? `${a} × ${b}` : DELETED, createdAt };
+      return { target: { kind: "compatibility", ref }, detail: { kind: "compatibility", names: a && b ? [a, b] : null }, createdAt };
     }
     case "consultation":
       return {
         target: { kind: "consultation", ref },
-        title: "상담",
-        sub: r.consult_id == null ? DELETED : (text(r.consult_title) ?? "제목 없는 상담"),
+        detail: { kind: "consultation", title: text(r.consult_title), deleted: r.consult_id == null },
         createdAt,
       };
     case "yearly_flow":
       return {
         target: { kind: "yearly_flow", ref },
-        title: r.flow_year == null ? "한 해의 흐름" : `${Number(r.flow_year)} 한 해의 흐름`,
-        sub: text(r.flow_profile_name) ?? DELETED,
+        detail: { kind: "yearly_flow", year: r.flow_year == null ? null : Number(r.flow_year), profileName: text(r.flow_profile_name) },
         createdAt,
       };
     default:
@@ -114,8 +111,7 @@ export async function listServiceOptions(userId: string, client: SqlClient = sql
     ...entRows.map(toServiceOption).filter((o): o is ServiceOption => o !== null),
     ...mapRows.map((r) => ({
       target: { kind: "map" as const, ref: String(r.id) },
-      title: "관계 지도",
-      sub: String(r.center_name),
+      detail: { kind: "map" as const, centerName: String(r.center_name) },
       createdAt: toIso(r.created_at),
     })),
   ];
@@ -140,8 +136,8 @@ export function toPurchaseOption(r: Record<string, unknown>): PurchaseOption {
   return {
     purchaseId: String(r.id),
     paymentId: String(r.payment_id ?? ""),
-    title: tickets === null ? "이용권" : `이용권 ${tickets}장`,
-    sub: `${Number(r.amount).toLocaleString("ko-KR")}원`,
+    tickets,
+    amount: Number(r.amount),
     remaining,
     refundAmount: refundAmount({ amount: Number(r.amount), tickets, remaining }),
     createdAt: toIso(r.paid_at ?? r.created_at),

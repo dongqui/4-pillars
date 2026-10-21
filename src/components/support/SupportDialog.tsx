@@ -1,66 +1,23 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t as common } from "@/i18n/messages/common";
+import { t, type SupportMessages } from "@/i18n/messages/support";
+import { formatWon } from "@/lib/payments/won";
 import {
   BODY_MAX,
-  REFUND_POLICY,
   REFUND_REASONS,
   canSubmit,
-  formatOptionDate,
-  refundButtonLabel,
-  refundSentDesc,
+  optionDateParts,
   serviceKey,
   type RefundReason,
+  type ServiceDetail,
   type ServiceTarget,
   type SupportKind,
   type SupportOptions,
 } from "@/lib/support/types";
 import { isOutsideRect } from "./backdrop";
-
-interface Copy {
-  title: string;
-  desc: string;
-  picker: string | null;
-  textLabel: string;
-  placeholder: string;
-  submit: string;
-  sentTitle: string;
-  sentDesc: string;
-}
-
-/** 시안(Saju Home.dc.html) 문구 그대로. */
-const COPY: Record<SupportKind, Copy> = {
-  error: {
-    title: "오류 문의",
-    desc: "문제가 생긴 서비스를 고르고 상황을 알려주세요.",
-    picker: "문제가 생긴 서비스",
-    textLabel: "자세한 설명",
-    placeholder: "어떤 화면에서 어떤 문제가 있었는지 적어주세요.",
-    submit: "문의 보내기",
-    sentTitle: "문의가 접수되었어요",
-    sentDesc: "확인 후 가입하신 이메일로 답변드릴게요.",
-  },
-  feedback: {
-    title: "피드백 보내기",
-    desc: "좋았던 점, 아쉬운 점 무엇이든 들려주세요.",
-    picker: null,
-    textLabel: "내용",
-    placeholder: "자유롭게 적어주세요.",
-    submit: "피드백 보내기",
-    sentTitle: "피드백 고마워요",
-    sentDesc: "보내주신 의견은 서비스 개선에 참고할게요.",
-  },
-  refund: {
-    title: "이용권 환불",
-    desc: "환불받을 결제를 골라 주세요.",
-    picker: "환불 가능한 이용권",
-    textLabel: "추가 설명 (선택)",
-    placeholder: "필요하면 상황을 덧붙여 주세요.",
-    submit: "환불받기",
-    sentTitle: "환불이 완료됐어요",
-    sentDesc: "",
-  },
-};
 
 interface Row {
   key: string;
@@ -78,15 +35,46 @@ type Loaded =
   | { status: "failed" }
   | { status: "ready"; rows: Row[]; balance: number | null };
 
+/** 와이어의 재료 → 그 언어의 제목·부제. 서버는 문구를 모른다 (스펙 §4). */
+function detailText(m: SupportMessages, d: ServiceDetail): { title: string; sub: string } {
+  const o = m.option;
+  switch (d.kind) {
+    case "full_report":
+      return { title: o.report, sub: d.profileName ?? o.deleted };
+    case "compatibility":
+      return { title: o.match, sub: d.names ? o.pair(d.names[0], d.names[1]) : o.deleted };
+    case "consultation":
+      return { title: o.consult, sub: d.deleted ? o.deleted : (d.title ?? o.untitledConsult) };
+    case "yearly_flow":
+      return { title: o.flow(d.year), sub: d.profileName ?? o.deleted };
+    case "map":
+      return { title: o.map, sub: d.centerName };
+    case "other":
+      return { title: o.other, sub: o.otherSub };
+  }
+}
+
+function dateText(m: SupportMessages, iso: string | null, now: Date): string {
+  const p = optionDateParts(iso, now);
+  if (p === null) return "";
+  if (p.kind === "today") return m.date.today;
+  if (p.kind === "yesterday") return m.date.yesterday;
+  return m.date.monthDay(p.month, p.date);
+}
+
 /** 응답 → 화면 줄. 날짜 메타를 여기서(받는 순간) 계산해 렌더를 순수하게 둔다. */
-function toRows(o: SupportOptions, now: Date): { rows: Row[]; balance: number | null } {
+function toRows(
+  m: SupportMessages,
+  tickets: (n: number | null) => string,
+  o: SupportOptions,
+  now: Date,
+): { rows: Row[]; balance: number | null } {
   if (o.kind === "error") {
     return {
       rows: o.items.map((it) => ({
         key: serviceKey(it.target),
-        title: it.title,
-        sub: it.sub,
-        meta: formatOptionDate(it.createdAt, now),
+        ...detailText(m, it.detail),
+        meta: dateText(m, it.createdAt, now),
         disabled: false,
         target: it.target,
       })),
@@ -96,17 +84,15 @@ function toRows(o: SupportOptions, now: Date): { rows: Row[]; balance: number | 
   return {
     rows: o.items.map((it) => ({
       key: it.purchaseId,
-      title: `${it.title} · ${it.sub}`,
-      sub: `남은 ${it.remaining}장 → ${it.refundAmount.toLocaleString("ko-KR")}원 환불`,
-      meta: formatOptionDate(it.createdAt, now),
+      title: m.option.purchase(tickets(it.tickets), formatWon(it.amount)),
+      sub: m.option.refundSub(it.remaining, formatWon(it.refundAmount)),
+      meta: dateText(m, it.createdAt, now),
       disabled: false,
       amount: it.refundAmount,
     })),
     balance: o.balance,
   };
 }
-
-const FAIL = "보내지 못했어요. 잠시 후 다시 시도해 주세요.";
 
 /**
  * 헤더 ⋯ 메뉴의 오류 문의 · 피드백 · 환불 요청 모달. 열려 있는 동안만 마운트한다.
@@ -115,10 +101,12 @@ const FAIL = "보내지 못했어요. 잠시 후 다시 시도해 주세요.";
  * 760px 미만은 아래에서 올라오는 시트, 이상은 가운데 카드 — 시안의 mobile 분기와 같은 경계다.
  */
 export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: () => void }) {
+  const locale = useLocale();
+  const m = t(locale);
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
-  const copy = COPY[kind];
+  const copy = m.kinds[kind];
 
   const [loaded, setLoaded] = useState<Loaded>(
     kind === "feedback" ? { status: "ready", rows: [], balance: null } : { status: "loading" },
@@ -139,10 +127,13 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
   useEffect(() => {
     if (kind === "feedback") return;
     let cancelled = false;
+    const lm = t(locale);
+    const c = common(locale);
+    const tickets = (n: number | null) => (n === null ? c.terms.ticket : c.tickets(n));
     fetch(`/api/support/options?kind=${kind}`)
       .then((r) => (r.ok ? (r.json() as Promise<SupportOptions>) : Promise.reject(new Error(String(r.status)))))
       .then((data) => {
-        if (!cancelled) setLoaded({ status: "ready", ...toRows(data, new Date()) });
+        if (!cancelled) setLoaded({ status: "ready", ...toRows(lm, tickets, data, new Date()) });
       })
       .catch(() => {
         if (!cancelled) setLoaded({ status: "failed" });
@@ -150,7 +141,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
     return () => {
       cancelled = true;
     };
-  }, [kind, attempt]);
+  }, [kind, attempt, locale]);
 
   function close() {
     if (!sending) onClose();
@@ -185,13 +176,15 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
         return;
       }
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      setError(data?.error ?? FAIL);
+      setError(data?.error ?? m.fail);
     } catch {
-      setError(FAIL);
+      setError(m.fail);
     } finally {
       setSending(false);
     }
   }
+
+  const pickedAmount = rows.find((r) => r.key === pick)?.amount ?? null;
 
   return (
     <dialog
@@ -221,7 +214,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
         </div>
         <button
           type="button"
-          aria-label="닫기"
+          aria-label={m.close}
           onClick={close}
           className="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-full bg-slate-100 text-[15px] text-slate-500 hover:bg-slate-200"
         >
@@ -235,24 +228,26 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
             ✓
           </div>
           <div className="text-[17px] font-bold tracking-[-0.03em]">
-            {kind === "refund" && result?.pending ? "환불을 접수했어요" : copy.sentTitle}
+            {kind === "refund" && result?.pending ? m.refund.pendingTitle : copy.sentTitle}
           </div>
           <div className="mt-1.5 text-[13.5px] text-slate-500">
-            {kind === "refund" && result ? refundSentDesc(result.amount, result.pending) : copy.sentDesc}
+            {kind === "refund" && result
+              ? m.refund.sentDesc(formatWon(result.amount), result.pending)
+              : copy.sentDesc}
           </div>
           <button
             type="button"
             onClick={onClose}
             className="mt-[26px] w-full cursor-pointer rounded-[14px] bg-slate-900 py-[15px] text-[15px] font-bold text-white"
           >
-            확인
+            {m.ok}
           </button>
         </div>
       ) : (
         <>
           {kind === "refund" && (
             <ul className="mt-[18px] rounded-[14px] bg-slate-50 px-4 py-3 text-[12.5px] leading-[1.6] text-slate-600 [word-break:keep-all]">
-              {REFUND_POLICY.map((line) => (
+              {m.refund.policy.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -263,7 +258,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
               <div className="mb-[9px] flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-bold text-slate-700">{copy.picker}</span>
                 {loaded.status === "ready" && loaded.balance !== null && (
-                  <span className="text-[12.5px] text-slate-400">지금 남은 이용권 {loaded.balance}장</span>
+                  <span className="text-[12.5px] text-slate-400">{m.refund.balance(loaded.balance)}</span>
                 )}
               </div>
 
@@ -277,7 +272,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
 
               {loaded.status === "failed" && (
                 <div className="rounded-[14px] border border-slate-200 px-4 py-5 text-center text-[13.5px] text-slate-500">
-                  목록을 불러오지 못했어요.{" "}
+                  {m.loadFailed}{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -286,14 +281,14 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
                     }}
                     className="cursor-pointer font-semibold text-accent"
                   >
-                    다시 시도
+                    {m.retry}
                   </button>
                 </div>
               )}
 
               {loaded.status === "ready" && rows.length === 0 && (
                 <div className="rounded-[14px] border border-slate-200 px-4 py-5 text-center text-[13.5px] text-slate-500">
-                  지금 환불 가능한 이용권이 없어요
+                  {m.refund.noRefundable}
                 </div>
               )}
 
@@ -335,22 +330,22 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
 
           {kind === "refund" && (
             <div className="mt-5">
-              <div className="mb-[9px] text-[12.5px] font-bold text-slate-700">환불 사유</div>
-              <div role="radiogroup" aria-label="환불 사유" className="flex flex-wrap gap-[7px]">
-                {REFUND_REASONS.map((label) => {
-                  const on = reason === label;
+              <div className="mb-[9px] text-[12.5px] font-bold text-slate-700">{m.refund.reason}</div>
+              <div role="radiogroup" aria-label={m.refund.reason} className="flex flex-wrap gap-[7px]">
+                {REFUND_REASONS.map((value, i) => {
+                  const on = reason === value;
                   return (
                     <button
-                      key={label}
+                      key={value}
                       type="button"
                       role="radio"
                       aria-checked={on}
-                      onClick={() => setReason(label)}
+                      onClick={() => setReason(value)}
                       className={`cursor-pointer rounded-full border-[1.5px] px-3.5 py-[9px] text-[13.5px] font-semibold tracking-[-0.01em] transition-colors ${
                         on ? "border-accent bg-[#F5F8FF] text-accent-700" : "border-slate-200 bg-white text-slate-700"
                       }`}
                     >
-                      {label}
+                      {m.refundReasons[i]}
                     </button>
                   );
                 })}
@@ -383,9 +378,9 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
             className="mt-[22px] w-full cursor-pointer rounded-[14px] bg-accent py-[15px] text-[15px] font-bold text-white transition-colors disabled:cursor-default disabled:bg-slate-300"
           >
             {sending
-              ? "보내는 중…"
+              ? m.sending
               : kind === "refund"
-                ? refundButtonLabel(rows.find((r) => r.key === pick)?.amount ?? null)
+                ? m.refund.button(pickedAmount === null ? null : formatWon(pickedAmount))
                 : copy.submit}
           </button>
         </>

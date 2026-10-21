@@ -2,10 +2,11 @@ import { z } from "zod";
 import { composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
 import type { NewSupportTicket } from "@/lib/support/store";
+import { optionLabel } from "@/lib/support/label";
 import {
   BODY_MAX,
+  OTHER_OPTION,
   TARGET_KINDS,
-  optionLabel,
   type PurchaseOption,
   type ServiceOption,
   type SupportOptions,
@@ -79,7 +80,7 @@ export async function handleCreateSupportTicket(raw: unknown, d: CreateSupportDe
     const { kind, ref } = input.target;
     ticket.targetKind = kind;
     if (kind === "other") {
-      ticket.targetLabel = "기타";
+      ticket.targetLabel = optionLabel(OTHER_OPTION);
     } else {
       // 클라이언트가 보낸 대상이 정말 이 사용자의 것인지, 목록을 다시 읽어 확인한다.
       // 없는 것과 남의 것을 구분하지 않는다 — 구분하면 id 로 존재 여부를 훑을 수 있다.

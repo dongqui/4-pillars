@@ -11,12 +11,12 @@ import {
 const T = "2026-10-02T01:00:00.000Z";
 
 const services: ServiceOption[] = [
-  { target: { kind: "compatibility", ref: "5" }, title: "궁합", sub: "동진 × 민수", createdAt: T },
+  { target: { kind: "compatibility", ref: "5" }, detail: { kind: "compatibility", names: ["동진", "민수"] }, createdAt: T },
   OTHER_OPTION,
 ];
 
 const purchases: PurchaseOption[] = [
-  { purchaseId: "9", paymentId: "saju-abc", title: "이용권 6장", sub: "5,000원", remaining: 4, refundAmount: 3000, createdAt: T },
+  { purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000, remaining: 4, refundAmount: 3000, createdAt: T },
 ];
 
 /** after() 대역 — 미룬 일을 모아 두었다가 테스트가 원할 때 돌린다. */

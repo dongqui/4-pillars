@@ -4,7 +4,8 @@ import type { RefundCandidate } from "@/lib/payments/refund-store";
 import { composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
 import type { NewSupportTicket } from "@/lib/support/store";
-import { BODY_MAX, REFUND_REASONS, optionLabel } from "@/lib/support/types";
+import { BODY_MAX, REFUND_REASONS } from "@/lib/support/types";
+import { purchaseLabel } from "@/lib/support/label";
 
 const bodySchema = z.object({
   purchaseId: z.string().regex(/^\d+$/),
@@ -36,10 +37,7 @@ const NOT_REFUNDABLE = { status: 409, body: { error: "환불할 수 없는 결�
 
 /** 목록(toPurchaseOption)과 같은 "이용권 N장 · M원" — 티켓·메일의 대상 라벨. */
 function candidateLabel(c: RefundCandidate): string {
-  return optionLabel({
-    title: c.tickets === null ? "이용권" : `이용권 ${c.tickets}장`,
-    sub: `${c.amount.toLocaleString("ko-KR")}원`,
-  });
+  return purchaseLabel(c.tickets, c.amount);
 }
 
 /**

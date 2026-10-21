@@ -2,7 +2,8 @@
  * 고객 문의(오류 · 피드백 · 환불) 의 공용 타입과 순수 함수.
  *
  * 클라이언트(SupportDialog)와 서버(store · handler)가 같이 import 한다 — 그래서 여기에는
- * db·redis 처럼 서버에서만 도는 것을 들이지 않는다.
+ * db·redis 처럼 서버에서만 도는 것을 들이지 않는다. 화면 문구도 없다 — 와이어에는 코드와
+ * 재료만 싣고 문구는 화면(i18n/messages/support)이 조립한다. 운영자용 한국어 라벨은 label.ts.
  *
  * 배열에서 타입을 파생시키는 이유는 TICKET_PACKAGE_IDS 와 같다: 배열과 유니온을 따로
  * 적으면 한쪽만 고쳐도 컴파일이 통과해 zod 검증과 타입이 조용히 어긋난다.
@@ -21,7 +22,10 @@ export const TARGET_KINDS = [
 ] as const;
 export type TargetKind = (typeof TARGET_KINDS)[number];
 
-/** 시안의 칩 문구 그대로. DB 에는 CHECK 가 없다 — 이 목록이 유일한 검증이다. */
+/**
+ * 환불 사유의 정식 값. DB 에는 CHECK 가 없다 — 이 목록이 유일한 검증이다.
+ * 값은 한국어 그대로 저장·전송하고, 화면은 support 사전의 같은 순서 배열로 표시한다 (스펙 §3).
+ */
 export const REFUND_REASONS = [
   "실수로 결제했어요",
   "결과가 나오지 않아요",
@@ -38,11 +42,19 @@ export interface ServiceTarget {
   ref: string | null;
 }
 
+/** 목록 한 줄의 재료. 조인 대상이 지워졌으면 이름이 null — 화면이 "삭제된 항목" 을 붙인다. */
+export type ServiceDetail =
+  | { kind: "full_report"; profileName: string | null }
+  | { kind: "compatibility"; names: readonly [string, string] | null }
+  | { kind: "consultation"; title: string | null; deleted: boolean }
+  | { kind: "yearly_flow"; year: number | null; profileName: string | null }
+  | { kind: "map"; centerName: string }
+  | { kind: "other" };
+
 /** 오류 문의의 "문제가 생긴 서비스" 한 줄. */
 export interface ServiceOption {
   target: ServiceTarget;
-  title: string;
-  sub: string;
+  detail: ServiceDetail;
   /** ISO 문자열. "기타" 는 null. */
   createdAt: string | null;
 }
@@ -51,8 +63,10 @@ export interface ServiceOption {
 export interface PurchaseOption {
   purchaseId: string;
   paymentId: string;
-  title: string;
-  sub: string;
+  /** 적립 장수(보너스 포함). 모르는 옛 상품은 null. */
+  tickets: number | null;
+  /** 결제액(원). */
+  amount: number;
   /** 아직 안 쓴 장수 — 전부 회수된다. */
   remaining: number;
   /** 지금 환불받을 금액(원). 서버가 계산한 표시용이다 — 실행 때 다시 계산한다. */
@@ -66,17 +80,12 @@ export type SupportOptions =
 
 export const OTHER_OPTION: ServiceOption = {
   target: { kind: "other", ref: null },
-  title: "기타",
-  sub: "목록에 없는 문제예요",
+  detail: { kind: "other" },
   createdAt: null,
 };
 
 export function serviceKey(t: ServiceTarget): string {
   return `${t.kind}:${t.ref ?? ""}`;
-}
-
-export function optionLabel(o: { title: string; sub: string }): string {
-  return `${o.title} · ${o.sub}`;
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -92,15 +101,17 @@ function kstDay(d: Date): { start: number; month: number; date: number } {
   };
 }
 
-/** 목록 오른쪽 메타: 오늘 / 어제 / M월 D일. */
-export function formatOptionDate(iso: string | null, now: Date): string {
-  if (iso === null) return "";
+export type OptionDate = { kind: "today" } | { kind: "yesterday" } | { kind: "date"; month: number; date: number };
+
+/** 목록 오른쪽 메타의 재료: 오늘 / 어제 / 월·일. 문구는 화면이 붙인다. 날짜가 없으면(기타) null. */
+export function optionDateParts(iso: string | null, now: Date): OptionDate | null {
+  if (iso === null) return null;
   const a = kstDay(new Date(iso));
   const b = kstDay(now);
   const diff = Math.round((b.start - a.start) / DAY_MS);
-  if (diff === 0) return "오늘";
-  if (diff === 1) return "어제";
-  return `${a.month}월 ${a.date}일`;
+  if (diff === 0) return { kind: "today" };
+  if (diff === 1) return { kind: "yesterday" };
+  return { kind: "date", month: a.month, date: a.date };
 }
 
 /**
@@ -115,20 +126,4 @@ export function canSubmit(
   if (kind === "error") return s.pick !== null && hasText;
   if (kind === "refund") return s.pick !== null && s.reason !== null;
   return hasText;
-}
-
-/** 환불 탭 상단 정책. 결제 화면(CheckoutView)의 안내와 같은 규칙을 말한다. */
-export const REFUND_POLICY = [
-  "결제일로부터 7일 이내, 사용하지 않은 이용권만 환불돼요.",
-  "쓴 장수는 장당 1,000원으로 계산하고, 보너스 장수는 환불되지 않아요.",
-] as const;
-
-export function refundButtonLabel(amount: number | null): string {
-  return amount === null ? "환불받기" : `${amount.toLocaleString("ko-KR")}원 환불받기`;
-}
-
-/** pending 은 포트원 취소가 실패해 운영자가 마저 처리하는 경우 — 유저에게는 "접수" 로 보인다. */
-export function refundSentDesc(amount: number, pending: boolean): string {
-  if (pending) return "환불을 접수했어요. 처리에 시간이 걸릴 수 있어요.";
-  return `${amount.toLocaleString("ko-KR")}원이 결제하신 수단으로 돌아가요. 카드사에 따라 3~7일 걸려요.`;
 }

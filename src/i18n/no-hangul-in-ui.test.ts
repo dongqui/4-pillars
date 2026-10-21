@@ -56,6 +56,10 @@ const PERMANENT: readonly string[] = [
   "src/lib/countries.ts",
   // P6: 메일 템플릿.
   "src/lib/support/mail.ts",
+  // 운영자가 읽는 티켓·메일 라벨 — 한국어 고정.
+  "src/lib/support/label.ts",
+  // 환불 사유의 정식 값(REFUND_REASONS) — DB·API 값이지 표시가 아니다. 표시는 support 사전.
+  "src/lib/support/types.ts",
   // 한글 간지가 객체 키인 색 토큰 — 표시가 아니다.
   "src/components/character-card/tokens.ts",
   "src/app/[locale]/map/_data/saju-colors.ts",
@@ -89,9 +93,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/report/_lib/evidence.ts",
   "src/app/[locale]/report/_lib/to-meta.ts",
   "src/app/[locale]/reveal/_components/Reveal.tsx",
-  "src/components/support/SupportDialog.tsx",
-  "src/lib/support/store.ts",
-  "src/lib/support/types.ts",
   // B1 — 지도
   "src/app/[locale]/map/[share]/page.tsx",
   "src/app/[locale]/map/_components/AddPersonModal.tsx",
