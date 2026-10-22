@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isValidTimeZone } from "@/lib/saju-core";
 import { countryTimeZones } from "@/lib/countries";
+import { LOCALES } from "@/i18n/locales";
 import {
   getRegions,
   findRegion,
@@ -79,13 +80,39 @@ describe("regions", () => {
     expect(resolveBirthPlace({ country: "KR", regionId: "atlantis" })).toBeNull();
   });
 
-  it("regionLabel: ko 는 한국어, 나머지는 현지 표기", () => {
+  it("모든 지역이 네 언어 라벨을 비어 있지 않게 가진다", () => {
+    for (const c of REGION_COUNTRIES) {
+      for (const r of getRegions(c)) {
+        for (const l of LOCALES) {
+          expect(r.label[l]?.trim(), `${c}/${r.id}/${l}`).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("regionLabel: 네 언어", () => {
     const ny = findRegion("US", "ny")!;
-    expect(regionLabel(ny, "ko")).toBe("뉴욕");
-    expect(regionLabel(ny, "en")).toBe("New York");
-    expect(regionLabel(ny, "ja")).toBe("New York");
+    expect([ny.label.ko, ny.label.ja, ny.label.en, ny.label.zh]).toEqual([
+      "뉴욕",
+      "ニューヨーク",
+      "New York",
+      "纽约",
+    ]);
     const tokyo = findRegion("JP", "tokyo")!;
+    expect(regionLabel(tokyo, "ko")).toBe("도쿄");
     expect(regionLabel(tokyo, "ja")).toBe("東京都");
+    expect(regionLabel(tokyo, "en")).toBe("Tokyo");
+    expect(regionLabel(tokyo, "zh")).toBe("东京都");
+    expect(regionLabel(findRegion("KR", "seoul")!, "ja")).toBe("ソウル");
+    expect(regionLabel(findRegion("CN", "beijing")!, "en")).toBe("Beijing");
+  });
+
+  it("산시(山西)·산시(陕西)는 네 언어 모두 서로 다르다", () => {
+    const a = findRegion("CN", "shanxi")!;
+    const b = findRegion("CN", "shaanxi")!;
+    for (const l of LOCALES) expect(a.label[l], l).not.toBe(b.label[l]);
+    expect(a.label.en).toBe("Shanxi");
+    expect(b.label.en).toBe("Shaanxi");
   });
 
   it("localeToCountry: ko→KR, ja→JP, en→US, zh→CN", () => {
