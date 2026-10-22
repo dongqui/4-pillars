@@ -90,14 +90,16 @@ export const en: typeof ko = {
     pairLabel: "Two people",
     customPair: (a: string, b: string) => `${a} - ${b}`,
     kind: {
-      생아: "a pair that fills you up",
-      비아: "a pair cut from the same cloth",
-      아생: "a pair where you give",
-      아극: "a pair where you lead",
-      극아: "a pair that keeps you grounded",
+      생아: "A pair that fills you up",
+      비아: "A pair cut from the same cloth",
+      아생: "A pair where you give",
+      아극: "A pair where you lead",
+      극아: "A pair that keeps you grounded",
     },
     badgePrefix: { 동일일주: "Mirror-like,", 육합: "Interlocking,", 충: "Clashing," },
-    label: (prefix: string | null, kind: string) => (prefix === null ? kind : `${prefix} ${kind}`),
+    /** 접두어가 문장을 열면 분류는 소문자로 잇는다 — <h1> 한 줄이다. */
+    label: (prefix: string | null, kind: string) =>
+      prefix === null ? kind : `${prefix} ${kind.charAt(0).toLowerCase()}${kind.slice(1)}`,
   },
   body: {
     pull: "What draws you together",

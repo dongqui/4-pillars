@@ -35,3 +35,23 @@ describe("match 사전", () => {
     expect(t("en").past.pair("A", "B")).toBe("A × B");
   });
 });
+
+describe("match 번역 품질 가드", () => {
+  it("en 히어로 단계 한 줄은 <h1> 이라 대문자로 시작한다 — 접두어가 있으면 접두어가 문장을 연다", () => {
+    const m = t("en").hero;
+    for (const kind of KINDS) {
+      expect(m.label(null, m.kind[kind])).toMatch(/^[A-Z]/);
+      expect(m.label(m.badgePrefix["육합"], m.kind[kind])).toMatch(/^Interlocking,/);
+      expect(m.label(m.badgePrefix["육합"], m.kind[kind])).not.toMatch(/, [A-Z]/);
+    }
+  });
+
+  it("ja·zh 에 내부 용어·오독되는 표현이 없다 (리뷰에서 잡힌 것)", () => {
+    const flat = (o: unknown): string =>
+      typeof o === "string" ? o : typeof o === "function" ? o.toString() : Object.values(o as object).map(flat).join("\n");
+    const ja = flat(t("ja"));
+    const zh = flat(t("zh"));
+    for (const bad of ["ファネル", "開き直", "どなた"]) expect(ja, bad).not.toContain(bad);
+    for (const bad of ["相冲地", "相合地", "如镜般的一对"]) expect(zh, bad).not.toContain(bad);
+  });
+});

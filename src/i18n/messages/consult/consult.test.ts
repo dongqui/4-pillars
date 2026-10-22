@@ -27,3 +27,11 @@ describe("consult 사전", () => {
     expect(t("en").date.monthDay(8, 12)).toBe("Aug 12");
   });
 });
+
+describe("consult 번역 품질 가드", () => {
+  it("zh 에 가볍게 읽히는 「随便」이 없다 (리뷰에서 잡힌 것)", () => {
+    const flat = (o: unknown): string =>
+      typeof o === "string" ? o : typeof o === "function" ? o.toString() : Object.values(o as object).map(flat).join("\n");
+    expect(flat(t("zh"))).not.toContain("随便");
+  });
+});

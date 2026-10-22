@@ -94,8 +94,9 @@ export const zh: typeof ko = {
       아극: "由我带动的一对",
       극아: "让我收敛的一对",
     },
-    badgePrefix: { 동일일주: "如镜般", 육합: "相合地", 충: "相冲地" },
-    label: (prefix: string | null, kind: string) => (prefix === null ? kind : `${prefix}${kind}`),
+    badgePrefix: { 동일일주: "如镜般的", 육합: "相合的", 충: "相冲的" },
+    /** 관형어 접두어 + 顿号 + 분류 — "相冲的、由我带动的一对". */
+    label: (prefix: string | null, kind: string) => (prefix === null ? kind : `${prefix}、${kind}`),
   },
   body: {
     pull: "互相吸引的地方",

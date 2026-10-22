@@ -9,7 +9,7 @@ export const ja: typeof ko = {
     closedHint: "チケット1枚で新しい相性を見られます",
   },
   me: {
-    title: "あなたはどなたですか？",
+    title: "あなたはどちらですか？",
     hint: "保存した人の中から選んでください",
     placeholder: "自分の四柱を選んでください",
     add: "自分の四柱を追加する",
@@ -20,7 +20,7 @@ export const ja: typeof ko = {
     fallbackName: "自分",
   },
   other: {
-    title: "相手はどなたですか？",
+    title: "相手は誰ですか？",
     hint: "保存した人から選ぶか、新しく入力します",
     placeholder: "相手を選んでください",
     add: "新しく入力する",
@@ -53,7 +53,7 @@ export const ja: typeof ko = {
     time: "生まれた時刻",
     dontKnow: "生まれた時刻がわかりません",
     country: "生まれた国",
-    countryHint: "タイムゾーンで時柱を補正します。地域まで選ぶにはファネルで入力してください。",
+    countryHint: "タイムゾーンで時柱を補正します。地域まで選ぶには最初の入力画面で入力してください。",
     hints: {
       name: "お名前を入力してください",
       birth: "生年月日を4桁の年まで正確に入力してください",
@@ -75,7 +75,7 @@ export const ja: typeof ko = {
   past: {
     title: "これまでの相性",
     count: (n: number) => `${n}件`,
-    note: "一度見た相性は、開き直してもチケットを使いません",
+    note: "一度見た相性は、もう一度開いてもチケットを使いません",
     pair: (a: string, b: string) => `${a} × ${b}`,
     customBadge: (a: string, b: string) => `${a}-${b}`,
     monthDay: (m: number, d: number) => `${m}月${d}日`,
@@ -118,7 +118,7 @@ export const ja: typeof ko = {
   },
   rateLimited: {
     title: "しばらくしてからもう一度開いてください",
-    desc: "短時間に相性を作りすぎました。1時間後にこの画面を開き直すと続きを作成します。",
+    desc: "短時間に相性を作りすぎました。1時間後にこの画面をもう一度開くと続きを作成します。",
   },
   outOfTickets: {
     title: "チケットが足りません",

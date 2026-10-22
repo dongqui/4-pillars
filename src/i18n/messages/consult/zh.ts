@@ -10,7 +10,7 @@ export const zh: typeof ko = {
     ticketCount: (n: number) => `${n}张`,
     perConsult: "每次咨询1张",
     prompt: "你在烦恼什么？",
-    placeholder: "随便写下你的烦恼",
+    placeholder: "把你的烦恼写下来吧",
     aria: "输入烦恼",
     start: "用1张使用券开始",
     calling: "正在呼叫咨询师…",
@@ -53,7 +53,7 @@ export const zh: typeof ko = {
     typing: "咨询师正在回复",
   },
   composer: {
-    placeholder: "随便写下你的烦恼",
+    placeholder: "把你的烦恼写下来吧",
     aria: "输入问题",
     send: "发送",
   },
