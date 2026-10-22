@@ -76,7 +76,7 @@ const STATUS: Record<Exclude<FlowAccess, { ok: true }>["reason"], number> = {
 export async function handleCreateFlow(
   raw: unknown,
   deps: CreateFlowDeps,
-): Promise<{ status: number; body: unknown }> {
+): Promise<{ status: number; body: ApiErrorBody | Record<string, unknown> }> {
   const parsed = Input.safeParse(raw);
   if (!parsed.success) return { status: 400, body: { error: "invalidFormat" } };
 

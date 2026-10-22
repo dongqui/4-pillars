@@ -14,7 +14,7 @@ export interface CompleteDeps {
 
 export interface CompleteResult {
   status: number;
-  body: { ok: true } | { error: string; kind?: string };
+  body: { ok: true } | (ApiErrorBody & { kind?: string });
 }
 
 // ConfirmFailure 로 키를 두는 이유: confirm.ts 에 kind 가 하나 추가됐는데 여기를

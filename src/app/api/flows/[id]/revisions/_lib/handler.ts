@@ -12,13 +12,13 @@ export interface RetryDeps {
   randomUUID(): string;
 }
 
-const NA = { status: 409, body: { error: "flow_v2_not_applicable" } };
+const NA: { status: number; body: ApiErrorBody } = { status: 409, body: { error: "flow_v2_not_applicable" } };
 
 /** 실패한 v2 시도를 다시 pending 으로. 플래그를 보지 않는다 — 이미 이용권을 낸 사용자의 길이다. */
 export async function handleRetryRevision(
   a: { userId: string; flowId: string; raw: unknown },
   deps: RetryDeps,
-): Promise<{ status: number; body: unknown }> {
+): Promise<{ status: number; body: ApiErrorBody | { revisionId: string } }> {
   if (!z.object({}).strict().safeParse(a.raw).success) {
     return { status: 400, body: { error: "invalidFormat" } };
   }

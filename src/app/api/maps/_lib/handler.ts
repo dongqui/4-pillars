@@ -17,7 +17,7 @@ export interface AddDeps {
 
 export interface HandlerResult {
   status: number;
-  body: unknown;
+  body: ApiErrorBody | { person: unknown } | { ok: true };
 }
 
 /**

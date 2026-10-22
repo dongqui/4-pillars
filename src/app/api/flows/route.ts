@@ -1,3 +1,5 @@
+import { localeFromHeaders } from "@/i18n/server";
+import { apiError, localizeBody } from "@/app/api/_lib/respond";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
@@ -11,11 +13,12 @@ import { handleCreateFlow } from "./_lib/handler";
 import { hasAnyFlowSections } from "./_lib/store";
 
 export async function POST(request: Request) {
+  const locale = localeFromHeaders(request.headers);
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return NextResponse.json({ error: "요청 본문이 유효한 JSON이 아닙니다" }, { status: 400 });
+    return apiError(locale, "invalidJson", 400);
   }
 
   const session = await getSession();
@@ -40,9 +43,9 @@ export async function POST(request: Request) {
       upsertPendingRevision,
       randomUUID: () => randomUUID(),
     });
-    return NextResponse.json(result.body, { status: result.status });
+    return NextResponse.json(localizeBody(locale, result.body), { status: result.status });
   } catch (e) {
     console.error("[POST /api/flows]", e);
-    return NextResponse.json({ error: "서버 오류가 발생했습니다" }, { status: 500 });
+    return apiError(locale, "serverError", 500);
   }
 }

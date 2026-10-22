@@ -143,3 +143,29 @@ describe("POST /api/profiles", () => {
     expect(res.cookies.get("draft")).toBeUndefined();
   });
 });
+
+describe("POST /api/profiles 의 오류 언어", () => {
+  it("x-locale 이 en 이면 영어 문구와 code, 없으면 ko", async () => {
+    const { t } = await import("@/i18n/messages/api");
+    const en = new NextRequest("http://localhost/api/profiles", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-locale": "en" },
+      body: "{not json",
+    });
+    const res = await POST(en);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ code: "invalidJson", error: t("en").errors.invalidJson });
+
+    const ko = await POST(post("{not json"));
+    expect(await ko.json()).toEqual({ code: "invalidJson", error: t("ko").errors.invalidJson });
+  });
+
+  it("핸들러 오류도 라우트가 문구로 바꾼다 — 로그인 없이 상한 오류는 없지만 400 은 code 를 가진다", async () => {
+    getSession.mockResolvedValue(null);
+    const res = await POST(post({ name: "" }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.code).toBe("checkInput");
+    expect(typeof body.error).toBe("string");
+  });
+});

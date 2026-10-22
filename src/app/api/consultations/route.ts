@@ -1,3 +1,5 @@
+import { localeFromHeaders } from "@/i18n/server";
+import { apiError } from "@/app/api/_lib/respond";
 import { getSession } from "@/lib/auth/session";
 import { defaultConsultationSubject } from "@/lib/consultations/subject";
 import { getProfile } from "@/lib/profiles/store";
@@ -18,8 +20,9 @@ export const maxDuration = 60;
  * 연 상담이 목록에 안 보인다.
  */
 export async function GET(request: Request): Promise<Response> {
+  const locale = localeFromHeaders(request.headers);
   const session = await getSession();
-  if (!session) return Response.json({ error: "로그인이 필요합니다" }, { status: 401 });
+  if (!session) return apiError(locale, "unauthenticated", 401);
 
   const param = parseProfileParam(
     Object.fromEntries(new URL(request.url).searchParams),
@@ -36,19 +39,20 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const locale = localeFromHeaders(request.headers);
   const session = await getSession();
-  if (!session) return Response.json({ error: "로그인이 필요합니다" }, { status: 401 });
+  if (!session) return apiError(locale, "unauthenticated", 401);
 
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return Response.json({ error: "요청 본문이 유효한 JSON이 아닙니다" }, { status: 400 });
+    return apiError(locale, "invalidJson", 400);
   }
 
   const body = utteranceSchema.safeParse(raw);
   if (!body.success) {
-    return Response.json({ error: "질문을 1자 이상 1000자 이하로 입력해 주세요" }, { status: 400 });
+    return apiError(locale, "questionLength", 400);
   }
 
   // ?profile 은 홈 카드가 넘기는 값이다. 없거나 남의 것이면 그 계정의 첫 프로필로
@@ -65,12 +69,12 @@ export async function POST(request: Request): Promise<Response> {
     picked?.kind === "saved" ? picked : await defaultConsultationSubject(session.userId);
 
   if (!profile) {
-    return Response.json({ error: "먼저 사주 정보를 입력해 주세요" }, { status: 409 });
+    return apiError(locale, "needSajuFirst", 409);
   }
 
   const facts = factsForProfile(profile);
   if (!facts) {
-    return Response.json({ error: "이 생년월일로는 상담을 열 수 없어요" }, { status: 422 });
+    return apiError(locale, "consultBirthInvalid", 422);
   }
 
   try {
@@ -86,9 +90,9 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json(result, { status: 201 });
   } catch (e) {
     if (e instanceof InsufficientTicketsError) {
-      return Response.json({ error: "이용권이 부족해요" }, { status: 402 });
+      return apiError(locale, "insufficientTickets", 402);
     }
     console.error("[POST /api/consultations]", e);
-    return Response.json({ error: "상담을 시작하지 못했어요" }, { status: 500 });
+    return apiError(locale, "consultStartFailed", 500);
   }
 }

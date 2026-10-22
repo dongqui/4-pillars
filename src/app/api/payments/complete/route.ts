@@ -1,3 +1,5 @@
+import { localeFromHeaders } from "@/i18n/server";
+import { apiError, localizeBody } from "@/app/api/_lib/respond";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { confirmPayment } from "@/lib/payments/confirm";
@@ -7,11 +9,12 @@ import { findOrderByPaymentId } from "@/lib/payments/store";
 import { handleComplete } from "./_lib/handler";
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const locale = localeFromHeaders(request.headers);
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return NextResponse.json({ error: "요청 본문이 유효한 JSON이 아닙니다" }, { status: 400 });
+    return apiError(locale, "invalidJson", 400);
   }
 
   const session = await getSession();
@@ -22,13 +25,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       findOrder: (paymentId) => findOrderByPaymentId(paymentId),
       confirm: (paymentId) => confirmPayment(paymentId, confirmDeps),
     });
-    return NextResponse.json(result.body, { status: result.status });
+    return NextResponse.json(localizeBody(locale, result.body), { status: result.status });
   } catch (e) {
     // 키 미설정은 장애가 아니라 준비 안 됨이다. 500 으로 흘리면 원인이 로그에 묻힌다.
     if (e instanceof PortOneNotConfiguredError) {
-      return NextResponse.json({ error: "결제를 준비 중입니다" }, { status: 503 });
+      return apiError(locale, "paymentPreparing", 503);
     }
     console.error("[POST /api/payments/complete]", e);
-    return NextResponse.json({ error: "서버 오류가 발생했습니다" }, { status: 500 });
+    return apiError(locale, "serverError", 500);
   }
 }

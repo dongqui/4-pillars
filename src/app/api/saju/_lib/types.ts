@@ -6,8 +6,7 @@ import type { Interpretation, SectionKey } from "./sections";
 export type { Interpretation, SectionKey } from "./sections";
 
 /** API 에러 응답 본문 */
-export interface ErrorResponse extends ApiErrorBody {
-}
+export type ErrorResponse = ApiErrorBody;
 
 /** API 성공 응답 */
 export interface SajuResponse {
