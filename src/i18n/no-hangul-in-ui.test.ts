@@ -78,11 +78,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/map/_data/roles.ts",
   "src/app/[locale]/map/_lib/to-map-people.ts",
   // B2 — 궁합·상담
-  "src/app/[locale]/match/[id]/_components/AnalyzingMatch.tsx",
-  "src/app/[locale]/match/[id]/_components/MatchBody.tsx",
-  "src/app/[locale]/match/[id]/_components/MatchError.tsx",
-  "src/app/[locale]/match/[id]/_components/MatchOutOfTickets.tsx",
-  "src/app/[locale]/match/[id]/_components/MatchRateLimited.tsx",
   "src/app/[locale]/consult/[id]/page.tsx",
   "src/app/[locale]/consult/_components/ChatRoom.tsx",
   "src/app/[locale]/consult/_components/Composer.tsx",
