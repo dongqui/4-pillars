@@ -77,16 +77,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/map/_data/relation-notes.ts",
   "src/app/[locale]/map/_data/roles.ts",
   "src/app/[locale]/map/_lib/to-map-people.ts",
-  // B2 — 궁합·상담
-  "src/app/[locale]/consult/[id]/page.tsx",
-  "src/app/[locale]/consult/_components/ChatRoom.tsx",
-  "src/app/[locale]/consult/_components/Composer.tsx",
-  "src/app/[locale]/consult/_components/ConsultBoard.tsx",
-  "src/app/[locale]/consult/_components/SubjectSelect.tsx",
-  "src/app/[locale]/consult/_components/TicketModal.tsx",
-  "src/app/[locale]/consult/_components/TypingDots.tsx",
-  "src/app/[locale]/consult/_lib/to-list-entry.ts",
-  "src/app/[locale]/consult/page.tsx",
   // B3 — 홈·흐름·결제·로그인
   "src/app/[locale]/home/_components/DeleteProfileDialog.tsx",
   "src/app/[locale]/home/_components/EmptyState.tsx",

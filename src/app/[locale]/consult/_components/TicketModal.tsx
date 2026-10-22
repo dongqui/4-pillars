@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { Link } from "@/i18n/Link";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/consult";
 import { DEFAULT_TURN_LIMIT } from "@/lib/consultations/budget";
 import { consultCheckoutHref } from "../_lib/consult-href";
 
@@ -21,6 +23,7 @@ interface Props {
  * 문구가 같이 따라간다.
  */
 export function TicketModal({ balance, profileId, onClose }: Props) {
+  const m = t(useLocale()).ticketModal;
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -41,29 +44,28 @@ export function TicketModal({ balance, profileId, onClose }: Props) {
           1
         </div>
         <h2 id="ticket-modal-title" className="mb-2 text-[19px] font-bold tracking-[-0.03em]">
-          이용권이 필요해요
+          {m.title}
         </h2>
         <p className="mb-5 text-[14.5px] leading-[1.6] text-slate-500 [text-wrap:pretty]">
-          상담 1건을 시작하려면 이용권 1장이 필요합니다. 한 번 열면 그 상담에서{" "}
-          {DEFAULT_TURN_LIMIT}번까지 이야기할 수 있어요.
+          {m.desc(DEFAULT_TURN_LIMIT)}
         </p>
         <div className="mb-5 flex items-center justify-between rounded-[13px] border border-slate-100 bg-slate-50 px-[15px] py-[13px]">
-          <span className="text-[13.5px] text-slate-500">보유 이용권</span>
-          <span className="text-[14.5px] font-bold tabular-nums text-slate-900">{balance}장</span>
+          <span className="text-[13.5px] text-slate-500">{m.balance}</span>
+          <span className="text-[14.5px] font-bold tabular-nums text-slate-900">{m.count(balance)}</span>
         </div>
         <div className="flex flex-col gap-2">
           <Link
             href={consultCheckoutHref(profileId)}
             className="flex h-[50px] items-center justify-center rounded-[14px] bg-accent text-[15.5px] font-bold tracking-[-0.02em] text-white hover:bg-accent-700"
           >
-            이용권 구매하기
+            {m.buy}
           </Link>
           <button
             type="button"
             onClick={onClose}
             className="h-[46px] rounded-[14px] text-[14.5px] font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-700"
           >
-            다음에 할게요
+            {m.later}
           </button>
         </div>
       </div>

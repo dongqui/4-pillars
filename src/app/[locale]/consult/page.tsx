@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { getUser } from "@/lib/auth/users";
 import { resolveDisplayName } from "@/lib/auth/display-name";
@@ -15,10 +15,15 @@ import { ConsultBoard } from "./_components/ConsultBoard";
 import { ConsultationList } from "./_components/ConsultationList";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
+import { isLocale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/consult";
 
-export const metadata: Metadata = {
-  title: "고민상담 · 프로젝트 사주",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return { title: `${t(locale).meta.title} · ${common(locale).serviceName}` };
+}
 
 export default async function ConsultPage({
   searchParams,
@@ -64,7 +69,7 @@ export default async function ConsultPage({
         balance={balance}
         isEmpty={rows.length === 0}
       >
-        <ConsultationList entries={rows.map((r) => toListEntry(r, now))} />
+        <ConsultationList entries={rows.map((r) => toListEntry(locale, r, now))} />
       </ConsultBoard>
     </ConsultFrame>
   );

@@ -11,10 +11,15 @@ import { ConsultFrame } from "../_components/ConsultFrame";
 import { ChatRoom } from "../_components/ChatRoom";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
+import { isLocale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/consult";
 
-export const metadata: Metadata = {
-  title: "고민상담 · 프로젝트 사주",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return { title: `${t(locale).meta.title} · ${common(locale).serviceName}` };
+}
 
 export default async function ConsultRoomPage({
   params,
@@ -48,8 +53,8 @@ export default async function ConsultRoomPage({
         profileId={consultation.profileId}
         // 첫 턴이 실패한 상담은 아직 제목이 없다. 목록의 "아직 시작하지 않은 상담"
         // 을 그대로 쓰면 이미 그 안에 들어와 있는 화면에서 말이 어긋난다.
-        title={consultation.title ?? "새 상담"}
-        dayLabel={dayLabel(new Date(consultation.createdAt), new Date())}
+        title={consultation.title ?? t(locale).room.newTitle}
+        dayLabel={dayLabel(locale, new Date(consultation.createdAt), new Date())}
         initialTurns={toChatView(messages)}
         initialRemaining={consultation.turnLimit - consultation.turnsUsed}
         initialClosed={consultation.status === "closed"}

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/Link";
 import { useRouter } from "next/navigation";
 import type { PersonOption } from "@/lib/profiles/option";
+import type { Locale } from "@/i18n/locales";
 import { MAX_UTTERANCE_CHARS } from "@/lib/consultations/input";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { TicketModal } from "./TicketModal";
@@ -11,6 +12,8 @@ import { SubjectSelect } from "./SubjectSelect";
 import { consultCheckoutHref } from "../_lib/consult-href";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/consult";
 
 interface Props {
   /** 상담이 근거로 삼는 사람. 서버가 ?profile 또는 계정의 "나" 로 확정해서 넘긴다 */
@@ -37,6 +40,7 @@ interface Props {
 export function ConsultBoard({ profileId, people, balance, isEmpty, children }: Props) {
   const router = useRouter();
   const locale = useLocale();
+  const m = t(locale).board;
   const [open, setOpen] = useState(false);
   const [modal, setModal] = useState(false);
   const [text, setText] = useState("");
@@ -73,7 +77,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
           setModal(true);
           return;
         }
-        setError(typeof json.error === "string" ? json.error : "상담을 시작하지 못했어요");
+        setError(typeof json.error === "string" ? json.error : m.startFailed);
         return;
       }
       // 성공하면 pending 을 풀지 않는다 — 대화방으로 넘어가며 이 화면째 사라지고,
@@ -81,7 +85,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
       router.push(localePath(locale, `/consult/${json.consultation.id}`));
     } catch {
       setPending(false);
-      setError("연결이 끊겼어요. 다시 시도해 주세요");
+      setError(m.offline);
     }
   }
 
@@ -91,9 +95,9 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="mb-1.5 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-              CONSULT
+              {m.eyebrow}
             </div>
-            <h1 className="text-[20px] font-bold tracking-[-0.03em]">고민상담</h1>
+            <h1 className="text-[20px] font-bold tracking-[-0.03em]">{m.title}</h1>
           </div>
           <button
             type="button"
@@ -103,7 +107,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
             <span aria-hidden className="text-[16px] font-normal leading-none">
               +
             </span>
-            새 상담
+            {m.newButton}
           </button>
         </div>
         {/* 로그인을 요구하는 페이지라 null 갈래가 없다 — 0장일 때도 보여준다,
@@ -113,12 +117,12 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
           href={consultCheckoutHref(profileId)}
           className="mt-3.5 flex w-fit items-center gap-[7px] text-[13px] font-medium"
         >
-          <span className="text-slate-500">이용권</span>
-          <span className="font-bold tabular-nums text-slate-900">{balance}장</span>
+          <span className="text-slate-500">{m.ticketLabel}</span>
+          <span className="font-bold tabular-nums text-slate-900">{m.ticketCount(balance)}</span>
           <span aria-hidden className="text-slate-300">
             ·
           </span>
-          <span className="text-slate-400">상담 1건에 1장</span>
+          <span className="text-slate-400">{m.perConsult}</span>
         </Link>
 
         {/* 상담사가 누구의 원국을 근거로 말하는지 — 시안이 머리글에 세워 둔 자리다 */}
@@ -128,7 +132,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {open ? (
           <div className="flex-none border-b border-slate-100 px-[clamp(16px,4vw,22px)] py-4 min-[900px]:px-[26px]">
-            <p className="mb-3 text-[15px] font-bold tracking-[-0.025em]">무슨 고민이 있으세요?</p>
+            <p className="mb-3 text-[15px] font-bold tracking-[-0.025em]">{m.prompt}</p>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -136,8 +140,8 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
               maxLength={MAX_UTTERANCE_CHARS}
               rows={4}
               autoFocus
-              aria-label="고민 입력"
-              placeholder="고민을 자유롭게 적어보세요"
+              aria-label={m.aria}
+              placeholder={m.placeholder}
               className="w-full resize-none rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-3 text-[15px] leading-[1.5] text-slate-900 outline-none placeholder:text-slate-400 focus:border-accent focus:bg-white"
             />
             {error && (
@@ -152,7 +156,7 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
                 disabled={pending}
                 className="h-12 flex-none rounded-[14px] px-4 text-[14.5px] font-semibold text-slate-500 hover:bg-slate-50 disabled:opacity-50"
               >
-                취소
+                {common(locale).cancel}
               </button>
               <button
                 type="button"
@@ -160,12 +164,12 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
                 disabled={pending || text.trim().length === 0}
                 className="h-12 flex-1 rounded-[14px] bg-accent text-[15.5px] font-bold tracking-[-0.02em] text-white hover:bg-accent-700 disabled:opacity-50"
               >
-                {pending ? "상담사를 부르고 있어요…" : "이용권 1장으로 시작하기"}
+                {pending ? m.calling : m.start}
               </button>
             </div>
           </div>
         ) : (
-          isEmpty && <EmptyState onStart={startNew} />
+          isEmpty && <EmptyState locale={locale} onStart={startNew} />
         )}
         {!isEmpty && children}
       </div>
@@ -178,7 +182,8 @@ export function ConsultBoard({ profileId, people, balance, isEmpty, children }: 
 }
 
 /** 시안의 빈 상태. 아이콘은 "정리된 몇 줄"을 뜻한다 — 마지막 줄만 강조색이다 */
-function EmptyState({ onStart }: { onStart: () => void }) {
+function EmptyState({ locale, onStart }: { locale: Locale; onStart: () => void }) {
+  const m = t(locale).empty;
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-7 pb-[72px] pt-14 text-center">
       <div className="mb-5 flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
@@ -188,16 +193,16 @@ function EmptyState({ onStart }: { onStart: () => void }) {
           <span className="h-[2.5px] w-[15px] rounded-sm bg-accent" />
         </span>
       </div>
-      <p className="mb-2 text-[18px] font-bold tracking-[-0.03em]">아직 받은 상담이 없어요</p>
+      <p className="mb-2 text-[18px] font-bold tracking-[-0.03em]">{m.title}</p>
       <p className="mb-6 max-w-[300px] text-[14.5px] leading-[1.6] text-slate-500 [text-wrap:pretty]">
-        지금 고민하는 걸 그대로 적어보세요. 사주를 근거로 답을 정리해 드립니다.
+        {m.desc}
       </p>
       <button
         type="button"
         onClick={onStart}
         className="h-12 rounded-[14px] bg-accent px-6 text-[15.5px] font-bold tracking-[-0.02em] text-white hover:bg-accent-700"
       >
-        상담 시작하기
+        {m.cta}
       </button>
     </div>
   );

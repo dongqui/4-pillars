@@ -5,9 +5,10 @@
  * 상담사 말풍선과 같은 모양(같은 배경·같은 꼬리)이라 답이 도착하면 자리가
  * 흔들리지 않고 그대로 글자로 바뀐다.
  */
-export function TypingDots() {
+/** label 은 ChatRoom 이 consult 사전에서 넘긴다 — 이 컴포넌트는 사전을 모른다. */
+export function TypingDots({ label }: { label: string }) {
   return (
-    <div className="flex justify-start" role="status" aria-label="상담사가 답을 쓰고 있어요">
+    <div className="flex justify-start" role="status" aria-label={label}>
       <span className="flex items-center gap-[5px] rounded-[18px_18px_18px_6px] bg-slate-100 px-4 py-3.5">
         {[0, 1, 2].map((i) => (
           <span
