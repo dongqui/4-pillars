@@ -144,3 +144,37 @@ describe("relationNote", () => {
     }
   });
 });
+
+/** 리뷰에서 잡힌 번역 규칙. 사용자에게 틀린 뜻이 나가던 자리라 문장이 아니라 규칙으로 잠근다. */
+describe("번역 규칙 — 리뷰 고정", () => {
+  const zh = messages.zh.notes;
+  const ja = messages.ja.notes;
+  const en = messages.en;
+
+  it("zh 단락은 상대를 他/她 로 부르지 않는다 — ko 의 '이 사람' 은 성별이 없다", () => {
+    for (const role of ROLE_ORDER) {
+      for (const feature of FEATURES) {
+        expect(zh.nickname[role][feature], `zh ${role}/${feature}`).not.toMatch(/[他她]/);
+      }
+      for (const el of ELEMENTS) expect(zh.bridge[el][role], `zh ${el}/${role}`).not.toMatch(/[他她]/);
+    }
+  });
+
+  it("zh 沖 단락은 악의로 읽히는 带刺 를 쓰지 않는다 — 판단하지 않는다", () => {
+    for (const role of ROLE_ORDER) expect(zh.nickname[role].chung, `zh ${role}`).not.toMatch(/带刺/);
+  });
+
+  it("ja 단락은 '気になる'(신경 쓰인다) 를 쓰지 않는다 — '기운이 된다' 의 오역이었다", () => {
+    for (const role of ROLE_ORDER) {
+      for (const feature of FEATURES) {
+        expect(ja.nickname[role][feature], `ja ${role}/${feature}`).not.toMatch(/気になり/);
+      }
+    }
+  });
+
+  it("en 로딩·추가 문구는 보는 사람이 주인이라고 전제하지 않는다 — 공유 링크 방문자도 본다", () => {
+    expect(en.shell.loading).not.toMatch(/\byour/i);
+    expect(en.add.title).not.toMatch(/\byour/i);
+    expect(en.add.desc).not.toMatch(/\byour/i);
+  });
+});

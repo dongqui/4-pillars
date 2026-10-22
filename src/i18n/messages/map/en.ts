@@ -99,7 +99,7 @@ export const en: typeof ko = {
     copyFailed: "Couldn't copy the link",
   },
   shell: {
-    loading: "Opening your relationship map",
+    loading: "Opening the relationship map",
     deleteOffline: "You're offline. Try again in a moment",
     deleteGone: "This person was already removed",
     deleteForbidden: "Only the map owner can remove people",
@@ -114,8 +114,8 @@ export const en: typeof ko = {
   },
   self: "Me",
   add: {
-    title: "Add yourself to the map",
-    desc: "Just your name and birth date.",
+    title: "Add to the map",
+    desc: "Just a name and birth date.",
     name: "Name",
     namePlaceholder: "e.g. Alex Kim",
     birth: "Birth date",
