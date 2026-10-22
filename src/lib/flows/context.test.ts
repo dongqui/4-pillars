@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAREER_OPTIONS, RELATIONSHIP_OPTIONS, CONCERN_OPTIONS,
+  CAREER, RELATIONSHIP, CONCERN,
   careerTitle, contextAnswerSchema, isContextComplete, normalizeFlowContext, yearRelationOf,
 } from "./context";
 
@@ -36,15 +36,18 @@ describe("normalizeFlowContext", () => {
 });
 
 describe("careerTitle", () => {
-  it("상황 제목은 하나의 매핑을 쓴다", () => {
-    expect(careerTitle("employed")).toBe("직업운");
-    expect(careerTitle("freelance")).toBe("직업운");
-    expect(careerTitle("business")).toBe("직업운");
-    expect(careerTitle("student")).toBe("학업운");
-    expect(careerTitle("preparing")).toBe("취업·진로운");
-    expect(careerTitle("taking_break")).toBe("일과 활동");
-    expect(careerTitle("home_care")).toBe("일과 활동");
-    expect(careerTitle("unspecified")).toBe("일과 활동");
+  it("상황 제목은 하나의 매핑을 쓴다 — ko 는 프롬프트 입력과 같은 글자", () => {
+    expect(careerTitle("ko", "employed")).toBe("직업운");
+    expect(careerTitle("ko", "freelance")).toBe("직업운");
+    expect(careerTitle("ko", "business")).toBe("직업운");
+    expect(careerTitle("ko", "student")).toBe("학업운");
+    expect(careerTitle("ko", "preparing")).toBe("취업·진로운");
+    expect(careerTitle("ko", "taking_break")).toBe("일과 활동");
+    expect(careerTitle("ko", "home_care")).toBe("일과 활동");
+    expect(careerTitle("ko", "unspecified")).toBe("일과 활동");
+  });
+  it("다른 언어는 그 언어의 사전 값", () => {
+    expect(careerTitle("en", "student")).not.toMatch(/\p{Script=Hangul}/u);
   });
 });
 
@@ -57,9 +60,12 @@ describe("contextAnswerSchema", () => {
       career: "employed", relationship: "single", mainConcern: "overall", reference: "current_baseline",
     }).success).toBe(false);
   });
-  it("모든 선택지가 정의역에 있다", () => {
-    for (const c of CAREER_OPTIONS) for (const r of RELATIONSHIP_OPTIONS) for (const m of CONCERN_OPTIONS) {
-      expect(contextAnswerSchema.safeParse({ career: c.value, relationship: r.value, mainConcern: m.value }).success).toBe(true);
+  it("모든 선택지가 정의역에 있다 — value 는 와이어 값이라 바뀌지 않는다", () => {
+    expect(CAREER).toEqual(["employed", "freelance", "business", "student", "preparing", "taking_break", "home_care", "unspecified"]);
+    expect(RELATIONSHIP).toEqual(["single", "crushing", "dating", "partnered", "complicated", "unspecified"]);
+    expect(CONCERN).toEqual(["career", "money", "romance", "relationships", "overall"]);
+    for (const c of CAREER) for (const r of RELATIONSHIP) for (const m of CONCERN) {
+      expect(contextAnswerSchema.safeParse({ career: c, relationship: r, mainConcern: m }).success).toBe(true);
     }
   });
 });
