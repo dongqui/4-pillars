@@ -29,6 +29,19 @@ describe("filterCountries", () => {
     expect(filterCountries(list, "", "en").map((c) => c.code)).toEqual(["GH", "KR", "GB"]);
     expect(filterCountries(list, "", "ja").map((c) => c.code)).toEqual(["GB", "GH", "KR"]);
   });
+
+  const guineas: CountryEntry[] = [
+    { code: "GQ", label: { ko: "적도기니", ja: "赤道ギニア", en: "Equatorial Guinea", zh: "赤道几内亚" } },
+    { code: "PG", label: { ko: "파푸아뉴기니", ja: "パプアニューギニア", en: "Papua New Guinea", zh: "巴布亚新几内亚" } },
+    { code: "GN", label: { ko: "기니", ja: "ギニア", en: "Guinea", zh: "几内亚" } },
+    { code: "GW", label: { ko: "기니비사우", ja: "ギニアビサウ", en: "Guinea-Bissau", zh: "几内亚比绍" } },
+  ];
+
+  it("정확히 일치 > 앞부분 일치 > 부분 일치 — 이름을 다 치고 Enter 하면 그 나라가 골라진다", () => {
+    expect(filterCountries(guineas, "guinea", "en").map((c) => c.code)).toEqual(["GN", "GW", "GQ", "PG"]);
+    expect(filterCountries(guineas, "几内亚", "zh").map((c) => c.code)).toEqual(["GN", "GW", "PG", "GQ"]);
+    expect(enterPick("guinea", filterCountries(guineas, "guinea", "en"))).toBe("GN");
+  });
 });
 
 describe("enterPick", () => {
