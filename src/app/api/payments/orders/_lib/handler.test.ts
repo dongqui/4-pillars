@@ -85,7 +85,7 @@ describe("handleCreateOrder", () => {
       const createPending = vi.fn(async () => {});
       const r = await handleCreateOrder(body, deps({ getBuyer: async () => buyer, createPending }));
       expect(r.status).toBe(409);
-      expect(r.body).toEqual({ error: "이메일 정보가 없습니다. 다시 로그인해 주세요" });
+      expect(r.body).toEqual({ error: "emailMissing" });
       expect(createPending).not.toHaveBeenCalled();
     }
   });

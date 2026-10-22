@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import {
   PAYMENT_METHOD_IDS,
@@ -50,7 +51,7 @@ export interface CreateOrderDeps {
 
 export interface CreateOrderResult {
   status: number;
-  body: OrderResponse | { error: string };
+  body: OrderResponse | ApiErrorBody;
   /**
    * 결제 후 돌아갈 자리. 200 일 때만 실린다.
    *
@@ -71,9 +72,9 @@ export async function handleCreateOrder(
   d: CreateOrderDeps,
 ): Promise<CreateOrderResult> {
   const parsed = createOrderSchema.safeParse(raw);
-  if (!parsed.success) return { status: 400, body: { error: "요청을 확인해 주세요" } };
+  if (!parsed.success) return { status: 400, body: { error: "badRequest" } };
 
-  if (d.userId === null) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
 
   const pkg = getPackage(parsed.data.packageId);
   const storeId = d.getStoreId();
@@ -81,7 +82,7 @@ export async function handleCreateOrder(
   const origin = d.getAppOrigin();
   // 셋 중 하나라도 없으면 결제창을 열 수 없다. 장애가 아니라 미설정이라 503 이다.
   if (!storeId || !channel || !origin) {
-    return { status: 503, body: { error: "결제를 준비 중입니다" } };
+    return { status: 503, body: { error: "paymentPreparing" } };
   }
 
   const buyer = await d.getBuyer(d.userId);
@@ -91,7 +92,7 @@ export async function handleCreateOrder(
   // 그 규칙 이전에 가입한 행뿐이다 — 다시 로그인하면 채워진다.
   const email = buyer?.email?.trim();
   if (!email) {
-    return { status: 409, body: { error: "이메일 정보가 없습니다. 다시 로그인해 주세요" } };
+    return { status: 409, body: { error: "emailMissing" } };
   }
 
   // 이름은 헤더에 쓰는 표시 이름을 그대로 쓴다 — 별도로 입력받지 않는다.

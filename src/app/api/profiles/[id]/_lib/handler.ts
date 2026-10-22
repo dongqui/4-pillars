@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { parseProfileParam } from "@/lib/profiles/param";
 
 export interface DeleteProfileDeps {
@@ -9,7 +10,7 @@ export interface DeleteProfileDeps {
 
 export interface DeleteProfileResult {
   status: number;
-  body: { deleted: true } | { error: string };
+  body: { deleted: true } | ApiErrorBody;
 }
 
 /**
@@ -27,13 +28,13 @@ export async function handleDeleteProfile(
   id: string,
   d: DeleteProfileDeps,
 ): Promise<DeleteProfileResult> {
-  if (d.userId === null) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
   // URL 문자열을 그대로 ::bigint 로 캐스팅하면 DB 에러 → 500 이다.
   const param = parseProfileParam({ profile: id });
-  if (param.kind !== "id") return { status: 400, body: { error: "요청을 확인해 주세요" } };
+  if (param.kind !== "id") return { status: 400, body: { error: "badRequest" } };
 
   if (!(await d.remove(d.userId, param.id))) {
-    return { status: 404, body: { error: "프로필을 찾을 수 없습니다" } };
+    return { status: 404, body: { error: "profileNotFound" } };
   }
   return { status: 200, body: { deleted: true } };
 }

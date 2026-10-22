@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import type { SajuAnalysis } from "@/lib/saju-core";
 import type { Interpretation, SectionKey } from "./sections";
 
@@ -5,8 +6,7 @@ import type { Interpretation, SectionKey } from "./sections";
 export type { Interpretation, SectionKey } from "./sections";
 
 /** API 에러 응답 본문 */
-export interface ErrorResponse {
-  error: string;
+export interface ErrorResponse extends ApiErrorBody {
 }
 
 /** API 성공 응답 */

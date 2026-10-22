@@ -1,5 +1,6 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
-import { ProfileLimitError, type CreateProfileInput } from "@/lib/profiles/store";
+import { MAX_PROFILES, ProfileLimitError, type CreateProfileInput } from "@/lib/profiles/store";
 import { createProfileSchema, type CreateProfileBody } from "@/lib/profiles/input";
 import { isValidDraftToken } from "@/lib/drafts/store";
 
@@ -33,7 +34,7 @@ export interface HandlerDeps {
 
 export interface HandlerResult {
   status: number;
-  body: { id: string } | Record<string, never> | { error: string };
+  body: { id: string } | Record<string, never> | ApiErrorBody;
   /** 있으면 라우트가 쿠키를 굽는다 */
   draftToken?: string;
   /** 있으면 라우트가 draft 쿠키를 지운다. draftToken(굽는 신호)과 헷갈리지 않게 이름을 가른다 */
@@ -45,7 +46,7 @@ export async function handleCreateProfile(
   deps: HandlerDeps,
 ): Promise<HandlerResult> {
   const parsed = bodySchema.safeParse(raw);
-  if (!parsed.success) return { status: 400, body: { error: "입력을 확인해 주세요" } };
+  if (!parsed.success) return { status: 400, body: { error: "checkInput" } };
 
   const { saved, ...d } = parsed.data;
   // 서로 어긋난 조합은 여기서 정리한다 — 어긋난 값이 DB 든 Redis 든 남으면
@@ -106,7 +107,7 @@ export async function handleCreateProfile(
     return { status: 201, body: { id }, clearDraftCookie: true };
   } catch (e) {
     // 한도 초과는 클라이언트가 분기해야 하는 정상 응답이다. 나머지는 500 으로 흘린다.
-    if (e instanceof ProfileLimitError) return { status: 409, body: { error: "limit" } };
+    if (e instanceof ProfileLimitError) return { status: 409, body: { error: "limit", params: MAX_PROFILES } };
     throw e;
   }
 }

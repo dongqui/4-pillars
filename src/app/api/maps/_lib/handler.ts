@@ -1,6 +1,8 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { addPersonSchema } from "@/lib/maps/input";
 import {
   MapPeopleLimitError,
+  MAX_MAP_PEOPLE,
   type BirthLite,
   type MapPersonRow,
   type MapRow,
@@ -27,11 +29,11 @@ export interface HandlerResult {
  */
 export async function handleAddPerson(raw: unknown, deps: AddDeps): Promise<HandlerResult> {
   const map = await deps.findMap();
-  if (!map) return { status: 404, body: { error: "지도를 찾을 수 없습니다" } };
+  if (!map) return { status: 404, body: { error: "mapNotFound" } };
 
   const parsed = addPersonSchema.safeParse(raw);
   if (!parsed.success) {
-    return { status: 400, body: { error: "이름과 생년월일을 확인해 주세요" } };
+    return { status: 400, body: { error: "checkNameBirth" } };
   }
 
   const input = {
@@ -47,7 +49,7 @@ export async function handleAddPerson(raw: unknown, deps: AddDeps): Promise<Hand
   // 화면에서 조용히 사라지는 것보다 지금 거절하는 편이 낫다.
   const centerDay = dayPillarOf(map.center);
   if (!centerDay || !dayPillarOf(input)) {
-    return { status: 400, body: { error: "실제로 있는 날짜인지 확인해 주세요" } };
+    return { status: 400, body: { error: "invalidDate" } };
   }
 
   try {
@@ -60,10 +62,10 @@ export async function handleAddPerson(raw: unknown, deps: AddDeps): Promise<Hand
     // 장면명 언어는 여기서 의미가 없고 기본 언어로 둔다. 와이어에 언어가 필요해지면
     // route.ts 의 localeFromHeaders 를 deps 로 내리면 된다.
     const person = toMapPerson(DEFAULT_LOCALE, centerDay, row);
-    if (!person) return { status: 400, body: { error: "실제로 있는 날짜인지 확인해 주세요" } };
+    if (!person) return { status: 400, body: { error: "invalidDate" } };
     return { status: 201, body: { person } };
   } catch (e) {
-    if (e instanceof MapPeopleLimitError) return { status: 409, body: { error: e.message } };
+    if (e instanceof MapPeopleLimitError) return { status: 409, body: { error: "mapPeopleLimit", params: MAX_MAP_PEOPLE } };
     throw e;
   }
 }
@@ -85,12 +87,12 @@ export interface DeleteDeps {
  */
 export async function handleDeletePerson(deps: DeleteDeps): Promise<HandlerResult> {
   const map = await deps.findMap();
-  if (!map) return { status: 404, body: { error: "지도를 찾을 수 없습니다" } };
+  if (!map) return { status: 404, body: { error: "mapNotFound" } };
   if (deps.userId === null || deps.userId !== map.ownerUserId) {
-    return { status: 403, body: { error: "지도 주인만 지울 수 있습니다" } };
+    return { status: 403, body: { error: "mapOwnerOnly" } };
   }
 
   const removed = await deps.remove(map.id, deps.personId);
-  if (!removed) return { status: 404, body: { error: "이미 지워진 사람입니다" } };
+  if (!removed) return { status: 404, body: { error: "alreadyDeleted" } };
   return { status: 200, body: { ok: true } };
 }

@@ -66,13 +66,13 @@ describe("handleRefund", () => {
     [{ purchaseId: "9" }],
   ])("본문이 틀리면 400 — %j", async (raw) => {
     const d = deps();
-    expect(await handleRefund(raw, d)).toEqual({ status: 400, body: { error: "요청을 확인해 주세요" } });
+    expect(await handleRefund(raw, d)).toEqual({ status: 400, body: { error: "badRequest" } });
     expect(d.execute).not.toHaveBeenCalled();
   });
 
   it("시크릿이 없으면 503 — DB 를 건드리지 않는다", async () => {
     const d = deps({ configured: () => false });
-    expect(await handleRefund(body, d)).toEqual({ status: 503, body: { error: "지금은 환불을 처리할 수 없어요" } });
+    expect(await handleRefund(body, d)).toEqual({ status: 503, body: { error: "refundUnavailable" } });
     expect(d.findCandidate).not.toHaveBeenCalled();
     expect(d.execute).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("handleRefund", () => {
 
   it("후보가 없으면 409 — 남의 결제와 없는 결제를 가르지 않는다", async () => {
     const d = deps({ findCandidate: vi.fn(async () => null) });
-    expect(await handleRefund(body, d)).toEqual({ status: 409, body: { error: "환불할 수 없는 결제예요" } });
+    expect(await handleRefund(body, d)).toEqual({ status: 409, body: { error: "notRefundable" } });
     expect(d.execute).not.toHaveBeenCalled();
   });
 

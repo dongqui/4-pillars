@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { FEATURE_IDS, type Feature } from "@/lib/tickets/features";
 import type { SpendResult } from "@/lib/tickets/spend";
@@ -19,13 +20,13 @@ export interface SpendDeps {
 
 export interface SpendApiResult {
   status: number;
-  body: { kind: SpendResult["kind"]; balance: number } | { error: string };
+  body: { kind: SpendResult["kind"]; balance: number } | ApiErrorBody;
 }
 
 export async function handleSpend(raw: unknown, d: SpendDeps): Promise<SpendApiResult> {
   const parsed = spendSchema.safeParse(raw);
-  if (!parsed.success) return { status: 400, body: { error: "요청을 확인해 주세요" } };
-  if (d.userId === null) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!parsed.success) return { status: 400, body: { error: "badRequest" } };
+  if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
 
   const { feature, subjectKey } = parsed.data;
 
@@ -33,7 +34,7 @@ export async function handleSpend(raw: unknown, d: SpendDeps): Promise<SpendApiR
   // 존재 여부를 훑을 수 있고, 열람 권한이 남의 사주에 붙는다.
   // 없는 대상과 남의 대상을 구분하지 않는다 — 구분하면 id 로 훑을 수 있다.
   if (!(await d.ownsSubject(d.userId, feature, subjectKey))) {
-    return { status: 404, body: { error: "대상을 찾을 수 없습니다" } };
+    return { status: 404, body: { error: "targetNotFound" } };
   }
 
   const result = await d.spend({ userId: d.userId, feature, subjectKey });

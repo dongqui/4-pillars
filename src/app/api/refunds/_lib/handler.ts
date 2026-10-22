@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { isRefundable, refundAmount } from "@/lib/payments/refund";
 import type { RefundCandidate } from "@/lib/payments/refund-store";
@@ -30,10 +31,10 @@ export interface RefundDeps {
   defer(task: () => Promise<void>): void;
 }
 
-type Result = { status: number; body: { amount: number; pending: boolean } | { error: string } };
+type Result = { status: number; body: { amount: number; pending: boolean } | ApiErrorBody };
 
-const BAD = { status: 400, body: { error: "요청을 확인해 주세요" } } as const;
-const NOT_REFUNDABLE = { status: 409, body: { error: "환불할 수 없는 결제예요" } } as const;
+const BAD = { status: 400, body: { error: "badRequest" } } as const;
+const NOT_REFUNDABLE = { status: 409, body: { error: "notRefundable" } } as const;
 
 /** 목록(toPurchaseOption)과 같은 "이용권 N장 · M원" — 티켓·메일의 대상 라벨. */
 function candidateLabel(c: RefundCandidate): string {
@@ -55,19 +56,19 @@ function candidateLabel(c: RefundCandidate): string {
  * 로그만 남기고 메일까지 간다.
  */
 export async function handleRefund(raw: unknown, d: RefundDeps): Promise<Result> {
-  if (!d.userId) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!d.userId) return { status: 401, body: { error: "unauthenticated" } };
   const userId = d.userId;
 
   const parsed = bodySchema.safeParse(raw);
   if (!parsed.success) return BAD;
   const input = parsed.data;
 
-  if (!(await d.checkLimit(userId))) return { status: 429, body: { error: "잠시 후 다시 시도해 주세요" } };
+  if (!(await d.checkLimit(userId))) return { status: 429, body: { error: "retryLater" } };
 
   const user = await d.getUser(userId);
-  if (!user) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!user) return { status: 401, body: { error: "unauthenticated" } };
 
-  if (!d.configured()) return { status: 503, body: { error: "지금은 환불을 처리할 수 없어요" } };
+  if (!d.configured()) return { status: 503, body: { error: "refundUnavailable" } };
 
   // 목록이 걸렀어도 실행 직전에 다시 본다 — 그 사이 7일이 지났거나 이용권을 썼을 수 있다.
   // 클라이언트가 보낸 금액은 받지 않는다(스키마에 없다). 여기서 읽은 행으로 계산한다.

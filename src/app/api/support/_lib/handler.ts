@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
@@ -43,13 +44,13 @@ export interface CreateSupportDeps {
   defer(task: () => Promise<void>): void;
 }
 
-type Result = { status: number; body: { id: string } | { error: string } };
+type Result = { status: number; body: { id: string } | ApiErrorBody };
 
-const BAD = { status: 400, body: { error: "요청을 확인해 주세요" } } as const;
-const DUPLICATE = { status: 409, body: { error: "이미 접수된 환불 요청이 있어요" } } as const;
+const BAD = { status: 400, body: { error: "badRequest" } } as const;
+const DUPLICATE = { status: 409, body: { error: "refundDuplicate" } } as const;
 
 export async function handleCreateSupportTicket(raw: unknown, d: CreateSupportDeps): Promise<Result> {
-  if (!d.userId) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!d.userId) return { status: 401, body: { error: "unauthenticated" } };
   const userId = d.userId;
 
   const parsed = bodySchema.safeParse(raw);
@@ -57,11 +58,11 @@ export async function handleCreateSupportTicket(raw: unknown, d: CreateSupportDe
   const input = parsed.data;
 
   if (!(await d.checkLimit(userId))) {
-    return { status: 429, body: { error: "잠시 후 다시 시도해 주세요" } };
+    return { status: 429, body: { error: "retryLater" } };
   }
 
   const user = await d.getUser(userId);
-  if (!user) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!user) return { status: 401, body: { error: "unauthenticated" } };
 
   const ticket: NewSupportTicket = {
     userId,
@@ -87,7 +88,7 @@ export async function handleCreateSupportTicket(raw: unknown, d: CreateSupportDe
       const found = (await d.listServiceOptions(userId)).find(
         (o) => o.target.kind === kind && o.target.ref === ref,
       );
-      if (!found) return { status: 404, body: { error: "항목을 찾을 수 없습니다" } };
+      if (!found) return { status: 404, body: { error: "notFound" } };
       ticket.targetRef = ref;
       ticket.targetLabel = optionLabel(found);
     }
@@ -136,8 +137,8 @@ export interface SupportOptionsDeps {
 export async function handleSupportOptions(
   kind: string | null,
   d: SupportOptionsDeps,
-): Promise<{ status: number; body: SupportOptions | { error: string } }> {
-  if (!d.userId) return { status: 401, body: { error: "로그인이 필요합니다" } };
+): Promise<{ status: number; body: SupportOptions | ApiErrorBody }> {
+  if (!d.userId) return { status: 401, body: { error: "unauthenticated" } };
   if (kind === "error") {
     return { status: 200, body: { kind: "error", items: await d.listServiceOptions(d.userId) } };
   }

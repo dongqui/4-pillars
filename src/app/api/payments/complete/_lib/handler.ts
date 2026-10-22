@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import type { ConfirmFailure, ConfirmResult } from "@/lib/payments/confirm";
 import type { PendingOrder } from "@/lib/payments/store";
@@ -34,8 +35,8 @@ const FAILURE_STATUS: Record<ConfirmFailure, number> = {
  */
 export async function handleComplete(raw: unknown, d: CompleteDeps): Promise<CompleteResult> {
   const parsed = completeSchema.safeParse(raw);
-  if (!parsed.success) return { status: 400, body: { error: "요청을 확인해 주세요" } };
-  if (d.userId === null) return { status: 401, body: { error: "로그인이 필요합니다" } };
+  if (!parsed.success) return { status: 400, body: { error: "badRequest" } };
+  if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
 
   const { paymentId } = parsed.data;
 
@@ -43,7 +44,7 @@ export async function handleComplete(raw: unknown, d: CompleteDeps): Promise<Com
   // 없는 주문과 남의 주문을 구분하지 않는다: 구분하면 paymentId 로 존재 여부를 훑을 수 있다.
   const order = await d.findOrder(paymentId);
   if (order === null || order.userId !== d.userId) {
-    return { status: 404, body: { error: "주문을 찾을 수 없습니다" } };
+    return { status: 404, body: { error: "orderNotFound" } };
   }
 
   const result = await d.confirm(paymentId);
@@ -51,6 +52,6 @@ export async function handleComplete(raw: unknown, d: CompleteDeps): Promise<Com
 
   return {
     status: FAILURE_STATUS[result.kind],
-    body: { error: "결제를 확인하지 못했습니다", kind: result.kind },
+    body: { error: "paymentNotConfirmed", kind: result.kind },
   };
 }

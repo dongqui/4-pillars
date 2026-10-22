@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { analyze, flowYearAt, flowYearOf, type SajuAnalysis } from "@/lib/saju-core";
 import type { FlowAccess } from "@/lib/flows/access";
@@ -60,6 +61,12 @@ export interface CreateFlowDeps {
   randomUUID(): string;
 }
 
+const REASON_KEY: Record<Exclude<FlowAccess, { ok: true }>["reason"], ApiErrorBody["error"]> = {
+  unauthenticated: "unauthenticated",
+  rate_limited: "retryLater",
+  insufficient_tickets: "insufficientTickets",
+};
+
 const STATUS: Record<Exclude<FlowAccess, { ok: true }>["reason"], number> = {
   unauthenticated: 401,
   rate_limited: 429,
@@ -71,24 +78,24 @@ export async function handleCreateFlow(
   deps: CreateFlowDeps,
 ): Promise<{ status: number; body: unknown }> {
   const parsed = Input.safeParse(raw);
-  if (!parsed.success) return { status: 400, body: { error: "요청 형식이 올바르지 않습니다" } };
+  if (!parsed.success) return { status: 400, body: { error: "invalidFormat" } };
 
   const { min, max } = flowYearRange(deps.now);
   const year = parsed.data.year;
   if (year < min || year > max) {
-    return { status: 400, body: { error: "선택할 수 없는 연도입니다" } };
+    return { status: 400, body: { error: "invalidYear" } };
   }
 
   const access = await deps.checkAccess(deps.userId);
   if (!access.ok) {
-    return { status: STATUS[access.reason], body: { error: access.reason } };
+    return { status: STATUS[access.reason], body: { error: REASON_KEY[access.reason] } };
   }
 
   // access.ok 가 true 면 userId 는 반드시 있다 — canCreateFlow 가 null 을 먼저 막는다.
   const userId = deps.userId!;
 
   const profile = await deps.getProfile(userId, parsed.data.profileId);
-  if (!profile) return { status: 404, body: { error: "프로필을 찾을 수 없습니다" } };
+  if (!profile) return { status: 404, body: { error: "profileNotFound" } };
 
   // v2 로의 새 진입만 플래그 뒤에 둔다 — context 를 보냈다는 것이 새 진입의 신호다.
   if (!deps.v2Enabled && parsed.data.context) {
@@ -107,7 +114,7 @@ export async function handleCreateFlow(
   // sajuBirthYearOf 가 이 핸들러와 선택 화면이 같이 쓰는 계산이다.
   const birthYear = sajuBirthYearOf(analysis);
   if (year < birthYear) {
-    return { status: 400, body: { error: "선택할 수 없는 연도입니다" } };
+    return { status: 400, body: { error: "invalidYear" } };
   }
 
   const period = flowYearOf(year);

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { ProfileLimitError, type CreateProfileInput } from "@/lib/profiles/store";
+import { MAX_PROFILES, ProfileLimitError, type CreateProfileInput } from "@/lib/profiles/store";
 import type { CreateProfileBody } from "@/lib/profiles/input";
 import { handleCreateProfile } from "./handler";
 
@@ -134,7 +134,7 @@ describe("handleCreateProfile", () => {
       throw new ProfileLimitError();
     });
     const res = await handleCreateProfile(validBody, baseDeps({ create }));
-    expect(res).toEqual({ status: 409, body: { error: "limit" } });
+    expect(res).toEqual({ status: 409, body: { error: "limit", params: MAX_PROFILES } });
   });
 
   it("그 밖의 저장 오류는 상위로 던진다", async () => {

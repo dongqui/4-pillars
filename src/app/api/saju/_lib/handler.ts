@@ -17,7 +17,7 @@ export async function handleSaju(raw: unknown, deps: HandlerDeps): Promise<Handl
   try {
     parsed = parseRequest(raw);
   } catch (e) {
-    if (e instanceof ValidationError) return { status: 400, body: { error: e.message } };
+    if (e instanceof ValidationError) return { status: 400, body: { error: "sajuInvalid" } };
     throw e;
   }
 
@@ -27,7 +27,7 @@ export async function handleSaju(raw: unknown, deps: HandlerDeps): Promise<Handl
     analysis = analyze(parsed.input);
   } catch (e) {
     console.error("[handleSaju] 원국 계산 실패", e);
-    return { status: 422, body: { error: "생년월일시를 확인해 주세요" } };
+    return { status: 422, body: { error: "checkBirth" } };
   }
 
   // 3. 해석 확보. 생성 실패는 502 — 캐시된 일부가 있어도 API 는 부분 응답을 하지 않는다
@@ -36,7 +36,7 @@ export async function handleSaju(raw: unknown, deps: HandlerDeps): Promise<Handl
   try {
     produced = await produceSections(analysis, deps);
   } catch (e) {
-    if (e instanceof GenerationError) return { status: 502, body: { error: e.message } };
+    if (e instanceof GenerationError) return { status: 502, body: { error: "generationFailed" } };
     throw e;
   }
 

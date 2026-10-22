@@ -1,3 +1,4 @@
+import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import type { FlowRevisionRow, PendingRevisionInput, UpsertResult } from "@/lib/flows/revisions";
 import type { FlowRow } from "@/lib/flows/store";
@@ -19,10 +20,10 @@ export async function handleRetryRevision(
   deps: RetryDeps,
 ): Promise<{ status: number; body: unknown }> {
   if (!z.object({}).strict().safeParse(a.raw).success) {
-    return { status: 400, body: { error: "요청 형식이 올바르지 않습니다" } };
+    return { status: 400, body: { error: "invalidFormat" } };
   }
   if (!(await deps.getFlow(a.userId, a.flowId))) {
-    return { status: 404, body: { error: "흐름을 찾을 수 없습니다" } };
+    return { status: 404, body: { error: "flowNotFound" } };
   }
   if (await deps.getActiveRevision(a.flowId)) return NA;
 

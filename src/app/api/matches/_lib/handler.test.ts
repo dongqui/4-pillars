@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CounterpartLimitError } from "@/lib/profiles/store";
+import { CounterpartLimitError, MAX_TEMP_PROFILES } from "@/lib/profiles/store";
 import { handleCreateMatch } from "./handler";
 
 const NONE = { type: null, subjectRole: null, counterpartRole: null };
@@ -102,7 +102,7 @@ describe("handleCreateMatch", () => {
       }),
     );
     expect(r.status).toBe(409);
-    expect(r.body).toEqual({ error: new CounterpartLimitError().message });
+    expect(r.body).toEqual({ error: "counterpartLimit", params: MAX_TEMP_PROFILES });
   });
 
   it("남의 프로필이면 404 — 없는 것과 구분하지 않는다", async () => {
