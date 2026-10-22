@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/home";
 
 interface Props {
   /** 저장된 프로필만 지울 수 있다 — 드래프트는 이 다이얼로그를 받지 않는다 */
@@ -33,6 +35,7 @@ const CONFIRM =
  */
 export function DeleteProfileDialog({ profileId, name, onClose, onDeleted }: Props) {
   const router = useRouter();
+  const m = t(useLocale()).remove;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -63,8 +66,8 @@ export function DeleteProfileDialog({ profileId, name, onClose, onDeleted }: Pro
         // 404 는 다른 탭에서 이미 지운 경우가 대부분이다 — 새로고침이 답이라고 말해준다.
         setError(
           res.status === 404
-            ? "이미 지워진 프로필이에요. 새로고침해 주세요."
-            : "프로필을 지우지 못했어요. 잠시 후 다시 시도해 주세요.",
+            ? m.gone
+            : m.failed,
         );
         return;
       }
@@ -72,7 +75,7 @@ export function DeleteProfileDialog({ profileId, name, onClose, onDeleted }: Pro
       onDeleted();
     } catch {
       setPending(false);
-      setError("연결이 끊겼어요. 다시 시도해 주세요.");
+      setError(m.offline);
     }
   }
 
@@ -80,15 +83,12 @@ export function DeleteProfileDialog({ profileId, name, onClose, onDeleted }: Pro
     <div className={OVERLAY} role="dialog" aria-modal="true" aria-labelledby="delete-profile-title">
       <div ref={dialogRef} tabIndex={-1} className={CARD}>
         <p id="delete-profile-title" className={TITLE}>
-          {name} 프로필을 지울까요?
+          {m.title(name)}
         </p>
         {/* 소프트 삭제(0050) 뒤로 이미 본 궁합 결과는 남는다 — 돈 주고 산 것이 삭제로
             사라지면 안 되어서다. "함께 사라져요" 는 그 전의 사실이었다. 전체 리포트는
             프로필 id 에 묶인 권한이라, 같은 사람을 다시 넣어도 새 id 라 다시 열어야 한다. */}
-        <p className={NOTE}>
-          목록에서 사라져요. 이 사주로 이미 본 궁합 결과는 남아요. 이용권을 써서 연
-          전체 리포트는 다시 열어야 해요. 되돌릴 수 없어요.
-        </p>
+        <p className={NOTE}>{m.note}</p>
         {error && (
           <p role="alert" className="mt-3 text-[13px] font-semibold text-red-600">
             {error}
@@ -96,10 +96,10 @@ export function DeleteProfileDialog({ profileId, name, onClose, onDeleted }: Pro
         )}
         <div className={ACTIONS}>
           <button type="button" disabled={pending} onClick={onClose} className={CANCEL}>
-            취소
+            {m.cancel}
           </button>
           <button type="button" onClick={remove} disabled={pending} className={CONFIRM}>
-            {pending ? "지우는 중..." : "삭제"}
+            {pending ? m.pending : m.confirm}
           </button>
         </div>
       </div>

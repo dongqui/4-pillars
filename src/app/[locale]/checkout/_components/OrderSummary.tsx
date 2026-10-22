@@ -1,5 +1,7 @@
 "use client";
 import { Link } from "@/i18n/Link";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/checkout";
 import { creditedTickets, formatKrw, type TicketPackage } from "../_lib/pricing";
 import { LockGlyph } from "./LockGlyph";
 import { PayButton } from "./PayButton";
@@ -24,32 +26,33 @@ export function OrderSummary({
   onToggleAgree: () => void;
   onPay: () => void;
 }) {
+  const m = t(useLocale()).summary;
   const credited = creditedTickets(pkg);
 
   return (
     <div className="overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_1px_3px_rgba(17,24,39,.04)]">
       <div className="px-[18px] pt-5 pb-[18px] sm:px-6 sm:pt-[22px] sm:pb-5">
-        <h2 className="m-0 mb-4 text-[15px] font-bold tracking-[-0.01em]">주문 내역</h2>
+        <h2 className="m-0 mb-4 text-[15px] font-bold tracking-[-0.01em]">{m.title}</h2>
 
         <div className="flex flex-col gap-2.5 border-b border-slate-100 pb-[18px]">
           <div className="flex justify-between text-sm">
-            <span className="text-slate-500">이용권 {pkg.tickets}장</span>
+            <span className="text-slate-500">{m.tickets(pkg.tickets)}</span>
             <span className="font-semibold">{formatKrw(pkg.amount)}</span>
           </div>
           {pkg.bonus > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">묶음 보너스</span>
-              <span className="font-semibold text-accent">+{pkg.bonus}장</span>
+              <span className="text-slate-500">{m.bonus}</span>
+              <span className="font-semibold text-accent">{m.bonusCount(pkg.bonus)}</span>
             </div>
           )}
           <div className="flex justify-between text-sm">
-            <span className="text-slate-500">구매 후 보유</span>
-            <span className="font-semibold">{balance + credited}장</span>
+            <span className="text-slate-500">{m.after}</span>
+            <span className="font-semibold">{m.count(balance + credited)}</span>
           </div>
         </div>
 
         <div className="flex items-baseline justify-between pt-[18px]">
-          <span className="text-[15px] font-bold">최종 결제 금액</span>
+          <span className="text-[15px] font-bold">{m.total}</span>
           <span className="text-2xl font-bold tracking-[-0.03em]">{formatKrw(pkg.amount)}</span>
         </div>
       </div>
@@ -72,25 +75,25 @@ export function OrderSummary({
           </span>
           <span className="text-[13px] leading-[1.55] text-slate-500 [text-wrap:pretty]">
             {/* 새 탭으로 연다 — 결제수단 선택·동의 상태가 이 화면에만 있어서 이동하면 날아간다. */}
-            결제 진행 및{" "}
+            {m.agree.before}
             <Link
               href="/terms"
               target="_blank"
               rel="noreferrer"
               className="text-accent hover:text-accent-700"
             >
-              전자상거래 이용약관
+              {m.agree.terms}
             </Link>
-            ,{" "}
+            {m.agree.between}
             <Link
               href="/privacy"
               target="_blank"
               rel="noreferrer"
               className="text-accent hover:text-accent-700"
             >
-              개인정보 처리방침
+              {m.agree.privacy}
             </Link>
-            에 동의합니다.
+            {m.agree.after}
           </span>
         </label>
 
@@ -99,13 +102,13 @@ export function OrderSummary({
           agreed={canPay}
           pending={pending}
           onPay={onPay}
-          label={`${formatKrw(pkg.amount)} 결제하기`}
+          label={m.payAmount(formatKrw(pkg.amount))}
           className="hidden w-full shadow-[0_12px_24px_-12px_rgba(37,99,235,.7)] disabled:shadow-none sm:block"
         />
 
         <div className="mt-0.5 flex items-center justify-center gap-[7px] text-xs text-slate-300 sm:mt-3.5">
           <LockGlyph className="h-3 w-[11px] border-slate-300" />
-          PortOne 보안 결제 · NHN KCP
+          {m.secure}
         </div>
       </div>
     </div>

@@ -8,10 +8,12 @@ import type { OrderResponse } from "@/lib/payments/order";
 import { isUserCancel } from "@/lib/payments/cancel";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/checkout";
 
 export type PaymentStatus = "idle" | "pending";
 
-async function postJson(url: string, body: unknown): Promise<unknown> {
+/** fallback 은 서버가 error 를 주지 않았을 때 사용자에게 보일 문구 — 그 언어의 사전 값. */
+async function postJson(url: string, body: unknown, fallback: string): Promise<unknown> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -20,7 +22,7 @@ async function postJson(url: string, body: unknown): Promise<unknown> {
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const message = (data as { error?: string } | null)?.error;
-    throw new Error(message ?? "결제를 진행하지 못했습니다");
+    throw new Error(message ?? fallback);
   }
   return data;
 }
@@ -38,6 +40,7 @@ async function postJson(url: string, body: unknown): Promise<unknown> {
 export function usePayment(next: string) {
   const router = useRouter();
   const locale = useLocale();
+  const failed = t(locale).pay.failed;
   const [status, setStatus] = useState<PaymentStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -46,11 +49,11 @@ export function usePayment(next: string) {
       setStatus("pending");
       setError(null);
       try {
-        const order = (await postJson("/api/payments/orders", {
-          packageId,
-          method,
-          next,
-        })) as OrderResponse;
+        const order = (await postJson(
+          "/api/payments/orders",
+          { packageId, method, next },
+          failed,
+        )) as OrderResponse;
 
         // 공통 값과 판별자를 나눈다 — 우리 OrderResponse 가 payMethod 로 갈라지는
         // 판별 유니온이라 이걸 좁혀서 쓴다. SDK 의 PaymentRequest 타입은
@@ -87,19 +90,19 @@ export function usePayment(next: string) {
           setStatus("idle");
           return;
         }
-        if (res?.code != null) throw new Error(res.message ?? "결제를 진행하지 못했습니다");
+        if (res?.code != null) throw new Error(res.message ?? failed);
 
-        await postJson("/api/payments/complete", { paymentId: order.paymentId });
+        await postJson("/api/payments/complete", { paymentId: order.paymentId }, failed);
         // 모바일 착지와 같은 완료 화면으로 모은다. replace 인 이유: 뒤로 가기로 충전
         // 화면에 돌아와도 이미 충전이 끝나 있어 히스토리에 남길 이유가 없다.
         const q = new URLSearchParams({ orderId: order.paymentId, next });
         router.replace(localePath(locale, `/checkout/done?${q}`));
       } catch (e) {
-        setError(e instanceof Error ? e.message : "결제를 진행하지 못했습니다");
+        setError(e instanceof Error ? e.message : failed);
         setStatus("idle");
       }
     },
-    [next, router, locale],
+    [next, router, locale, failed],
   );
 
   return { pay, status, error };

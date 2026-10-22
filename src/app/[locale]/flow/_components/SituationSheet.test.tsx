@@ -1,29 +1,40 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/ko/flow" }));
+
 import { SituationSheet } from "./SituationSheet";
+import { t } from "@/i18n/messages/flow";
+import type { YearRelation } from "@/lib/flows/context";
 
-const option = (tag: "지난" | "올해" | "다가올") =>
-  ({ year: 2025, tag, range: "2025.2.3 – 2026.2.4", age: 32, owned: false, flowId: null }) as never;
+const m = t("ko");
 
-const render = (tag: "지난" | "올해" | "다가올") =>
+const option = (tag: YearRelation) =>
+  ({ year: 2025, tag, range: "2025년 2월 3일 – 2026년 2월 4일", age: 32, owned: false, flowId: null }) as never;
+
+const render = (tag: YearRelation) =>
   renderToStaticMarkup(
     <SituationSheet name="동진" option={option(tag)} busy={false} failure={null} onSubmit={() => {}} onClose={() => {}} />,
   );
 
 describe("SituationSheet", () => {
-  it("칩 3줄과 안내 줄", () => {
-    const html = render("올해");
-    for (const t of ["현재 직업", "연애 상태", "가장 궁금한 것", "가사 · 돌봄", "썸", "대인관계", "답변은 이 리포트를 쓰는 데만 쓰이고"])
-      expect(html).toContain(t);
+  it("칩 3줄과 안내 줄 — 라벨은 flow 사전에서", () => {
+    const html = render("present");
+    for (const s of [
+      m.situation.career, m.situation.relationship, m.situation.concern,
+      m.career.home_care, m.relationship.crushing, m.concern.relationships, m.situation.privacy,
+    ])
+      expect(html).toContain(s);
+    expect(html).toContain("가사 · 돌봄");
   });
 
   it("지난 해 문구", () => {
-    expect(render("지난")).toContain("선택한 해가 시작될 무렵의 상황을 알려주세요");
-    expect(render("올해")).toContain("지금의 상황을 기준으로 설명을 맞춰요");
+    expect(render("past")).toContain(m.situation.subPast);
+    expect(render("present")).toContain(m.situation.subNow);
   });
 
   it("처음엔 버튼이 잠겨 있다", () => {
-    expect(render("올해")).toMatch(/리포트 만들기<\/button>/);
-    expect(render("올해")).toMatch(/<button[^>]*disabled=""[^>]*>리포트 만들기/);
+    expect(render("present")).toMatch(new RegExp(`${m.situation.submit}</button>`));
+    expect(render("present")).toMatch(new RegExp(`<button[^>]*disabled=""[^>]*>${m.situation.submit}`));
   });
 });

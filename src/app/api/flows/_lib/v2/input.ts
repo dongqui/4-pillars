@@ -21,7 +21,8 @@ export function buildFlowGenerationInput(a: {
   return {
     request: {
       flowYear: a.flowYear, selectedYearRelation: a.relation,
-      careerTitle: careerTitle(a.snapshot.career), promptBundleVersion: PROMPT_BUNDLE_VERSION,
+      // 프롬프트는 한국어(P4) — 화면만 사전을 본다. 그래서 여기는 "ko" 고정.
+      careerTitle: careerTitle("ko", a.snapshot.career), promptBundleVersion: PROMPT_BUNDLE_VERSION,
     },
     personalContext: {
       reference: a.snapshot.reference,

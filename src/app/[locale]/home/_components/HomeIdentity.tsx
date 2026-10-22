@@ -2,6 +2,8 @@
 
 import { Link } from "@/i18n/Link";
 import { useEffect, useId, useRef, useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/home";
 import { CharacterCard } from "@/components/character-card/CharacterCard";
 import { CARD_TONES } from "@/components/character-card/tokens";
 import { MOBILE_MAX, useViewportWidth } from "@/components/useViewportWidth";
@@ -66,6 +68,7 @@ function TrashGlyph() {
  */
 export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
   const vw = useViewportWidth();
+  const m = t(useLocale()).identity;
   const mobile = vw < MOBILE_MAX;
   // 서버가 준 것은 index 가 아니라 id 다 — index 는 목록이 한 줄이라도 바뀌는 순간
   // 다른 사람을 가리키는 숫자가 되고, 서버와 클라가 같은 목록을 본다는 가정이
@@ -184,7 +187,7 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
                     {active.name}
                   </span>
                   <span className="max-w-[190px] truncate text-[12.5px] leading-[1.2] text-slate-400">
-                    {active.character?.scene.name ?? "캐릭터를 세울 수 없어요"}
+                    {active.character?.scene.name ?? m.noCharacter}
                   </span>
                 </span>
                 {expandable && (
@@ -207,18 +210,18 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
                   <span className="text-[17px] font-normal leading-none">
                     +
                   </span>
-                  {mobile ? "프로필" : "프로필 추가"}
+                  {mobile ? m.addShort : m.add}
                 </Link>
               ) : (
                 <span
                   aria-disabled
-                  title="프로필이 가득 찼어요"
+                  title={m.full}
                   className="flex h-[52px] flex-none items-center gap-[7px] whitespace-nowrap rounded-[14px] border border-slate-200 bg-white px-[15px] text-sm font-semibold text-slate-300"
                 >
                   <span className="text-[17px] font-normal leading-none">
                     +
                   </span>
-                  {mobile ? "프로필" : "프로필 추가"}
+                  {mobile ? m.addShort : m.add}
                 </span>
               )}
             </div>
@@ -227,7 +230,7 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
               <div
                 id={panelId}
                 role="listbox"
-                aria-label="사주 고르기"
+                aria-label={m.pickAria}
                 className="absolute inset-x-0 top-[calc(100%+8px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_44px_-20px_rgba(15,23,42,.32)]"
               >
                 {entries.map((entry, i) => {
@@ -263,15 +266,14 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
                             {entry.name}
                           </span>
                           <span className="mt-px block truncate text-[13px] text-slate-400">
-                            {entry.character?.scene.name ??
-                              "캐릭터를 세울 수 없어요"}
+                            {entry.character?.scene.name ?? m.noCharacter}
                           </span>
                         </span>
                       </button>
                       {entry.profileId !== null && (
                         <button
                           type="button"
-                          aria-label={`${entry.name} 프로필 삭제`}
+                          aria-label={m.deleteAria(entry.name)}
                           onClick={() =>
                             setTarget({
                               index: i,
@@ -295,7 +297,7 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
                     <span className="text-[17px] font-normal leading-none">
                       +
                     </span>
-                    새 프로필 추가
+                    {m.addNew}
                   </Link>
                 </div>
               </div>
@@ -308,12 +310,8 @@ export function HomeIdentity({ entries, canAdd, primaryProfileId }: Props) {
             </div>
           ) : (
             <div className="rounded-2xl border border-slate-200 bg-white px-5 py-8 text-center">
-              <p className="text-[15px] font-semibold">
-                이 프로필로는 캐릭터를 세울 수 없어요
-              </p>
-              <p className="mt-1.5 text-[13px] text-slate-400 [text-wrap:pretty]">
-                저장된 생년월일이 계산 가능한 범위(1900~2050년)를 벗어났어요.
-              </p>
+              <p className="text-[15px] font-semibold">{m.cannotTitle}</p>
+              <p className="mt-1.5 text-[13px] text-slate-400 [text-wrap:pretty]">{m.cannotDesc}</p>
             </div>
           )}
         </div>

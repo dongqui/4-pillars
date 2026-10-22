@@ -1,10 +1,14 @@
 import { Link } from "@/i18n/Link";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/home";
 import { AppHeader } from "@/components/AppHeader";
 
 export function HomeHeader({
+  locale,
   displayName,
   balance,
 }: {
+  locale: Locale;
   displayName: string | null;
   /** 비로그인이면 null — 잔액이 0 인 것과 다르다. */
   balance: number | null;
@@ -19,7 +23,7 @@ export function HomeHeader({
           href="/checkout?next=/home"
           className="rounded-full bg-slate-100 px-3 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-slate-200"
         >
-          이용권 {balance}장
+          {t(locale).header.tickets(balance)}
         </Link>
       )}
     </AppHeader>

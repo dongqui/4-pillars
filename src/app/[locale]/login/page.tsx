@@ -2,13 +2,16 @@ import { Link } from "@/i18n/Link";
 import { cookies } from "next/headers";
 import { BrandLogo } from "@/components/BrandLogo";
 import { reviewLoginConfig } from "@/lib/auth/review-login";
+import { getLocale } from "@/i18n/server";
+import { t } from "@/i18n/messages/login";
+import { t as common } from "@/i18n/messages/common";
 
 type ProviderId = "kakao" | "google";
 
-const PROVIDERS: { id: ProviderId; label: string; className: string; icon: React.ReactNode }[] = [
+/** 표시명은 login 사전의 provider 에서 — 언어별 표기가 다르다. */
+const PROVIDERS: { id: ProviderId; className: string; icon: React.ReactNode }[] = [
   {
     id: "kakao",
-    label: "카카오로 계속하기",
     className: "bg-[#FEE500] text-black/85 hover:brightness-[.97]",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
@@ -18,7 +21,6 @@ const PROVIDERS: { id: ProviderId; label: string; className: string; icon: React
   },
   {
     id: "google",
-    label: "Google로 계속하기",
     className: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
     icon: (
       <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden>
@@ -37,6 +39,9 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
+  const locale = await getLocale();
+  const m = t(locale);
+  const brand = common(locale).brandMark;
   const lastProvider = (await cookies()).get("last_provider")?.value;
   const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
   // 카드사 심사 기간에만 켜진다(REVIEW_LOGIN_*). 꺼져 있으면 아래 폼이 통째로 없다.
@@ -47,44 +52,44 @@ export default async function LoginPage({
       <header className="flex items-center justify-between px-5 py-5 sm:px-8">
         <BrandLogo size="md" />
         <Link href="/" className="text-sm font-medium text-slate-400 hover:text-slate-600">
-          ← 돌아가기
+          {m.back}
         </Link>
       </header>
 
       <div className="flex flex-1 items-center justify-center px-5 pb-20 sm:px-8">
         <div className="w-full max-w-[380px] text-center">
           <h1 className="mb-2.5 text-2xl font-bold leading-snug tracking-tight [word-break:keep-all] sm:text-[28px]">
-            사주에 오신 걸 환영해요
+            {m.title(brand)}
           </h1>
           <p className="mb-9 text-[15px] text-slate-400 [word-break:keep-all]">
-            간편 로그인으로 3초 만에 시작하세요.
+            {m.lead1}
             <br />
-            처음이라면 자동으로 가입돼요.
+            {m.lead2}
           </p>
 
           {error === "oauth" && (
             <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-[13px] text-red-600">
-              로그인에 실패했어요. 다시 시도해 주세요.
+              {m.error.oauth}
             </p>
           )}
 
           {error === "email" && (
             <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-[13px] leading-[1.6] text-red-600 [word-break:keep-all]">
-              이메일 제공에 동의해야 가입할 수 있어요.
+              {m.error.email1}
               <br />
-              결제 영수증을 보내드리려면 이메일이 필요해요.
+              {m.error.email2}
             </p>
           )}
 
           {error === "review" && (
             <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-[13px] text-red-600">
-              아이디(이메일) 또는 비밀번호가 맞지 않아요.
+              {m.error.review}
             </p>
           )}
 
           {error === "throttled" && (
             <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-[13px] text-red-600">
-              시도가 너무 많아요. 10분 뒤에 다시 해 주세요.
+              {m.error.throttled}
             </p>
           )}
 
@@ -96,10 +101,10 @@ export default async function LoginPage({
                 className={`relative flex h-[52px] items-center justify-center rounded-[14px] text-[15px] font-semibold transition ${p.className}`}
               >
                 <span className="absolute left-[18px] flex">{p.icon}</span>
-                {p.label}
+                {m.provider[p.id]}
                 {lastProvider === p.id && (
                   <span className="absolute right-3.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white">
-                    최근 로그인
+                    {m.recent}
                   </span>
                 )}
               </a>
@@ -111,7 +116,7 @@ export default async function LoginPage({
             <form method="post" action="/api/auth/review-login" className="mt-7 text-left">
               <div className="mb-5 flex items-center gap-3 text-[12px] text-slate-300">
                 <span className="h-px flex-1 bg-slate-200" />
-                또는
+                {m.review.or}
                 <span className="h-px flex-1 bg-slate-200" />
               </div>
               {next && <input type="hidden" name="next" value={next} />}
@@ -122,8 +127,8 @@ export default async function LoginPage({
                   required
                   autoComplete="username"
                   autoCapitalize="none"
-                  placeholder="아이디 또는 이메일"
-                  aria-label="아이디 또는 이메일"
+                  placeholder={m.review.id}
+                  aria-label={m.review.id}
                   className="h-[52px] rounded-[14px] border border-slate-200 bg-white px-4 text-[15px] text-slate-700 outline-none placeholder:text-slate-300 focus:border-slate-400"
                 />
                 <input
@@ -131,30 +136,30 @@ export default async function LoginPage({
                   type="password"
                   required
                   autoComplete="current-password"
-                  placeholder="비밀번호"
-                  aria-label="비밀번호"
+                  placeholder={m.review.password}
+                  aria-label={m.review.password}
                   className="h-[52px] rounded-[14px] border border-slate-200 bg-white px-4 text-[15px] text-slate-700 outline-none placeholder:text-slate-300 focus:border-slate-400"
                 />
                 <button
                   type="submit"
                   className="h-[52px] rounded-[14px] bg-slate-900 text-[15px] font-semibold text-white transition hover:bg-slate-800"
                 >
-                  로그인
+                  {m.review.submit}
                 </button>
               </div>
             </form>
           )}
 
           <p className="mt-7 text-[12.5px] leading-[1.7] text-slate-400 [word-break:keep-all]">
-            계속하면 사주의{" "}
+            {m.notice.before(brand)}
             <a href="#" className="text-slate-500 underline">
-              이용약관
-            </a>{" "}
-            및{" "}
-            <a href="#" className="text-slate-500 underline">
-              개인정보 처리방침
+              {m.notice.terms}
             </a>
-            에 동의하는 것으로 간주됩니다.
+            {m.notice.between}
+            <a href="#" className="text-slate-500 underline">
+              {m.notice.privacy}
+            </a>
+            {m.notice.after}
           </p>
         </div>
       </div>

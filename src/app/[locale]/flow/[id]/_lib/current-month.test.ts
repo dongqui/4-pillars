@@ -29,11 +29,13 @@ describe("currentMonthIndex", () => {
 
 describe("monthLabel / monthRange", () => {
   it("KST 달력 월로 이름을 붙인다", () => {
-    expect(monthLabel(months[1])).toBe("3월");
+    expect(monthLabel("ko", months[1])).toBe("3월");
+    expect(monthLabel("en", months[1])).toBe("March");
   });
 
   it("절기 기준 기간을 보조로 보여준다", () => {
     // 명리 월운은 달력 1일~말일과 일치하지 않는다 — 같다고 오해하면 안 된다
-    expect(monthRange(months[1])).toBe("3월 초 ~ 4월 초");
+    expect(monthRange("ko", months[1])).toBe("3월 초 ~ 4월 초");
+    expect(monthRange("en", months[1])).toBe("early March ~ early April");
   });
 });

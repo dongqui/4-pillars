@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/flow";
 
 /**
  * v2 리포트가 failed 로 끝났을 때. v1 의 FlowError 와 달리 재시도 버튼이 있다 —
@@ -13,6 +15,7 @@ import { useState } from "react";
  */
 export function FlowErrorV2({ flowId }: { flowId: string }) {
   const router = useRouter();
+  const m = t(useLocale()).result.errorV2;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -30,13 +33,13 @@ export function FlowErrorV2({ flowId }: { flowId: string }) {
         return;
       }
       if (res.status === 409) {
-        setMessage("이미 완성된 리포트가 있어요");
+        setMessage(m.done);
         router.refresh();
         return;
       }
-      setMessage("잠시 후 다시 시도해 주세요.");
+      setMessage(m.failed);
     } catch {
-      setMessage("잠시 후 다시 시도해 주세요.");
+      setMessage(m.failed);
     } finally {
       setBusy(false);
     }
@@ -47,17 +50,15 @@ export function FlowErrorV2({ flowId }: { flowId: string }) {
       role="alert"
       className="flex flex-col items-center justify-center py-[clamp(80px,20vw,160px)] text-center"
     >
-      <div className="text-[22px] font-bold tracking-tight">운세를 완성하지 못했어요</div>
-      <p className="mt-3 max-w-[380px] text-[15px] leading-[1.6] text-slate-500">
-        다시 시도해 주세요. 이미 사용한 이용권은 다시 차감되지 않아요.
-      </p>
+      <div className="text-[22px] font-bold tracking-tight">{m.title}</div>
+      <p className="mt-3 max-w-[380px] text-[15px] leading-[1.6] text-slate-500">{m.desc}</p>
       <button
         type="button"
         disabled={busy}
         onClick={() => void retry()}
         className="mt-7 rounded-xl bg-accent px-5 py-[11px] text-[14.5px] font-semibold text-white transition-colors hover:bg-accent-700 disabled:opacity-60"
       >
-        {busy ? "다시 시도하는 중…" : "다시 시도"}
+        {busy ? m.retrying : m.retry}
       </button>
       {message && <p className="mt-3 text-[13px] text-slate-400">{message}</p>}
     </div>

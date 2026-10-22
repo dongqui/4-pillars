@@ -12,6 +12,7 @@ import { SituationSheet } from "./SituationSheet";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/flow";
 
 export interface FlowConfirmProps {
   people: PersonOption[];
@@ -39,6 +40,7 @@ export interface FlowConfirmProps {
 export function FlowConfirm(props: FlowConfirmProps) {
   const router = useRouter();
   const locale = useLocale();
+  const m = t(locale);
   const [active, setActive] = useState(props.initialProfile);
   // 결제 모달이 겨눈 해. null 이면 닫혀 있다.
   const [payYear, setPayYear] = useState<YearOption | null>(null);
@@ -53,15 +55,15 @@ export function FlowConfirm(props: FlowConfirmProps) {
   if (props.people.length === 0) {
     return (
       <section className="mx-auto max-w-[720px] px-5 py-9">
-        <h1 className="mb-1.5 text-xl font-bold tracking-[-0.025em]">한 해의 흐름</h1>
+        <h1 className="mb-1.5 text-xl font-bold tracking-[-0.025em]">{m.confirm.eyebrow}</h1>
         <p className="mb-5 text-[13.5px] leading-[1.55] text-gray-500">
-          먼저 사주 정보를 저장해주세요.
+          {m.confirm.noPeople}
         </p>
         <Link
           href="/funnel?step=name"
           className="block w-full rounded-[14px] bg-accent py-3 text-center text-sm font-bold text-white"
         >
-          사주 추가하기
+          {m.confirm.addSaju}
         </Link>
       </section>
     );
@@ -128,19 +130,19 @@ export function FlowConfirm(props: FlowConfirmProps) {
   return (
     <section className="mx-auto max-w-[720px] px-5 py-9">
       <div className="mb-2 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-        한 해의 흐름
+        {m.confirm.eyebrow}
       </div>
       <h1 className="text-[clamp(22px,5vw,28px)] font-bold leading-[1.22] tracking-[-0.04em]">
-        어떤 해를 살펴볼까요?
+        {m.confirm.title}
       </h1>
       <p className="mt-2 max-w-[520px] text-[13.5px] leading-[1.55] text-gray-500">
-        사주와 연도를 고르면 그 해의 기운, 조심할 시기, 잘 흐를 시기를 정리해 드려요.
+        {m.confirm.lead}
       </p>
 
       {/* 1 · 프로필 */}
       <div className="relative z-20 mt-7">
         <div className="mb-2 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-          누구의 흐름인가요?
+          {m.confirm.whose}
         </div>
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
@@ -154,7 +156,7 @@ export function FlowConfirm(props: FlowConfirmProps) {
               trailing={Object.fromEntries(
                 props.people.map((p, i) => {
                   const n = props.yearsByProfile[i].filter((y) => y.owned).length;
-                  return [p.id, n > 0 ? `${n}개 보유` : ""];
+                  return [p.id, n > 0 ? m.confirm.owned(n) : ""];
                 }),
               )}
             />
@@ -166,8 +168,8 @@ export function FlowConfirm(props: FlowConfirmProps) {
             <span aria-hidden className="text-[17px] font-normal leading-none">
               +
             </span>
-            <span className="hidden sm:inline">사주 추가</span>
-            <span className="sm:hidden">추가</span>
+            <span className="hidden sm:inline">{m.confirm.add}</span>
+            <span className="sm:hidden">{m.confirm.addShort}</span>
           </Link>
         </div>
       </div>
@@ -176,10 +178,10 @@ export function FlowConfirm(props: FlowConfirmProps) {
       <div className="mt-7">
         <div className="mb-1 flex items-baseline justify-between gap-3">
           <div className="text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-            어떤 해인가요?
+            {m.confirm.which}
           </div>
           <span className="text-xs text-slate-400">
-            {ownedCount > 0 ? `구매한 해 ${ownedCount}개` : "구매한 해 없음"}
+            {ownedCount > 0 ? m.confirm.purchased(ownedCount) : m.confirm.purchasedNone}
           </span>
         </div>
 
@@ -195,8 +197,8 @@ export function FlowConfirm(props: FlowConfirmProps) {
             <path d="M12 21v-6.5" className="stroke-accent" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
           <span className="text-[13px] leading-[1.5] text-accent [text-wrap:pretty]">
-            <b className="font-bold">사주의 한 해는 입춘부터 시작해요.</b> 1월 1일이 아니라 2월
-            초부터 다음 해 2월 초까지의 흐름입니다.
+            <b className="font-bold">{m.confirm.ipchunStrong}</b>
+            {m.confirm.ipchunRest}
           </span>
         </div>
 
@@ -217,10 +219,10 @@ export function FlowConfirm(props: FlowConfirmProps) {
               <span className="flex items-center justify-between gap-2">
                 <span
                   className={`text-[10.5px] font-bold tracking-[0.06em] ${
-                    y.owned ? "text-white/45" : y.tag === "올해" ? "text-accent" : "text-slate-300"
+                    y.owned ? "text-white/45" : y.tag === "present" ? "text-accent" : "text-slate-300"
                   }`}
                 >
-                  {y.tag === "올해" ? "올해" : `${y.tag} 해`}
+                  {m.yearTag[y.tag]}
                 </span>
                 <span
                   className={`flex flex-none items-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-[3px] text-[10.5px] font-bold ${
@@ -238,7 +240,7 @@ export function FlowConfirm(props: FlowConfirmProps) {
                       />
                     </svg>
                   )}
-                  {y.owned ? "보유" : "이용권 1장"}
+                  {y.owned ? m.confirm.have : m.confirm.oneTicket}
                 </span>
               </span>
               <span
@@ -256,7 +258,7 @@ export function FlowConfirm(props: FlowConfirmProps) {
                 {y.range}
               </span>
               <span className={`text-[11.5px] ${y.owned ? "text-white/40" : "text-slate-300"}`}>
-                만 {y.age}세
+                {m.confirm.age(y.age)}
               </span>
             </button>
           ))}
@@ -317,6 +319,7 @@ function PayModal({
   onClose: () => void;
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const m = t(useLocale()).pay;
 
   useEffect(() => {
     confirmRef.current?.focus();
@@ -335,18 +338,18 @@ function PayModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`${option.year}년 흐름 열기`}
+        aria-label={m.aria(option.year)}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-none rounded-t-[22px] bg-white px-5 pb-6 pt-3.5 shadow-[0_-20px_60px_-20px_rgba(15,23,42,0.35)] sm:max-w-[420px] sm:rounded-[22px] sm:px-6"
       >
         <div aria-hidden className="mx-auto mb-4 h-1 w-[38px] rounded-full bg-slate-200" />
         <div className="mb-1.5 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-          {name} · 한 해의 흐름
+          {m.eyebrow(name)}
         </div>
         <div className="text-[21px] font-bold leading-[1.25] tracking-[-0.04em]">
-          {option.year}년, 아직 열지 않은 해예요
+          {m.title(option.year)}
         </div>
-        <div className="mt-1.5 text-[13.5px] text-gray-500">{option.range} · 입춘 기준</div>
+        <div className="mt-1.5 text-[13.5px] text-gray-500">{m.range(option.range)}</div>
 
         <button
           ref={confirmRef}
@@ -361,13 +364,13 @@ function PayModal({
         >
           <span className="flex min-w-0 flex-col items-start gap-0.5">
             <span className="text-[15px] font-bold tracking-[-0.02em]">
-              {busy ? "준비하는 중…" : "이용권으로 열기"}
+              {busy ? m.preparing : m.open}
             </span>
             <span className="text-[12.5px] text-slate-400">
-              {tickets > 0 ? `보유 ${tickets}장` : "보유한 이용권이 없어요"}
+              {tickets > 0 ? m.balance(tickets) : m.noBalance}
             </span>
           </span>
-          <span className="whitespace-nowrap text-sm font-bold text-slate-900">1장</span>
+          <span className="whitespace-nowrap text-sm font-bold text-slate-900">{m.cost}</span>
         </button>
 
         {failure && (
@@ -392,7 +395,7 @@ function PayModal({
           onClick={onClose}
           className="mt-2 w-full pb-0.5 pt-3 text-center text-sm font-semibold text-slate-400 transition-colors hover:text-slate-500"
         >
-          다음에 볼게요
+          {m.later}
         </button>
       </div>
     </div>

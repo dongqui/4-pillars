@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { Link } from "@/i18n/Link";
-import { PAYMENT_METHODS, type PaymentMethodId } from "../_lib/methods";
+import { paymentMethods, type PaymentMethodId } from "../_lib/methods";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/checkout";
 import type { TicketPackage, TicketPackageId } from "../_lib/pricing";
 import { usePayment } from "../_hooks/use-payment";
 import { PaymentMethodList } from "./PaymentMethodList";
@@ -28,7 +30,9 @@ export function CheckoutView({
   available: PaymentMethodId[];
 }) {
   // 화면 순서는 PAYMENT_METHODS 가, 사용 가능 여부는 서버가 정한다.
-  const methods = PAYMENT_METHODS.filter((m) => available.includes(m.id));
+  const locale = useLocale();
+  const m = t(locale);
+  const methods = paymentMethods(locale).filter((x) => available.includes(x.id));
   const [method, setMethod] = useState<PaymentMethodId>(methods[0]?.id ?? "card");
   // 기본 선택은 가운데 패키지다 — 첫 항목을 고르면 가장 싼 것만 팔린다.
   const [packageId, setPackageId] = useState<TicketPackageId>(
@@ -49,12 +53,12 @@ export function CheckoutView({
             href={next}
             className="mb-3 inline-block text-[13.5px] font-semibold text-slate-400 hover:text-slate-600"
           >
-            ← 돌아가기
+            {m.back}
           </Link>
           <h1 className="m-0 text-[clamp(24px,5vw,34px)] font-bold tracking-[-0.035em]">
-            이용권 구매
+            {m.title}
           </h1>
-          <p className="mt-2 mb-0 text-[14px] text-slate-400">지금 {balance}장 있어요</p>
+          <p className="mt-2 mb-0 text-[14px] text-slate-400">{m.balance(balance)}</p>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_348px]">
@@ -67,10 +71,10 @@ export function CheckoutView({
               // 사용자는 눌러 보고 나서야 안 된다는 걸 안다.
               <section className="rounded-[20px] border border-slate-200 bg-white px-4 py-8 text-center shadow-[0_1px_3px_rgba(17,24,39,.04)] sm:p-10">
                 <p className="m-0 text-[15px] font-semibold tracking-[-0.01em]">
-                  결제를 준비 중입니다
+                  {m.preparing.title}
                 </p>
                 <p className="mt-2 mb-0 text-[13.5px] leading-[1.6] text-slate-400">
-                  곧 결제 수단을 열어 드릴게요. 조금만 기다려 주세요.
+                  {m.preparing.desc}
                 </p>
               </section>
             )}
@@ -87,8 +91,7 @@ export function CheckoutView({
               onPay={() => pay(packageId, method)}
             />
             <p className="mt-3.5 mr-1 ml-1 text-[12.5px] leading-[1.6] text-slate-300 [text-wrap:pretty]">
-              사용하지 않은 이용권은 결제일로부터 7일 내 전액 환불 가능합니다. 이미 사용한
-              이용권은 환불되지 않습니다.
+              {m.refundNote}
             </p>
           </aside>
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildYearOptions, formatPeriod, formatRangeLabel } from "./to-confirm";
+import { buildYearOptions, periodLabel, rangeLabel } from "./to-confirm";
 
 const NOW_YEAR = 2026;
 
@@ -35,11 +35,11 @@ describe("buildYearOptions", () => {
     expect(opts().find((o) => o.year === 2026)?.age).toBe(33);
   });
 
-  it("지난·올해·다가올을 표시한다", () => {
+  it("지난·올해·다가올을 코드로 표시한다 — 라벨은 flow 사전의 yearTag", () => {
     const byYear = new Map(opts().map((o) => [o.year, o.tag]));
-    expect(byYear.get(2025)).toBe("지난");
-    expect(byYear.get(2026)).toBe("올해");
-    expect(byYear.get(2027)).toBe("다가올");
+    expect(byYear.get(2025)).toBe("past");
+    expect(byYear.get(2026)).toBe("present");
+    expect(byYear.get(2027)).toBe("future");
   });
 
   it("권한이 있는 해만 owned 다 — 행 존재가 아니다", () => {
@@ -82,19 +82,22 @@ describe("buildYearOptions", () => {
   });
 });
 
-describe("formatRangeLabel", () => {
-  it("KST 날짜를 압축형으로 낸다", () => {
+describe("rangeLabel", () => {
+  it("KST 날짜를 언어별 날짜 표기로 낸다", () => {
     // 2026 입춘(KST 2026-02-04 05:02) ~ 2027 입춘(KST 2027-02-04 10:46) 근사값.
-    // UTC 로는 전날 저녁이라, KST 변환 없이는 2.3 으로 하루 밀린다.
+    // UTC 로는 전날 저녁이라, KST 변환 없이는 2월 3일로 하루 밀린다.
     const start = new Date("2026-02-03T20:02:00Z");
     const end = new Date("2027-02-04T01:46:00Z");
-    expect(formatRangeLabel(start, end)).toBe("2026.2.4 – 2027.2.4");
+    expect(rangeLabel("ko", start, end)).toBe("2026년 2월 4일 – 2027년 2월 4일");
+    expect(rangeLabel("en", start, end)).toBe("February 4, 2026 – February 4, 2027");
   });
 });
 
-describe("formatPeriod", () => {
+describe("periodLabel", () => {
   it("연도를 감추지 않는다", () => {
-    const s = formatPeriod(new Date("2027-02-04T09:00:00Z"), new Date("2028-02-04T15:00:00Z"));
-    expect(s).toBe("2027년 2월 초부터 2028년 2월 초까지");
+    const s = new Date("2027-02-04T09:00:00Z");
+    const e = new Date("2028-02-04T15:00:00Z");
+    expect(periodLabel("ko", s, e)).toBe("2027년 2월 초부터 2028년 2월 초까지");
+    expect(periodLabel("en", s, e)).toBe("early February 2027 to early February 2028");
   });
 });
