@@ -1,5 +1,8 @@
 import type { RefundReason, SupportKind } from "./types";
 
+/** 운영자 메일의 이름 폴백 — 메일은 한국어 고정이다. */
+export const NO_NAME = "이름 없음";
+
 export interface SupportMail {
   subject: string;
   text: string;

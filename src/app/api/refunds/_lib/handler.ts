@@ -2,7 +2,7 @@ import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { isRefundable, refundAmount } from "@/lib/payments/refund";
 import type { RefundCandidate } from "@/lib/payments/refund-store";
-import { composeSupportMail } from "@/lib/support/mail";
+import { NO_NAME, composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
 import type { NewSupportTicket } from "@/lib/support/store";
 import { BODY_MAX, REFUND_REASONS } from "@/lib/support/types";
@@ -130,7 +130,7 @@ export async function handleRefund(raw: unknown, d: RefundDeps): Promise<Result>
       createdAt: saved?.createdAt ?? d.now.toISOString(),
       kind: "refund",
       userId,
-      userName: user.displayName ?? "이름 없음",
+      userName: user.displayName ?? NO_NAME,
       email: user.email,
       targetLabel: ticket.targetLabel,
       paymentId: done.paymentId,

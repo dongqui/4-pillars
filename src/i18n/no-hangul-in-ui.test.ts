@@ -12,7 +12,7 @@ import { join } from "node:path";
  *  - 단계별: 아직 안 옮긴 것. 각 단계가 자기 줄을 지운다. 완료 시점엔 영구 목록만 남는다.
  */
 const ROOT = join(__dirname, "..");
-const SCAN = ["app/[locale]", "components", "lib"].map((p) => join(ROOT, p));
+const SCAN = ["app/[locale]", "app/api", "components", "lib"].map((p) => join(ROOT, p));
 
 // 영구
 const PERMANENT: readonly string[] = [
@@ -54,6 +54,33 @@ const PERMANENT: readonly string[] = [
   "src/lib/nav/",
   "src/lib/regions.ts",
   "src/lib/countries.ts",
+  // P4: API 의 프롬프트·섹션 레지스트리·생성기·채점. 핸들러의 사용자용 오류는 C 가 키로 바꿨다.
+  "src/app/api/saju/_lib/prompt/",
+  "src/app/api/saju/_lib/sections/",
+  "src/app/api/matches/_lib/prompt/",
+  "src/app/api/matches/_lib/sections/",
+  "src/app/api/flows/_lib/prompt/",
+  "src/app/api/flows/_lib/sections/",
+  "src/app/api/flows/_lib/v2/",
+  "src/app/api/flows/_lib/pivots.ts",
+  "src/app/api/flows/_lib/score.ts",
+  "src/app/api/flows/_lib/month-scores.ts",
+  "src/app/api/saju/_lib/generator.ts",
+  "src/app/api/saju/_lib/generate.ts",
+  "src/app/api/saju/_lib/produce.ts",
+  "src/app/api/saju/_lib/prompted.ts",
+  "src/app/api/saju/_lib/deepseek.ts",
+  "src/app/api/saju/_lib/input.ts",
+  "src/app/api/matches/_lib/generator.ts",
+  "src/app/api/matches/_lib/gated-generator.ts",
+  "src/app/api/matches/_lib/produce.ts",
+  "src/app/api/flows/_lib/generator.ts",
+  "src/app/api/flows/_lib/gated-generator.ts",
+  "src/app/api/flows/_lib/produce.ts",
+  // 운영자용: 포트원 웹훅 reason, 환불 티켓의 admin_note, 캐시 복호 실패 로그(여러 줄 console).
+  "src/app/api/refunds/_lib/handler.ts",
+  "src/app/api/flows/_lib/store.ts",
+  "src/app/api/payments/webhook/",
   // P6: 메일 템플릿.
   "src/lib/support/mail.ts",
   // 운영자가 읽는 티켓·메일 라벨 — 한국어 고정.

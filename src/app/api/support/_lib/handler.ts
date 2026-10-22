@@ -1,6 +1,6 @@
 import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
-import { composeSupportMail } from "@/lib/support/mail";
+import { NO_NAME, composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
 import type { NewSupportTicket } from "@/lib/support/store";
 import { optionLabel } from "@/lib/support/label";
@@ -107,7 +107,7 @@ export async function handleCreateSupportTicket(raw: unknown, d: CreateSupportDe
       createdAt: saved.createdAt,
       kind: ticket.kind,
       userId,
-      userName: user.displayName ?? "이름 없음",
+      userName: user.displayName ?? NO_NAME,
       email: user.email,
       targetLabel: ticket.targetLabel,
       paymentId,
