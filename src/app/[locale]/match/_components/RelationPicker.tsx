@@ -6,6 +6,10 @@ import {
   type RelationInput,
   type RelationTypeId,
 } from "@/lib/matches/relation-types";
+import { useLocale } from "@/i18n/client";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/match";
+import { relationLabel, roleLabels } from "@/i18n/messages/relations";
 
 const CHIP =
   "rounded-full border-[1.5px] px-4 py-[9px] text-[13.5px] font-semibold transition-colors";
@@ -35,13 +39,27 @@ function withType(type: RelationTypeId | null): RelationInput {
   return { type, subjectRole: roles[0], counterpartRole: roles[1] };
 }
 
+/**
+ * 고정 역할의 표시명. 값(value.subjectRole)은 relation-types 의 한국어 정식이고 저장·전송도
+ * 그대로다 — 화면은 그 값이 유형의 몇 번째 자리인지로 언어별 표시명을 찾는다(스펙 §3).
+ * 자리를 못 찾으면(있을 수 없지만) 값을 그대로 보여준다.
+ */
+function shownRole(locale: Locale, type: RelationTypeId, role: string | null): string {
+  const roles = RELATION_TYPES[type].roles;
+  if (!Array.isArray(roles) || role === null) return role ?? "";
+  const idx = roles.indexOf(role);
+  return idx === -1 ? role : (roleLabels(locale, type)?.[idx] ?? role);
+}
+
 export function RelationPicker({ value, onChange, subjectName, counterpartName }: Props) {
+  const locale = useLocale();
+  const m = t(locale).relation;
   const roles = value.type === null ? null : RELATION_TYPES[value.type].roles;
 
   return (
     <section>
-      <h2 className="mb-1 text-[15px] font-bold tracking-[-0.01em]">두 사람은 어떤 관계인가요?</h2>
-      <p className="mb-3 text-[13px] text-slate-400">관계에 따라 더 맞춤 해석을 드려요</p>
+      <h2 className="mb-1 text-[15px] font-bold tracking-[-0.01em]">{m.title}</h2>
+      <p className="mb-3 text-[13px] text-slate-400">{m.hint}</p>
 
       <div className="flex flex-wrap gap-2">
         {(Object.keys(RELATION_TYPES) as RelationTypeId[]).map((id) => (
@@ -52,12 +70,12 @@ export function RelationPicker({ value, onChange, subjectName, counterpartName }
             onClick={() => onChange(withType(value.type === id ? null : id))}
             className={`${CHIP} ${value.type === id ? CHIP_ON : CHIP_OFF}`}
           >
-            {RELATION_TYPES[id].label}
+            {relationLabel(locale, id)}
           </button>
         ))}
       </div>
 
-      {Array.isArray(roles) && (
+      {Array.isArray(roles) && value.type !== null && (
         <button
           type="button"
           onClick={() =>
@@ -65,7 +83,7 @@ export function RelationPicker({ value, onChange, subjectName, counterpartName }
           }
           className="mt-3 text-sm font-bold text-accent"
         >
-          {subjectName}이 {value.subjectRole} · 바꾸기 ↔
+          {m.swap(subjectName, shownRole(locale, value.type, value.subjectRole))}
         </button>
       )}
 
@@ -77,36 +95,36 @@ export function RelationPicker({ value, onChange, subjectName, counterpartName }
       {roles === "free" && (
         <div className="mt-3 space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
           <label className="flex items-start gap-3">
-            <span className="w-20 shrink-0 pt-2.5 text-[13px] text-gray-500">{subjectName}은</span>
+            <span className="w-20 shrink-0 pt-2.5 text-[13px] text-gray-500">{m.roleOf(subjectName)}</span>
             <span className="min-w-0 flex-1">
               <input
                 className={FIELD}
                 maxLength={ROLE_MAX_LENGTH}
-                placeholder="예: 멘토"
+                placeholder={m.example.subject}
                 aria-invalid={!filled(value.subjectRole)}
                 value={value.subjectRole ?? ""}
                 onChange={(e) => onChange({ ...value, subjectRole: e.target.value })}
               />
               {!filled(value.subjectRole) && (
-                <span className={`block ${HINT}`}>{subjectName}의 역할을 적어 주세요</span>
+                <span className={`block ${HINT}`}>{m.roleHint(subjectName)}</span>
               )}
             </span>
           </label>
           <label className="flex items-start gap-3">
             <span className="w-20 shrink-0 pt-2.5 text-[13px] text-gray-500">
-              {counterpartName}은
+              {m.roleOf(counterpartName)}
             </span>
             <span className="min-w-0 flex-1">
               <input
                 className={FIELD}
                 maxLength={ROLE_MAX_LENGTH}
-                placeholder="예: 멘티"
+                placeholder={m.example.counterpart}
                 aria-invalid={!filled(value.counterpartRole)}
                 value={value.counterpartRole ?? ""}
                 onChange={(e) => onChange({ ...value, counterpartRole: e.target.value })}
               />
               {!filled(value.counterpartRole) && (
-                <span className={`block ${HINT}`}>{counterpartName}의 역할을 적어 주세요</span>
+                <span className={`block ${HINT}`}>{m.roleHint(counterpartName)}</span>
               )}
             </span>
           </label>
