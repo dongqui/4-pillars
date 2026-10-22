@@ -2,7 +2,7 @@ import type { ko } from "./ko";
 
 export const zh: typeof ko = {
   back: "← 返回",
-  title: "欢迎来到 Project Saju",
+  title: (brand: string) => `欢迎来到 ${brand}`,
   lead1: "一键登录，3 秒开始。",
   lead2: "第一次来会自动注册。",
   error: {
@@ -26,7 +26,7 @@ export const zh: typeof ko = {
     submit: "登录",
   },
   notice: {
-    before: "继续即表示你同意 Project Saju 的",
+    before: (brand: string) => `继续即表示你同意 ${brand} 的`,
     terms: "服务条款",
     between: "和",
     privacy: "隐私政策",

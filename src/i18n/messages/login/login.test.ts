@@ -17,3 +17,16 @@ describe("login 사전", () => {
     expect(Object.keys(t("ko").provider).sort()).toEqual([...SOCIAL_PROVIDERS].sort());
   });
 });
+
+describe("login 사전 — 브랜드 이름", () => {
+  it("제목·약관 문장은 브랜드 이름을 받는 함수 값 — 이름은 common 한 곳에서 온다(P6 가 바꾼다)", () => {
+    expect(t("ko").title("사주")).toBe("사주에 오신 걸 환영해요");
+    expect(t("ko").notice.before("사주")).toBe("계속하면 사주의 ");
+    for (const l of ["ja", "en", "zh"] as const) {
+      expect(t(l).title("BRAND")).toContain("BRAND");
+      expect(t(l).notice.before("BRAND")).toContain("BRAND");
+      expect(t(l).title("BRAND")).not.toContain("Saju");
+      expect(t(l).notice.before("BRAND")).not.toContain("Saju");
+    }
+  });
+});

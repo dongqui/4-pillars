@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { reviewLoginConfig } from "@/lib/auth/review-login";
 import { getLocale } from "@/i18n/server";
 import { t } from "@/i18n/messages/login";
+import { t as common } from "@/i18n/messages/common";
 
 type ProviderId = "kakao" | "google";
 
@@ -38,7 +39,9 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
-  const m = t(await getLocale());
+  const locale = await getLocale();
+  const m = t(locale);
+  const brand = common(locale).brandMark;
   const lastProvider = (await cookies()).get("last_provider")?.value;
   const nextQuery = next ? `?next=${encodeURIComponent(next)}` : "";
   // 카드사 심사 기간에만 켜진다(REVIEW_LOGIN_*). 꺼져 있으면 아래 폼이 통째로 없다.
@@ -56,7 +59,7 @@ export default async function LoginPage({
       <div className="flex flex-1 items-center justify-center px-5 pb-20 sm:px-8">
         <div className="w-full max-w-[380px] text-center">
           <h1 className="mb-2.5 text-2xl font-bold leading-snug tracking-tight [word-break:keep-all] sm:text-[28px]">
-            {m.title}
+            {m.title(brand)}
           </h1>
           <p className="mb-9 text-[15px] text-slate-400 [word-break:keep-all]">
             {m.lead1}
@@ -148,7 +151,7 @@ export default async function LoginPage({
           )}
 
           <p className="mt-7 text-[12.5px] leading-[1.7] text-slate-400 [word-break:keep-all]">
-            {m.notice.before}
+            {m.notice.before(brand)}
             <a href="#" className="text-slate-500 underline">
               {m.notice.terms}
             </a>

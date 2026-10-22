@@ -10,7 +10,8 @@ import type { SocialProvider } from "@/app/[locale]/login/_components/providers"
 export const ko = {
   /** common.back 은 화살표가 없다 — common 후보. */
   back: "← 돌아가기",
-  title: "사주에 오신 걸 환영해요",
+  /** brand 는 common.brandMark — 서비스명은 P6 가 common 한 곳에서 바꾼다. */
+  title: (brand: string) => `${brand}에 오신 걸 환영해요`,
   lead1: "간편 로그인으로 3초 만에 시작하세요.",
   lead2: "처음이라면 자동으로 가입돼요.",
   error: {
@@ -35,7 +36,7 @@ export const ko = {
     submit: "로그인",
   },
   notice: {
-    before: "계속하면 사주의 ",
+    before: (brand: string) => `계속하면 ${brand}의 `,
     terms: "이용약관",
     between: " 및 ",
     privacy: "개인정보 처리방침",

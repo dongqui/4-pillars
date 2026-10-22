@@ -2,7 +2,7 @@ import type { ko } from "./ko";
 
 export const en: typeof ko = {
   back: "← Back",
-  title: "Welcome to Project Saju",
+  title: (brand: string) => `Welcome to ${brand}`,
   lead1: "Sign in with one tap and start in seconds.",
   lead2: "New here? Your account is created automatically.",
   error: {
@@ -26,7 +26,7 @@ export const en: typeof ko = {
     submit: "Sign in",
   },
   notice: {
-    before: "By continuing, you agree to Project Saju's ",
+    before: (brand: string) => `By continuing, you agree to ${brand}'s `,
     terms: "Terms of Service",
     between: " and ",
     privacy: "Privacy Policy",
