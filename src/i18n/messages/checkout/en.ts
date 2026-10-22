@@ -1,9 +1,9 @@
 import type { ko } from "./ko";
 
+
 const tickets = (n: number) => (n === 1 ? "1 ticket" : `${n} tickets`);
 
 export const en: typeof ko = {
-  back: "← Back",
   title: "Buy tickets",
   balance: (n: number) => `You have ${tickets(n)} right now`,
   preparing: {
@@ -14,7 +14,6 @@ export const en: typeof ko = {
     "Unused tickets can be fully refunded within 7 days of payment. Used tickets can't be refunded.",
   packages: {
     title: "Tickets to buy",
-    tickets,
     bonus: (n: number) => `+${n} extra`,
     perTicket: (price: string) => `${price} per ticket`,
   },
@@ -28,7 +27,6 @@ export const en: typeof ko = {
   },
   summary: {
     title: "Order summary",
-    tickets,
     bonus: "Bundle bonus",
     bonusCount: (n: number) => `+${n}`,
     after: "Balance after purchase",

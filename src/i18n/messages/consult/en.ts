@@ -37,12 +37,6 @@ export const en: typeof ko = {
     done: "Done",
     progress: (used: number, limit: number) => `${used}/${limit}`,
   },
-  date: {
-    today: "Today",
-    yesterday: "Yesterday",
-    monthDay: (m: number, d: number) =>
-      `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`,
-  },
   room: {
     newTitle: "New consultation",
     backAria: "Back to consultations",

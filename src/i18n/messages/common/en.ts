@@ -22,6 +22,13 @@ export const en: typeof ko = {
   brandMark: "Saju",
   tickets: (n: number) => (n === 1 ? "1 ticket" : `${n} tickets`),
   unknownTime: "Time unknown",
+  date: {
+    today: "Today",
+    yesterday: "Yesterday",
+    monthDay: (m: number, d: number) =>
+      `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`,
+  },
+  backArrow: "← Back",
   birthLabel: (date: string, time: string | null) => `${date} · ${time ?? "Time unknown"}`,
 
   legal: {

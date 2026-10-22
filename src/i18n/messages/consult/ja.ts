@@ -37,11 +37,6 @@ export const ja: typeof ko = {
     done: "完了",
     progress: (used: number, limit: number) => `${used}/${limit}`,
   },
-  date: {
-    today: "今日",
-    yesterday: "昨日",
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
-  },
   room: {
     newTitle: "新しい相談",
     backAria: "相談一覧へ",

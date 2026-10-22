@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/Link";
 import type { Locale } from "@/i18n/locales";
-import { t } from "@/i18n/messages/home";
+import { t as common } from "@/i18n/messages/common";
 import { AppHeader } from "@/components/AppHeader";
 
 export function HomeHeader({
@@ -23,7 +23,7 @@ export function HomeHeader({
           href="/checkout?next=/home"
           className="rounded-full bg-slate-100 px-3 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-slate-200"
         >
-          {t(locale).header.tickets(balance)}
+          {common(locale).tickets(balance)}
         </Link>
       )}
     </AppHeader>

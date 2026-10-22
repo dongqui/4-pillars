@@ -77,7 +77,6 @@ export const zh: typeof ko = {
     note: "看过的合盘再打开不消耗使用券",
     pair: (a: string, b: string) => `${a} × ${b}`,
     customBadge: (a: string, b: string) => `${a}-${b}`,
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
   },
   noSubject: {
     title: "请先保存你的八字",

@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 import { formatDate } from "@/i18n/format";
 import { t } from "@/i18n/messages/match";
+import { t as common } from "@/i18n/messages/common";
 import { relationLabel } from "@/i18n/messages/relations";
 import type { RelationInput } from "@/lib/matches/relation-types";
 import type { MatchListRow } from "@/lib/matches/store";
@@ -53,7 +54,7 @@ function dateLabelOf(locale: Locale, createdAt: string, now: Date): string {
   if (d.getFullYear() !== now.getFullYear()) {
     return formatDate(locale, { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
   }
-  return t(locale).past.monthDay(d.getMonth() + 1, d.getDate());
+  return common(locale).date.monthDay(d.getMonth() + 1, d.getDate());
 }
 
 export function toPastMatchView(locale: Locale, row: MatchListRow, now: Date = new Date()): PastMatchView {

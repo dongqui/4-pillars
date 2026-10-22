@@ -94,8 +94,6 @@ export const ko = {
     pair: (a: string, b: string) => `${a} × ${b}`,
     /** '기타' 는 유형 라벨 대신 사용자가 적은 두 역할 */
     customBadge: (a: string, b: string) => `${a}-${b}`,
-    /** 같은 해의 날짜. 다른 해는 format.ts 의 formatDate. */
-    monthDay: (m: number, d: number) => `${m}월 ${d}일`,
   },
   noSubject: {
     title: "먼저 내 사주를 저장해 주세요",

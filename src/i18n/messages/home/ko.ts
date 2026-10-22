@@ -8,7 +8,6 @@ export const ko = {
   meta: { title: "홈" },
   header: {
     /** common.tickets 와 같은 말 — common 후보. */
-    tickets: (n: number) => `이용권 ${n}장`,
   },
   limit: "프로필이 가득 찼어요. 하나를 지우면 새로 저장할 수 있어요.",
   empty: {

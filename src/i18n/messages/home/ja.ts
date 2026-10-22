@@ -3,7 +3,6 @@ import type { ko } from "./ko";
 export const ja: typeof ko = {
   meta: { title: "ホーム" },
   header: {
-    tickets: (n: number) => `チケット${n}枚`,
   },
   limit: "プロフィールがいっぱいです。ひとつ削除すると新しく保存できます。",
   empty: {

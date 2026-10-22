@@ -63,11 +63,6 @@ export const ja: typeof ko = {
     purchase: (tickets: string, amount: string) => `${tickets} · ${amount}`,
     refundSub: (remaining: number, amount: string) => `残り${remaining}枚 → ${amount} 返金`,
   },
-  date: {
-    today: "今日",
-    yesterday: "昨日",
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
-  },
   fail: "送信できませんでした。しばらくしてからもう一度お試しください。",
   loadFailed: "一覧を読み込めませんでした。",
   retry: "再試行",

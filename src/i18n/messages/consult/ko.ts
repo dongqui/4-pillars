@@ -43,12 +43,6 @@ export const ko = {
     done: "완료",
     progress: (used: number, limit: number) => `${used}/${limit}`,
   },
-  /** 목록 줄과 대화방 날짜 칩이 같은 규칙을 쓴다 */
-  date: {
-    today: "오늘",
-    yesterday: "어제",
-    monthDay: (m: number, d: number) => `${m}월 ${d}일`,
-  },
   room: {
     /** 첫 턴이 실패한 상담의 머리글 — 목록의 untitled 와 달리 이미 안에 들어와 있다 */
     newTitle: "새 상담",

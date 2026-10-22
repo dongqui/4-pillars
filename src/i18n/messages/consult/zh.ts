@@ -36,11 +36,6 @@ export const zh: typeof ko = {
     done: "已完成",
     progress: (used: number, limit: number) => `${used}/${limit}`,
   },
-  date: {
-    today: "今天",
-    yesterday: "昨天",
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
-  },
   room: {
     newTitle: "新咨询",
     backAria: "返回咨询列表",

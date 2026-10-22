@@ -64,12 +64,6 @@ export const en: typeof ko = {
     refundSub: (remaining: number, amount: string) =>
       `${remaining} left → ${amount} refund`,
   },
-  date: {
-    today: "Today",
-    yesterday: "Yesterday",
-    monthDay: (m: number, d: number) =>
-      `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`,
-  },
   fail: "Couldn't send. Please try again in a moment.",
   loadFailed: "Couldn't load the list.",
   retry: "Retry",

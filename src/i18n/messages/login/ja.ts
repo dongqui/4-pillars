@@ -1,7 +1,6 @@
 import type { ko } from "./ko";
 
 export const ja: typeof ko = {
-  back: "← 戻る",
   title: (brand: string) => `${brand}へようこそ`,
   lead1: "ソーシャルログインで3秒ではじめられます。",
   lead2: "はじめての方は自動で登録されます。",

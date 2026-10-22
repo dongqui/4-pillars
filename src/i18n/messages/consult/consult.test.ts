@@ -1,3 +1,4 @@
+import { t as common } from "@/i18n/messages/common";
 import { describe, it, expect } from "vitest";
 import { expectParity } from "../parity";
 import { messages, t } from "./index";
@@ -22,9 +23,9 @@ describe("consult 사전", () => {
   });
 
   it("날짜 메타: 오늘 / 어제 / M월 D일", () => {
-    expect(t("ko").date.today).toBe("오늘");
-    expect(t("ko").date.monthDay(8, 12)).toBe("8월 12일");
-    expect(t("en").date.monthDay(8, 12)).toBe("Aug 12");
+    expect(common("ko").date.today).toBe("오늘");
+    expect(common("ko").date.monthDay(8, 12)).toBe("8월 12일");
+    expect(common("en").date.monthDay(8, 12)).toBe("Aug 12");
   });
 });
 

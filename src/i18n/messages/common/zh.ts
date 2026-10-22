@@ -23,6 +23,8 @@ export const zh: typeof ko = {
   brandMark: "Saju",
   tickets: (n: number) => `${n}张使用券`,
   unknownTime: "时间未知",
+  date: { today: "今天", yesterday: "昨天", monthDay: (m: number, d: number) => `${m}月${d}日` },
+  backArrow: "← 返回",
   birthLabel: (date: string, time: string | null) => `${date} · ${time ?? "时间未知"}`,
 
   legal: {

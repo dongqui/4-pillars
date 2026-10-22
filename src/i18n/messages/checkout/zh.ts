@@ -1,7 +1,6 @@
 import type { ko } from "./ko";
 
 export const zh: typeof ko = {
-  back: "← 返回",
   title: "购买使用券",
   balance: (n: number) => `现在有 ${n} 张`,
   preparing: {
@@ -12,7 +11,6 @@ export const zh: typeof ko = {
     "未使用的使用券可在付款日起 7 天内全额退款。已使用的使用券不可退款。",
   packages: {
     title: "要购买的使用券",
-    tickets: (n: number) => `使用券 ${n} 张`,
     bonus: (n: number) => `多送 ${n} 张`,
     perTicket: (price: string) => `每张 ${price}`,
   },
@@ -26,7 +24,6 @@ export const zh: typeof ko = {
   },
   summary: {
     title: "订单明细",
-    tickets: (n: number) => `使用券 ${n} 张`,
     bonus: "套餐赠送",
     bonusCount: (n: number) => `+${n} 张`,
     after: "购买后持有",

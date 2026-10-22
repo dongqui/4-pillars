@@ -3,7 +3,6 @@ import type { ko } from "./ko";
 export const en: typeof ko = {
   meta: { title: "Home" },
   header: {
-    tickets: (n: number) => (n === 1 ? "1 ticket" : `${n} tickets`),
   },
   limit: "Your profiles are full. Delete one to save a new one.",
   empty: {

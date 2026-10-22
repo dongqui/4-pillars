@@ -87,11 +87,6 @@ export const ko = {
     purchase: (tickets: string, amount: string) => `${tickets} · ${amount}`,
     refundSub: (remaining: number, amount: string) => `남은 ${remaining}장 → ${amount} 환불`,
   },
-  date: {
-    today: "오늘",
-    yesterday: "어제",
-    monthDay: (m: number, d: number) => `${m}월 ${d}일`,
-  },
   fail: "보내지 못했어요. 잠시 후 다시 시도해 주세요.",
   loadFailed: "목록을 불러오지 못했어요.",
   retry: "다시 시도",

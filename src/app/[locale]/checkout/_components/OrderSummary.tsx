@@ -2,6 +2,7 @@
 import { Link } from "@/i18n/Link";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
+import { t as common } from "@/i18n/messages/common";
 import { creditedTickets, formatKrw, type TicketPackage } from "../_lib/pricing";
 import { LockGlyph } from "./LockGlyph";
 import { PayButton } from "./PayButton";
@@ -26,7 +27,8 @@ export function OrderSummary({
   onToggleAgree: () => void;
   onPay: () => void;
 }) {
-  const m = t(useLocale()).summary;
+  const locale = useLocale();
+  const m = t(locale).summary;
   const credited = creditedTickets(pkg);
 
   return (
@@ -36,7 +38,7 @@ export function OrderSummary({
 
         <div className="flex flex-col gap-2.5 border-b border-slate-100 pb-[18px]">
           <div className="flex justify-between text-sm">
-            <span className="text-slate-500">{m.tickets(pkg.tickets)}</span>
+            <span className="text-slate-500">{common(locale).tickets(pkg.tickets)}</span>
             <span className="font-semibold">{formatKrw(pkg.amount)}</span>
           </div>
           {pkg.bonus > 0 && (

@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/locales";
 import { t } from "@/i18n/messages/consult";
+import { t as common } from "@/i18n/messages/common";
 import type { ConsultationListItem } from "@/lib/consultations/store";
 
 export interface ConsultationEntry {
@@ -43,7 +44,7 @@ function daysAgo(then: Date, now: Date): number {
  * 두 화면이 같은 상담을 두고 다른 날짜를 말하면 그 자체가 버그다.
  */
 export function dayLabel(locale: Locale, then: Date, now: Date): string {
-  const m = t(locale).date;
+  const m = common(locale).date;
   const d = daysAgo(then, now);
   if (d === 0) return m.today;
   if (d === 1) return m.yesterday;

@@ -8,7 +8,6 @@ import type { PaymentMethodId } from "@/lib/payments/config";
  */
 export const ko = {
   /** common.back 은 화살표가 없다 — common 후보. */
-  back: "← 돌아가기",
   title: "이용권 구매",
   balance: (n: number) => `지금 ${n}장 있어요`,
   preparing: {
@@ -19,7 +18,6 @@ export const ko = {
     "사용하지 않은 이용권은 결제일로부터 7일 내 전액 환불 가능합니다. 이미 사용한 이용권은 환불되지 않습니다.",
   packages: {
     title: "구매할 이용권",
-    tickets: (n: number) => `이용권 ${n}장`,
     bonus: (n: number) => `+${n}장 더`,
     /** price 는 통화 표기된 장당 단가. */
     perTicket: (price: string) => `장당 ${price}`,
@@ -34,7 +32,6 @@ export const ko = {
   } as { title: string; currency: string } & Record<PaymentMethodId, { name: string; desc: string; logo: string }>,
   summary: {
     title: "주문 내역",
-    tickets: (n: number) => `이용권 ${n}장`,
     bonus: "묶음 보너스",
     bonusCount: (n: number) => `+${n}장`,
     after: "구매 후 보유",

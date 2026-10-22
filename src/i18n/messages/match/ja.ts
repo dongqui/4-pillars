@@ -78,7 +78,6 @@ export const ja: typeof ko = {
     note: "一度見た相性は、もう一度開いてもチケットを使いません",
     pair: (a: string, b: string) => `${a} × ${b}`,
     customBadge: (a: string, b: string) => `${a}-${b}`,
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
   },
   noSubject: {
     title: "まず自分の四柱を保存してください",

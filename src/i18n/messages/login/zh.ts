@@ -1,7 +1,6 @@
 import type { ko } from "./ko";
 
 export const zh: typeof ko = {
-  back: "← 返回",
   title: (brand: string) => `欢迎来到 ${brand}`,
   lead1: "一键登录，3 秒开始。",
   lead2: "第一次来会自动注册。",

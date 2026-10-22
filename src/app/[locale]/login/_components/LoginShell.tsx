@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/Link";
 import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/locales";
-import { t } from "@/i18n/messages/login";
+import { t as common } from "@/i18n/messages/common";
 import { AppBrand } from "@/components/AppBrand";
 
 interface LoginShellProps {
@@ -18,7 +18,7 @@ export function LoginShell({ locale, children }: LoginShellProps) {
           href="/"
           className="text-sm font-medium text-slate-400 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {t(locale).back}
+          {common(locale).backArrow}
         </Link>
       </header>
       <main className="flex-1 flex items-center justify-center px-5 sm:px-8 pb-20 pt-6">

@@ -35,6 +35,10 @@ export const ko = {
   brandMark: "사주",
   tickets: (n: number) => `이용권 ${n}장`,
   unknownTime: "시간 모름",
+  /** 목록 메타: 오늘 / 어제 / M월 D일 — 문의·상담·궁합이 같이 쓴다. */
+  date: { today: "오늘", yesterday: "어제", monthDay: (m: number, d: number) => `${m}월 ${d}일` },
+  /** "← 돌아가기" — 로그인·결제 화면의 뒤로 가기. */
+  backArrow: "← 돌아가기",
   /** 목록 두 번째 줄 — "1990년 4월 5일 · 오전 7:20" / "… · 시간 모름". */
   birthLabel: (date: string, time: string | null) => `${date} · ${time ?? "시간 모름"}`,
 

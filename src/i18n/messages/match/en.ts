@@ -78,8 +78,6 @@ export const en: typeof ko = {
     note: "Reopening a reading doesn't use a ticket",
     pair: (a: string, b: string) => `${a} × ${b}`,
     customBadge: (a: string, b: string) => `${a}-${b}`,
-    monthDay: (m: number, d: number) =>
-      `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`,
   },
   noSubject: {
     title: "Save your own chart first",

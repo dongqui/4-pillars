@@ -1,3 +1,4 @@
+import { t as common } from "@/i18n/messages/common";
 import { describe, it, expect } from "vitest";
 import { synastryLabel } from "@/lib/saju-core/synastry";
 import { expectParity } from "../parity";
@@ -27,7 +28,7 @@ describe("match 사전", () => {
     const m = t("ko");
     expect(m.relation.swap("김동진", "부모")).toBe("김동진이 부모 · 바꾸기 ↔");
     expect(m.relation.roleOf("김동진")).toBe("김동진은");
-    expect(m.past.monthDay(8, 18)).toBe("8월 18일");
+    expect(common("ko").date.monthDay(8, 18)).toBe("8월 18일");
     expect(m.past.count(3)).toBe("3건");
     expect(m.select.unsaved("1990년 4월 5일 · 오전 7:20")).toBe("1990년 4월 5일 · 오전 7:20 · 저장 안 함");
     expect(m.hero.customPair("멘토", "멘티")).toBe("멘토 - 멘티");

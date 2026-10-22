@@ -1,7 +1,6 @@
 import type { ko } from "./ko";
 
 export const ja: typeof ko = {
-  back: "← 戻る",
   title: "チケットの購入",
   balance: (n: number) => `いま${n}枚あります`,
   preparing: {
@@ -12,7 +11,6 @@ export const ja: typeof ko = {
     "未使用のチケットは決済日から7日以内に全額返金できます。使用済みのチケットは返金できません。",
   packages: {
     title: "購入するチケット",
-    tickets: (n: number) => `チケット${n}枚`,
     bonus: (n: number) => `+${n}枚おまけ`,
     perTicket: (price: string) => `1枚あたり ${price}`,
   },
@@ -26,7 +24,6 @@ export const ja: typeof ko = {
   },
   summary: {
     title: "ご注文内容",
-    tickets: (n: number) => `チケット${n}枚`,
     bonus: "セットボーナス",
     bonusCount: (n: number) => `+${n}枚`,
     after: "購入後の保有数",

@@ -1,6 +1,7 @@
 "use client";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
+import { t as common } from "@/i18n/messages/common";
 import {
   creditedTickets,
   formatKrw,
@@ -55,7 +56,7 @@ export function PackagePicker({
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   <span className="text-[15.5px] font-bold tracking-[-0.01em]">
-                    {m.tickets(total)}
+                    {common(locale).tickets(total)}
                   </span>
                   {p.bonus > 0 && (
                     <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-bold text-accent">

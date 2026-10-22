@@ -52,7 +52,7 @@ export default async function LoginPage({
       <header className="flex items-center justify-between px-5 py-5 sm:px-8">
         <BrandLogo size="md" />
         <Link href="/" className="text-sm font-medium text-slate-400 hover:text-slate-600">
-          {m.back}
+          {common(locale).backArrow}
         </Link>
       </header>
 

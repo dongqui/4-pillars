@@ -23,6 +23,8 @@ export const ja: typeof ko = {
   brandMark: "Saju",
   tickets: (n: number) => `チケット${n}枚`,
   unknownTime: "時刻不明",
+  date: { today: "今日", yesterday: "昨日", monthDay: (m: number, d: number) => `${m}月${d}日` },
+  backArrow: "← 戻る",
   birthLabel: (date: string, time: string | null) => `${date} · ${time ?? "時刻不明"}`,
 
   legal: {

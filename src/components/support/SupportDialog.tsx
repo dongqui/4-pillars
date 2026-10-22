@@ -54,16 +54,19 @@ function detailText(m: SupportMessages, d: ServiceDetail): { title: string; sub:
   }
 }
 
-function dateText(m: SupportMessages, iso: string | null, now: Date): string {
+type DateCopy = { today: string; yesterday: string; monthDay: (m: number, d: number) => string };
+
+function dateText(m: DateCopy, iso: string | null, now: Date): string {
   const p = optionDateParts(iso, now);
   if (p === null) return "";
-  if (p.kind === "today") return m.date.today;
-  if (p.kind === "yesterday") return m.date.yesterday;
-  return m.date.monthDay(p.month, p.date);
+  if (p.kind === "today") return m.today;
+  if (p.kind === "yesterday") return m.yesterday;
+  return m.monthDay(p.month, p.date);
 }
 
 /** 응답 → 화면 줄. 날짜 메타를 여기서(받는 순간) 계산해 렌더를 순수하게 둔다. */
 function toRows(
+  date: DateCopy,
   m: SupportMessages,
   tickets: (n: number | null) => string,
   o: SupportOptions,
@@ -74,7 +77,7 @@ function toRows(
       rows: o.items.map((it) => ({
         key: serviceKey(it.target),
         ...detailText(m, it.detail),
-        meta: dateText(m, it.createdAt, now),
+        meta: dateText(date, it.createdAt, now),
         disabled: false,
         target: it.target,
       })),
@@ -86,7 +89,7 @@ function toRows(
       key: it.purchaseId,
       title: m.option.purchase(tickets(it.tickets), formatWon(it.amount)),
       sub: m.option.refundSub(it.remaining, formatWon(it.refundAmount)),
-      meta: dateText(m, it.createdAt, now),
+      meta: dateText(date, it.createdAt, now),
       disabled: false,
       amount: it.refundAmount,
     })),
@@ -133,7 +136,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
     fetch(`/api/support/options?kind=${kind}`)
       .then((r) => (r.ok ? (r.json() as Promise<SupportOptions>) : Promise.reject(new Error(String(r.status)))))
       .then((data) => {
-        if (!cancelled) setLoaded({ status: "ready", ...toRows(lm, tickets, data, new Date()) });
+        if (!cancelled) setLoaded({ status: "ready", ...toRows(c.date, lm, tickets, data, new Date()) });
       })
       .catch(() => {
         if (!cancelled) setLoaded({ status: "failed" });

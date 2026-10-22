@@ -4,6 +4,7 @@ import { Link } from "@/i18n/Link";
 import { paymentMethods, type PaymentMethodId } from "../_lib/methods";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
+import { t as common } from "@/i18n/messages/common";
 import type { TicketPackage, TicketPackageId } from "../_lib/pricing";
 import { usePayment } from "../_hooks/use-payment";
 import { PaymentMethodList } from "./PaymentMethodList";
@@ -53,7 +54,7 @@ export function CheckoutView({
             href={next}
             className="mb-3 inline-block text-[13.5px] font-semibold text-slate-400 hover:text-slate-600"
           >
-            {m.back}
+            {common(locale).backArrow}
           </Link>
           <h1 className="m-0 text-[clamp(24px,5vw,34px)] font-bold tracking-[-0.035em]">
             {m.title}

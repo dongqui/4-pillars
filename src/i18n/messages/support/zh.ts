@@ -61,11 +61,6 @@ export const zh: typeof ko = {
     purchase: (tickets: string, amount: string) => `${tickets} · ${amount}`,
     refundSub: (remaining: number, amount: string) => `剩 ${remaining} 张 → 退款 ${amount}`,
   },
-  date: {
-    today: "今天",
-    yesterday: "昨天",
-    monthDay: (m: number, d: number) => `${m}月${d}日`,
-  },
   fail: "发送失败，请稍后再试。",
   loadFailed: "无法加载列表。",
   retry: "重试",

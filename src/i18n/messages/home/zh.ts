@@ -3,7 +3,6 @@ import type { ko } from "./ko";
 export const zh: typeof ko = {
   meta: { title: "首页" },
   header: {
-    tickets: (n: number) => `使用券 ${n} 张`,
   },
   limit: "档案已满。删除一个就能保存新的。",
   empty: {

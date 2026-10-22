@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { t } from "@/i18n/messages/consult";
+import { t as common } from "@/i18n/messages/common";
 import { dayLabel, toListEntry } from "./to-list-entry";
 import type { ConsultationListItem } from "@/lib/consultations/store";
 
@@ -39,11 +40,11 @@ describe("toListEntry", () => {
   });
 
   it("오늘 만든 상담은 오늘로 적는다", () => {
-    expect(toListEntry("ko", row({ createdAt: "2026-08-17T02:00:00.000Z" }), now).when).toBe(ko.date.today);
+    expect(toListEntry("ko", row({ createdAt: "2026-08-17T02:00:00.000Z" }), now).when).toBe(common("ko").date.today);
   });
 
   it("어제 만든 상담은 어제로 적는다", () => {
-    expect(toListEntry("ko", row({ createdAt: "2026-08-16T02:00:00.000Z" }), now).when).toBe(ko.date.yesterday);
+    expect(toListEntry("ko", row({ createdAt: "2026-08-16T02:00:00.000Z" }), now).when).toBe(common("ko").date.yesterday);
   });
 
   it("그보다 오래되면 날짜로 적는다 — 언어별 표기", () => {
@@ -61,7 +62,7 @@ describe("toListEntry", () => {
     const viewedLater = new Date("2026-08-18T08:30:00.000Z");
     expect(
       toListEntry("ko", row({ createdAt: "2026-08-17T23:00:00.000Z" }), viewedLater).when,
-    ).toBe(ko.date.today);
+    ).toBe(common("ko").date.today);
   });
 
   it("KST 자정 전에 만든 상담을 다음 날 저녁에 보면 어제로 적는다", () => {
@@ -70,7 +71,7 @@ describe("toListEntry", () => {
     const viewedLater = new Date("2026-08-18T08:30:00.000Z");
     expect(
       toListEntry("ko", row({ createdAt: "2026-08-17T14:00:00.000Z" }), viewedLater).when,
-    ).toBe(ko.date.yesterday);
+    ).toBe(common("ko").date.yesterday);
   });
 
   it("KST 새벽에 만든 상담은 UTC 날짜가 아니라 서울 날짜로 적는다", () => {

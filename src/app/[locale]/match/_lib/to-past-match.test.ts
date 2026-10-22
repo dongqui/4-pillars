@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MatchListRow } from "@/lib/matches/store";
-import { t } from "@/i18n/messages/match";
+import { t as common } from "@/i18n/messages/common";
 import { toPastMatchView } from "./to-past-match";
 
 const NOW = new Date(2026, 7, 23); // 2026-08-23 (로컬 기준)
@@ -64,7 +64,7 @@ describe("toPastMatchView", () => {
       "8월 18일",
     );
     expect(toPastMatchView("en", row({ createdAt: "2026-08-18T04:12:00.000Z" }), NOW).dateLabel).toBe(
-      t("en").past.monthDay(8, 18),
+      common("en").date.monthDay(8, 18),
     );
   });
 
