@@ -131,11 +131,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/checkout/_hooks/use-payment.ts",
   "src/app/[locale]/checkout/_lib/methods.ts",
   "src/app/[locale]/checkout/_lib/pricing.ts",
-  "src/app/[locale]/login/_components/LoginNotice.tsx",
-  "src/app/[locale]/login/_components/LoginShell.tsx",
-  "src/app/[locale]/login/_components/SocialLoginButton.tsx",
-  "src/app/[locale]/login/_components/providers.tsx",
-  "src/app/[locale]/login/page.tsx",
 ];
 
 const ALLOWED: readonly string[] = [...PERMANENT, ...PENDING];
