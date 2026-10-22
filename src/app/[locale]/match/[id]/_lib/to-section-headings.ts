@@ -1,14 +1,13 @@
 // 화면 섹션의 번호·라벨·제목을 정하는 유일한 자리.
 //
 // 제목이 두 출처에서 온다 — 유형 무관 다섯(01·02·04·05·08)은 고정, 유형별
-// 다섯은 RELATION_COPY. 이걸 JSX 안에서 섞으면 번호와 제목이 조건문에 흩어진다.
+// 다섯은 유형×섹션 카피. 둘 다 `relations` 사전이 언어별로 들고 있고(ko 는 relation-copy
+// 의 복사본), 여기서는 번호만 붙인다. 이걸 JSX 안에서 섞으면 번호와 제목이 조건문에 흩어진다.
 
+import type { Locale } from "@/i18n/locales";
+import { fixedSectionCopy, sectionCopy, type FixedSectionKey } from "@/i18n/messages/relations";
 import type { RelationInput } from "@/lib/matches/relation-types";
-import {
-  VARIANT_SECTION_KEYS,
-  relationCopy,
-  type VariantSectionKey,
-} from "@/lib/matches/relation-copy";
+import { VARIANT_SECTION_KEYS, type VariantSectionKey } from "@/lib/matches/relation-copy";
 
 /**
  * 화면 섹션 열 개. 콜 키(일곱 개)와 다른 축이다 — bond 한 콜이 eachSide·change 두
@@ -46,18 +45,14 @@ export const SCREEN_SECTION_ORDER = [
   "advice",
 ] as const satisfies readonly ScreenSectionKey[];
 
-/** 유형과 무관하게 고정인 다섯. Exclude 가 유형별 다섯을 빼 주므로 목록이 어긋날 수 없다. */
-const FIXED = {
-  verdict: { no: "01", category: "총평", title: null },
-  chemistry: { no: "02", category: "케미", title: "끌리는 지점과 부딪히는 지점" },
-  eachSide: { no: "04", category: "서로에게", title: "같은 관계, 다르게 보이는 자리" },
-  change: {
-    no: "05",
-    category: "함께할수록 달라지는 것",
-    title: "이 관계가 서로에게 남기는 변화",
-  },
-  triggers: { no: "08", category: "흔들리는 순간", title: "관계가 흔들리기 쉬운 국면" },
-} as const satisfies Record<Exclude<ScreenSectionKey, VariantSectionKey>, SectionHeadingView>;
+/** 유형과 무관하게 고정인 다섯의 번호. 문구는 relations 사전의 fixedSections. */
+const FIXED_NO = {
+  verdict: "01",
+  chemistry: "02",
+  eachSide: "04",
+  change: "05",
+  triggers: "08",
+} as const satisfies Record<FixedSectionKey, string>;
 
 const VARIANT_NO = {
   closeness: "03",
@@ -68,12 +63,17 @@ const VARIANT_NO = {
 } as const satisfies Record<VariantSectionKey, string>;
 
 export function matchSectionHeadings(
+  locale: Locale,
   relation: RelationInput,
 ): Record<ScreenSectionKey, SectionHeadingView> {
-  const out = { ...FIXED } as Record<ScreenSectionKey, SectionHeadingView>;
+  const out = {} as Record<ScreenSectionKey, SectionHeadingView>;
+  for (const key of Object.keys(FIXED_NO) as FixedSectionKey[]) {
+    out[key] = { no: FIXED_NO[key], ...fixedSectionCopy(locale, key) };
+  }
+  // 유형이 없으면 기타 카피로 물러선다 — relationCopy() 와 같은 판단.
+  const type = relation.type ?? "custom";
   for (const key of VARIANT_SECTION_KEYS) {
-    const copy = relationCopy(relation, key);
-    out[key] = { no: VARIANT_NO[key], category: copy.category, title: copy.title };
+    out[key] = { no: VARIANT_NO[key], ...sectionCopy(locale, type, key) };
   }
   return out;
 }
