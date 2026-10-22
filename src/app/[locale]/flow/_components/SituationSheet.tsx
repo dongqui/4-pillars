@@ -2,10 +2,12 @@
 
 import { Link } from "@/i18n/Link";
 import { useEffect, useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/flow";
 import {
-  CAREER_OPTIONS,
-  CONCERN_OPTIONS,
-  RELATIONSHIP_OPTIONS,
+  CAREER,
+  CONCERN,
+  RELATIONSHIP,
   isContextComplete,
   type Career,
   type Concern,
@@ -39,6 +41,7 @@ export function SituationSheet({
   onSubmit: (answer: ContextAnswer) => void;
   onClose: () => void;
 }) {
+  const m = t(useLocale());
   const [career, setCareer] = useState<Career | null>(null);
   const [relationship, setRelationship] = useState<Relationship | null>(null);
   const [mainConcern, setMainConcern] = useState<Concern | null>(null);
@@ -53,10 +56,7 @@ export function SituationSheet({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const subtitle =
-    option.tag === "지난"
-      ? "선택한 해가 시작될 무렵의 상황을 알려주세요. 기억이 정확하지 않아도 괜찮아요."
-      : "지금의 상황을 기준으로 설명을 맞춰요. 그해 내내 같은 상황이라고 보진 않아요.";
+  const subtitle = option.tag === "past" ? m.situation.subPast : m.situation.subNow;
 
   return (
     <div
@@ -66,28 +66,41 @@ export function SituationSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="지금 상황 알려주기"
+        aria-label={m.situation.aria}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-none rounded-t-[22px] bg-white px-5 pb-6 pt-3.5 shadow-[0_-20px_60px_-20px_rgba(15,23,42,0.35)] sm:max-w-[440px] sm:rounded-[22px] sm:px-6"
       >
         <div aria-hidden className="mx-auto mb-4 h-1 w-[38px] rounded-full bg-slate-200" />
         <div className="mb-1.5 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-          {name} · {option.year}년 흐름
+          {m.situation.eyebrow(name, option.year)}
         </div>
         <div className="text-[21px] font-bold leading-[1.25] tracking-[-0.04em]">
-          지금 상황을 알려주세요
+          {m.situation.title}
         </div>
         <div className="mt-1.5 text-[13.5px] leading-[1.5] text-gray-500 [text-wrap:pretty]">
           {subtitle}
         </div>
 
-        <ChipGroup label="현재 직업" options={CAREER_OPTIONS} value={career} onPick={setCareer} />
-        <ChipGroup label="연애 상태" options={RELATIONSHIP_OPTIONS} value={relationship} onPick={setRelationship} />
-        <ChipGroup label="가장 궁금한 것" options={CONCERN_OPTIONS} value={mainConcern} onPick={setMainConcern} />
+        <ChipGroup
+          label={m.situation.career}
+          options={CAREER.map((v) => ({ value: v, label: m.career[v] }))}
+          value={career}
+          onPick={setCareer}
+        />
+        <ChipGroup
+          label={m.situation.relationship}
+          options={RELATIONSHIP.map((v) => ({ value: v, label: m.relationship[v] }))}
+          value={relationship}
+          onPick={setRelationship}
+        />
+        <ChipGroup
+          label={m.situation.concern}
+          options={CONCERN.map((v) => ({ value: v, label: m.concern[v] }))}
+          value={mainConcern}
+          onPick={setMainConcern}
+        />
 
-        <p className="mt-4 text-[12px] text-slate-400">
-          답변은 이 리포트를 쓰는 데만 쓰이고, 리포트와 함께 저장돼요.
-        </p>
+        <p className="mt-4 text-[12px] text-slate-400">{m.situation.privacy}</p>
 
         <button
           type="button"
@@ -99,7 +112,7 @@ export function SituationSheet({
             ready ? "bg-accent" : "bg-slate-300"
           }`}
         >
-          {busy ? "준비하는 중…" : "리포트 만들기"}
+          {busy ? m.situation.busy : m.situation.submit}
         </button>
 
         {failure && (
@@ -121,7 +134,7 @@ export function SituationSheet({
           onClick={onClose}
           className="mt-2 w-full pb-0.5 pt-3 text-center text-sm font-semibold text-slate-400 transition-colors hover:text-slate-500"
         >
-          다음에 할게요
+          {m.situation.later}
         </button>
       </div>
     </div>
@@ -131,7 +144,7 @@ export function SituationSheet({
 /**
  * 선택지 한 줄. 무엇을 고를 수 있는가는 여기가 아니라 src/lib/flows/context.ts 가
  * 정한다 — 화면이 목록을 따로 들면 스키마에 없는 선택지가 생기고, 그걸 고른
- * 사용자만 400 을 받는다.
+ * 사용자만 400 을 받는다. 라벨만 flow 사전에서 같은 키로 읽는다.
  */
 function ChipGroup<T extends string>({
   label,

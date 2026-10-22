@@ -14,7 +14,7 @@ import { flowReportV2Enabled } from "@/lib/flows/v2-flag";
 import { AppHeader } from "@/components/AppHeader";
 import { resolveDisplayName } from "@/lib/auth/display-name";
 import { FlowConfirm } from "./_components/FlowConfirm";
-import { buildYearOptions, formatRangeLabel } from "./_lib/to-confirm";
+import { buildYearOptions, rangeLabel } from "./_lib/to-confirm";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
 
@@ -38,7 +38,7 @@ export default async function FlowPage() {
   // 같은 연도의 입춘 구간은 사람과 무관하다 — 한 번 계산해 전 프로필이 공유한다.
   const rangeOf = (y: number) => {
     const period = flowYearOf(y);
-    return formatRangeLabel(period.start, period.end);
+    return rangeLabel(locale, period.start, period.end);
   };
 
   const perProfile = await Promise.all(
