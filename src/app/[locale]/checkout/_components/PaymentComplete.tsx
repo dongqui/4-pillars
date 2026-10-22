@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/checkout";
 
 /** 숫자가 올라가는 시점. 체크가 다 그려진 뒤라야 "그래서 몇 장"이 순서대로 읽힌다. */
 const BUMP_MS = 620;
@@ -30,6 +31,7 @@ interface Props {
 export function PaymentComplete({ added, after, next }: Props) {
   const router = useRouter();
   const locale = useLocale();
+  const m = t(locale).done;
   // next 는 safeNextPath 를 지나 이미 접두사가 있고 localePath 는 그 경우 그대로 둔다 —
   // 그래도 거치는 이유는 "router 에 넘기는 경로는 언제나 localePath 를 지난다" 를 검사가 보기 때문.
   const dest = localePath(locale, next);
@@ -80,13 +82,13 @@ export function PaymentComplete({ added, after, next }: Props) {
           className="pc-rise m-0 text-[26px] font-bold tracking-[-0.03em]"
           style={{ animationDelay: "120ms" }}
         >
-          결제 완료
+          {m.title}
         </h1>
         <p
           className="pc-rise mb-[30px] mt-[9px] text-[14.5px] leading-[1.6] text-slate-500 [text-wrap:pretty] [word-break:keep-all]"
           style={{ animationDelay: "180ms" }}
         >
-          이용권 구매가 완료되었어요.
+          {m.desc}
         </p>
 
         <div
@@ -94,7 +96,7 @@ export function PaymentComplete({ added, after, next }: Props) {
           style={{ animationDelay: "240ms" }}
         >
           <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-slate-400">
-            이용권
+            {m.label}
           </span>
           <span className="relative inline-flex items-baseline gap-1">
             <span
@@ -104,7 +106,7 @@ export function PaymentComplete({ added, after, next }: Props) {
             >
               {bumped ? after : before}
             </span>
-            <span className="text-[15px] font-semibold text-slate-400">장</span>
+            {m.unit && <span className="text-[15px] font-semibold text-slate-400">{m.unit}</span>}
             {bumped && (
               <span className="pc-plus absolute -top-0.5 left-full ml-2 whitespace-nowrap text-[13.5px] font-bold text-accent">
                 +{added}

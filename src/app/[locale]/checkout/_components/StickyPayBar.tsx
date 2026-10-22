@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/checkout";
 import { formatKrw } from "../_lib/pricing";
 import { PayButton } from "./PayButton";
 
@@ -17,11 +19,12 @@ export function StickyPayBar({
   pending: boolean;
   onPay: () => void;
 }) {
+  const m = t(useLocale());
   return (
     <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-slate-200 bg-white/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-[14px] sm:hidden">
       <div className="mx-auto flex max-w-[520px] items-center gap-3.5">
         <div className="flex-none">
-          <div className="text-[11.5px] font-semibold text-slate-400">최종 결제 금액</div>
+          <div className="text-[11.5px] font-semibold text-slate-400">{m.summary.total}</div>
           <div className="text-xl leading-tight font-bold tracking-[-0.03em]">
             {formatKrw(amount)}
           </div>
@@ -30,7 +33,7 @@ export function StickyPayBar({
           agreed={agreed}
           pending={pending}
           onPay={onPay}
-          label="결제하기"
+          label={m.pay.button}
           className="flex-1"
         />
       </div>

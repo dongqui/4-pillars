@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/checkout";
 
 /**
  * 결제 시작 버튼. 인라인(데스크톱)과 하단 고정 바(모바일) 두 곳에서 쓴다.
@@ -18,6 +20,7 @@ export function PayButton({
   onPay: () => void;
   className?: string;
 }) {
+  const m = t(useLocale()).pay;
   const enabled = agreed && !pending;
   return (
     <button
@@ -30,7 +33,7 @@ export function PayButton({
           : "cursor-not-allowed bg-slate-100 text-slate-400"
       } ${className}`}
     >
-      {pending ? "결제 중…" : label}
+      {pending ? m.pending : label}
     </button>
   );
 }

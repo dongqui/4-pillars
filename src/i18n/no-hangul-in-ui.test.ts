@@ -121,16 +121,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/flow/_lib/to-confirm.ts",
   "src/app/[locale]/flow/_lib/to-start-outcome.ts",
   "src/lib/flows/context.ts",
-  "src/app/[locale]/checkout/_components/CheckoutView.tsx",
-  "src/app/[locale]/checkout/_components/OrderSummary.tsx",
-  "src/app/[locale]/checkout/_components/PackagePicker.tsx",
-  "src/app/[locale]/checkout/_components/PayButton.tsx",
-  "src/app/[locale]/checkout/_components/PaymentComplete.tsx",
-  "src/app/[locale]/checkout/_components/PaymentMethodList.tsx",
-  "src/app/[locale]/checkout/_components/StickyPayBar.tsx",
-  "src/app/[locale]/checkout/_hooks/use-payment.ts",
-  "src/app/[locale]/checkout/_lib/methods.ts",
-  "src/app/[locale]/checkout/_lib/pricing.ts",
 ];
 
 const ALLOWED: readonly string[] = [...PERMANENT, ...PENDING];

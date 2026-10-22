@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/checkout";
 import type { PaymentMethod, PaymentMethodId } from "../_lib/methods";
 
 export function PaymentMethodList({
@@ -11,11 +13,12 @@ export function PaymentMethodList({
   selected: PaymentMethodId;
   onSelect: (id: PaymentMethodId) => void;
 }) {
+  const m = t(useLocale()).methods;
   return (
     <section className="rounded-[20px] border border-slate-200 bg-white px-4 py-5 shadow-[0_1px_3px_rgba(17,24,39,.04)] sm:p-6">
       <div className="mb-[18px] flex items-baseline justify-between gap-3">
-        <h2 className="m-0 text-[17px] font-bold tracking-[-0.02em]">결제 수단</h2>
-        <span className="text-[12.5px] text-slate-300">KRW 결제</span>
+        <h2 className="m-0 text-[17px] font-bold tracking-[-0.02em]">{m.title}</h2>
+        <span className="text-[12.5px] text-slate-300">{m.currency}</span>
       </div>
 
       <div className="flex flex-col gap-2.5">
