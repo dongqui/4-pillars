@@ -5,6 +5,7 @@ import type { PersonOption } from "@/lib/profiles/option";
 import { PersonPicker } from "@/components/PersonPicker";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/consult";
 
 interface Props {
   people: PersonOption[];
@@ -35,7 +36,7 @@ export function SubjectSelect({ people, selectedId }: Props) {
   return (
     <div className="mt-4">
       <div className="mb-[7px] text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-        상담에 쓰는 사주
+        {t(locale).subject.label}
       </div>
       <PersonPicker
         people={people}

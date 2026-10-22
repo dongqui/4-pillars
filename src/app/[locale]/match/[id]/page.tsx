@@ -9,6 +9,7 @@ import { getProfileById, type ProfileRow } from "@/lib/profiles/store";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
+import type { Locale } from "@/i18n/locales";
 import { MATCH_SECTION_KEYS, type MatchInterpretation } from "@/app/api/matches/_lib/sections";
 import { createMatchGenerator } from "@/app/api/matches/_lib/generator";
 import {
@@ -93,12 +94,12 @@ export default async function MatchResultPage({
   if (!pair) {
     return (
       <MatchShell displayName={displayName}>
-        <MatchError />
+        <MatchError locale={locale} />
       </MatchShell>
     );
   }
 
-  const hero = toMatchHeroView({
+  const hero = toMatchHeroView(locale, {
     synastry: pair.synastry,
     relation: match.relation,
     subjectName: subject.name,
@@ -115,7 +116,7 @@ export default async function MatchResultPage({
     return (
       <MatchShell displayName={displayName}>
         <MatchHero view={hero} />
-        <MatchBody interpretation={stored.have} relation={match.relation} />
+        <MatchBody locale={locale} interpretation={stored.have} relation={match.relation} />
       </MatchShell>
     );
   }
@@ -131,7 +132,7 @@ export default async function MatchResultPage({
     return (
       <MatchShell displayName={displayName}>
         <MatchHero view={hero} />
-        <MatchBody interpretation={stored.have} relation={match.relation} />
+        <MatchBody locale={locale} interpretation={stored.have} relation={match.relation} />
       </MatchShell>
     );
   }
@@ -151,8 +152,8 @@ export default async function MatchResultPage({
     mode === "partial" ? (
       <>
         <MatchHero view={hero} />
-        <MatchBody interpretation={stored.have} relation={match.relation} />
-        <AnalyzingRestOfMatch />
+        <MatchBody locale={locale} interpretation={stored.have} relation={match.relation} />
+        <AnalyzingRestOfMatch locale={locale} />
       </>
     ) : (
       <LoadingScreen preset="match" />
@@ -163,6 +164,7 @@ export default async function MatchResultPage({
       {/* 히어로는 <Suspense> 안쪽이다 — 본문이 없는 로딩 화면에 이름만 뜨지 않게. */}
       <Suspense fallback={fallback}>
         <MatchSections
+          locale={locale}
           matchId={match.id}
           userId={session.userId}
           hero={hero}
@@ -183,6 +185,7 @@ export default async function MatchResultPage({
  * 것처럼 보이는 코드가 된다. catch 는 produceMatchSections 호출 실패만 다룬다.
  */
 async function MatchSections({
+  locale,
   matchId,
   userId,
   hero,
@@ -190,6 +193,7 @@ async function MatchSections({
   ctx,
   anyDeleted,
 }: {
+  locale: Locale;
   matchId: string;
   userId: string;
   /** 히어로도 이 안에서 그린다 — 본문과 함께 나타나야 로딩 화면이 깨끗하다. */
@@ -245,19 +249,19 @@ async function MatchSections({
     } else {
       // DB 오류 · DEEP_SEEK_API_KEY 누락(createMatchGenerator) 등은 여기서 삼킨다.
       console.error("[/match/[id]] 해석 확보 실패", e);
-      return <MatchError />;
+      return <MatchError locale={locale} />;
     }
   }
   // 보여줄 본문이 하나도 없으면 히어로도 세우지 않는다 — 이름만 떠 있는 안내 화면을
   // 만들지 않기 위해서다. 위의 로딩 fallback 과 같은 규칙이다.
   if (Object.keys(interpretation).length === 0) {
-    if (outOfTickets) return <MatchOutOfTickets matchId={matchId} />;
-    return rateLimited ? <MatchRateLimited /> : <MatchError />;
+    if (outOfTickets) return <MatchOutOfTickets locale={locale} matchId={matchId} />;
+    return rateLimited ? <MatchRateLimited locale={locale} /> : <MatchError locale={locale} />;
   }
   return (
     <>
       <MatchHero view={hero} />
-      <MatchBody interpretation={interpretation} relation={ctx.relation} />
+      <MatchBody locale={locale} interpretation={interpretation} relation={ctx.relation} />
     </>
   );
 }

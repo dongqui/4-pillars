@@ -7,6 +7,8 @@ import { TypingDots } from "./TypingDots";
 import { Composer } from "./Composer";
 import type { ChatTurn } from "../_lib/to-chat-view";
 import { consultListHref } from "../_lib/consult-href";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/consult";
 
 /** 상담사 말풍선을 하나씩 띄우는 간격. 사람이 연달아 말하는 리듬을 만든다 */
 const BUBBLE_STAGGER_MS = 400;
@@ -37,6 +39,7 @@ export function ChatRoom({
   initialRemaining,
   initialClosed,
 }: Props) {
+  const m = t(useLocale()).room;
   const [turns, setTurns] = useState(initialTurns);
   const [remaining, setRemaining] = useState(initialRemaining);
   const [closed, setClosed] = useState(initialClosed);
@@ -71,7 +74,7 @@ export function ChatRoom({
 
       if (!res.ok) {
         setTurns((prev) => prev.filter((t) => t.key !== optimistic.key));
-        setError(typeof json.error === "string" ? json.error : "답변을 받지 못했어요");
+        setError(typeof json.error === "string" ? json.error : m.replyFailed);
         if (res.status === 409) setClosed(true);
         return;
       }
@@ -90,7 +93,7 @@ export function ChatRoom({
       setClosed(json.consultation.status === "closed");
     } catch {
       setTurns((prev) => prev.filter((t) => t.key !== optimistic.key));
-      setError("연결이 끊겼어요. 다시 시도해 주세요");
+      setError(m.offline);
     } finally {
       setPending(false);
     }
@@ -103,7 +106,7 @@ export function ChatRoom({
       <header className="flex flex-none items-center gap-2.5 border-b border-slate-100 bg-white/[0.92] px-[clamp(16px,4vw,22px)] py-3.5 backdrop-blur-[12px] min-[900px]:px-6 min-[900px]:py-4">
         <Link
           href={consultListHref(profileId)}
-          aria-label="상담 목록으로"
+          aria-label={m.backAria}
           className="-ml-1.5 flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] text-[18px] text-slate-700 hover:bg-slate-100"
         >
           <span aria-hidden>‹</span>
@@ -120,7 +123,7 @@ export function ChatRoom({
                 aria-hidden
                 className="h-1.5 w-1.5 rounded-full bg-slate-300"
               />
-              <span className="text-[12.5px] text-slate-400">상담 마무리</span>
+              <span className="text-[12.5px] text-slate-400">{m.closedBadge}</span>
             </div>
           )}
         </div>
@@ -147,7 +150,7 @@ export function ChatRoom({
               />
             )),
           )}
-          {pending && <TypingDots />}
+          {pending && <TypingDots label={m.typing} />}
           {error && (
             <p role="alert" className="px-1 text-[13px] text-amber-700">
               {error}
@@ -159,12 +162,12 @@ export function ChatRoom({
 
       {closed ? (
         <div className="flex-none border-t border-slate-100 px-[clamp(16px,4vw,28px)] py-5 text-center">
-          <p className="mb-3 text-[13.5px] text-slate-500">상담이 마무리됐어요.</p>
+          <p className="mb-3 text-[13.5px] text-slate-500">{m.closedNote}</p>
           <Link
             href={consultListHref(profileId)}
             className="inline-flex h-12 items-center rounded-[14px] bg-accent px-6 text-[15px] font-bold tracking-[-0.02em] text-white hover:bg-accent-700"
           >
-            새 상담 시작하기
+            {m.startNew}
           </Link>
         </div>
       ) : (
@@ -173,7 +176,7 @@ export function ChatRoom({
               배경으로 남는 자리다. */}
           <div className="flex-none px-[clamp(16px,4vw,28px)]">
             <p className="mx-auto max-w-[640px] text-right text-[11.5px] text-slate-300">
-              {remaining}회 남음
+              {m.remaining(remaining)}
             </p>
           </div>
           <Composer disabled={pending} onSend={send} />

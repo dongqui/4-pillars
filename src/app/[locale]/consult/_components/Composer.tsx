@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { MAX_UTTERANCE_CHARS } from "@/lib/consultations/input";
+import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/consult";
 
 interface Props {
   disabled: boolean;
@@ -9,6 +11,7 @@ interface Props {
 }
 
 export function Composer({ disabled, onSend }: Props) {
+  const m = t(useLocale()).composer;
   const [text, setText] = useState("");
   const trimmed = text.trim();
   const canSend = !disabled && trimmed.length > 0;
@@ -36,15 +39,15 @@ export function Composer({ disabled, onSend }: Props) {
           maxLength={MAX_UTTERANCE_CHARS}
           rows={1}
           disabled={disabled}
-          placeholder="고민을 자유롭게 적어보세요"
-          aria-label="질문 입력"
+          placeholder={m.placeholder}
+          aria-label={m.aria}
           className="h-12 max-h-[120px] min-w-0 flex-1 resize-none rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-[13px] text-[15px] leading-[1.45] text-slate-900 outline-none placeholder:text-slate-400 focus:border-accent focus:bg-white disabled:opacity-50"
         />
         <button
           type="button"
           onClick={send}
           disabled={!canSend}
-          aria-label="보내기"
+          aria-label={m.send}
           className={`flex h-12 w-12 flex-none items-center justify-center rounded-[14px] transition-colors ${
             canSend ? "bg-accent text-white" : "bg-slate-100 text-slate-400"
           }`}

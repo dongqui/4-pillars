@@ -18,6 +18,7 @@ import { useLocale } from "@/i18n/client";
 import { localeToCountry } from "@/lib/regions";
 import { preferredTimeZone } from "@/components/TimeZoneSelect";
 import { localePath } from "@/i18n/path";
+import { t } from "@/i18n/messages/match";
 
 /** 지금 열려 있는 것 — 목록이든 폼이든 한 번에 하나다. 두 칸이 동시에 펼쳐지면
  *  화면이 길어져 아래의 관계·제출 버튼이 스크롤 밖으로 밀린다. */
@@ -53,6 +54,7 @@ export function MatchForm({
 }) {
   const router = useRouter();
   const locale = useLocale();
+  const m = t(locale);
   // 서버가 준 목록에 이 화면에서 만든 내 사주가 더해진다 — 만들자마자 고를 수
   // 있어야 하는데 router.refresh() 를 기다리면 폼이 닫힌 채 빈 칸이 남는다.
   const [people, setPeople] = useState(initialPeople);
@@ -105,10 +107,10 @@ export function MatchForm({
    */
   const ctaHint =
     subjectId === "" || counterpart === null
-      ? "두 사람을 모두 골라주세요"
+      ? m.cta.pickBoth
       : isRelationComplete(relation)
-        ? "이용권 1장으로 바로 볼 수 있어요"
-        : "관계에서 두 사람의 역할을 채워 주세요";
+        ? m.cta.ready
+        : m.cta.fillRoles;
 
   /**
    * "나" 를 바꾸면 상대도 다시 본다. 상대로 골라 둔 사람을 "나" 로 고르면 그 사람은
@@ -183,13 +185,11 @@ export function MatchForm({
     // POST 뿐이다). 대신 지금 할 수 있는 것을 짚는다: 'temp' 는 MAX_PROFILES 가 아니라
     // MAX_TEMP_PROFILES 쪽에서 세므로, 저장을 끄면 이번 궁합은 그대로 볼 수 있다.
     if (res.status === 409) {
-      setFormError(
-        "저장할 수 있는 사람 20명을 다 채웠어요. '이 프로필 저장하기' 를 끄면 이번 궁합에는 쓸 수 있어요.",
-      );
+      setFormError(m.errors.profileLimit);
       return;
     }
     if (!res.ok || !body.id) {
-      setFormError(body.error ?? "저장하지 못했어요");
+      setFormError(body.error ?? m.errors.saveFailed);
       return;
     }
     const added = personOptionFromInput(locale, body.id, input, draft.saved);
@@ -227,7 +227,7 @@ export function MatchForm({
       const body = (await res.json()) as { matchId?: string; error?: string };
       if (!res.ok || !body.matchId) {
         setPending(false);
-        setError(body.error ?? "궁합을 만들지 못했어요");
+        setError(body.error ?? m.errors.createFailed);
         return;
       }
       // 생성 요청은 금방 끝난다 — 느린 건 도착 페이지의 LLM 이다. 그 fallback 과 같은
@@ -237,13 +237,13 @@ export function MatchForm({
     } catch {
       // fetch 가 던지면(오프라인 등) 예전엔 버튼이 눌린 채 남았다.
       setPending(false);
-      setError("연결이 끊겼어요. 다시 시도해 주세요");
+      setError(m.errors.offline);
     }
   }
 
   return (
     <div className="mx-auto max-w-[520px] px-5 py-8 pb-24 md:px-8">
-      <h1 className="mb-5 text-2xl font-bold tracking-[-0.025em]">궁합 보기</h1>
+      <h1 className="mb-5 text-2xl font-bold tracking-[-0.025em]">{m.heading}</h1>
 
       {/* 입력부 전체를 접는 스위치. 이미 본 궁합이 쌓이면 이 화면의 본문은
           목록이 되고, 새로 만드는 일은 가끔이다 — 그때마다 긴 폼을 지나
@@ -267,10 +267,10 @@ export function MatchForm({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold tracking-[-0.015em] text-slate-900">
-            새 궁합 보기
+            {m.toggle.title}
           </span>
           <span className="mt-0.5 block text-[12.5px] text-slate-400">
-            {open ? "나와 상대를 고르면 돼요" : "이용권 1장으로 새 궁합을 볼 수 있어요"}
+            {open ? m.toggle.openHint : m.toggle.closedHint}
           </span>
         </span>
         <svg
@@ -288,23 +288,23 @@ export function MatchForm({
       {open && (
       <div className="space-y-[26px]">
       <PersonSelect
-        title="나는 누구인가요?"
-        hint="저장된 사람 중에서 골라주세요"
-        placeholder="내 사주를 골라주세요"
+        title={m.me.title}
+        hint={m.me.hint}
+        placeholder={m.me.placeholder}
         people={subjects}
         selected={subject}
         open={openPanel === "me"}
         onToggle={() => togglePanel("me")}
         onSelect={selectSubject}
-        addLabel="내 사주 추가하기"
+        addLabel={m.me.add}
         onAdd={() => openForm("me")}
       >
         {formFor === "me" && (
           <NewPersonForm
-            title="내 사주 추가"
-            submitLabel="추가하기"
-            saveLabel="이 프로필 저장하기"
-            saveHint="저장하면 다음에도 골라서 바로 볼 수 있어요"
+            title={m.me.formTitle}
+            submitLabel={m.me.submit}
+            saveLabel={m.me.saveLabel}
+            saveHint={m.me.saveHint}
             draft={draft}
             onDraftChange={updateDraft}
             onCancel={() => setFormFor(null)}
@@ -316,23 +316,23 @@ export function MatchForm({
       </PersonSelect>
 
       <PersonSelect
-        title="상대는 누구인가요?"
-        hint="저장된 사람 중에서 고르거나 새로 입력해요"
-        placeholder="상대를 골라주세요"
+        title={m.other.title}
+        hint={m.other.hint}
+        placeholder={m.other.placeholder}
         people={counterpartRows}
         selected={selectedCounterpart}
         open={openPanel === "other"}
         onToggle={() => togglePanel("other")}
         onSelect={selectCounterpart}
-        addLabel="새로 입력하기"
+        addLabel={m.other.add}
         onAdd={() => openForm("other")}
       >
         {formFor === "other" && (
           <NewPersonForm
-            title="상대 정보 입력"
-            submitLabel="이 사람으로 보기"
-            saveLabel="이 사람 프로필 저장하기"
-            saveHint="저장하지 않으면 이번 궁합에만 사용해요"
+            title={m.other.formTitle}
+            submitLabel={m.other.submit}
+            saveLabel={m.other.saveLabel}
+            saveHint={m.other.saveHint}
             draft={draft}
             onDraftChange={updateDraft}
             onCancel={() => setFormFor(null)}
@@ -344,8 +344,8 @@ export function MatchForm({
       <RelationPicker
         value={relation}
         onChange={setRelation}
-        subjectName={subject?.name || "나"}
-        counterpartName={counterpart?.name || "상대"}
+        subjectName={subject?.name || m.me.fallbackName}
+        counterpartName={counterpart?.name || m.other.fallbackName}
       />
 
       {error && (
@@ -359,7 +359,7 @@ export function MatchForm({
           disabled={!canSubmit}
           className="w-full rounded-[14px] bg-accent py-[17px] text-base font-bold tracking-[-0.01em] text-white shadow-[0_10px_24px_-12px_rgba(37,99,235,.5)] transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
         >
-          {pending ? "만드는 중..." : "궁합 보기"}
+          {pending ? m.cta.pending : m.cta.submit}
         </button>
         <p className="mt-3 text-center text-[12px] text-slate-400">{ctaHint}</p>
       </div>

@@ -5,6 +5,8 @@ import { Toggle } from "@/components/Toggle";
 import { hasLeapMonth } from "@/lib/saju-core";
 import { CountryCombobox } from "@/components/CountryCombobox";
 import { useLocale } from "@/i18n/client";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/match";
 import { countryTimeZones } from "@/lib/countries";
 import { isRegionCountry } from "@/lib/regions";
 import { TimeZoneSelect, preferredTimeZone } from "@/components/TimeZoneSelect";
@@ -15,13 +17,6 @@ const FIELD =
 const UNIT = "flex-none text-[13px] text-slate-400";
 const GROUP_LABEL = "mb-[7px] text-[12px] font-semibold text-slate-500";
 const HINT = "mt-1 text-[12px] text-slate-500";
-
-/** 칸 묶음마다 한 줄. 무엇이 남았는지만 말하고 규칙을 설명하지 않는다. */
-const HINT_TEXT: Record<DraftField, string> = {
-  name: "이름을 적어 주세요",
-  birth: "생년월일을 네 자리 연도까지 정확히 적어 주세요",
-  time: "태어난 시각을 적어 주세요. 모르면 '태어난 시간을 몰라요' 를 눌러요",
-};
 
 interface Props {
   /** "내 사주 추가" | "상대 정보 입력" */
@@ -62,6 +57,8 @@ export function NewPersonForm({
   error = null,
 }: Props) {
   const locale = useLocale();
+  const m = t(locale).form;
+  const c = common(locale);
   const leapAvailable = (() => {
     const yy = parseInt(draft.y, 10);
     const mm = parseInt(draft.m, 10);
@@ -75,7 +72,7 @@ export function NewPersonForm({
     draft.h !== "" || draft.min !== "";
   const issues = draftIssues(draft);
   const hint = (field: DraftField) =>
-    touched && issues.includes(field) ? <p className={HINT}>{HINT_TEXT[field]}</p> : null;
+    touched && issues.includes(field) ? <p className={HINT}>{m.hints[field]}</p> : null;
   const valid = issues.length === 0;
 
   return (
@@ -87,8 +84,8 @@ export function NewPersonForm({
           <input
             value={draft.name}
             onChange={(e) => onDraftChange({ name: e.target.value })}
-            placeholder="이름"
-            aria-label="이름"
+            placeholder={m.name}
+            aria-label={m.name}
             aria-invalid={issues.includes("name")}
             maxLength={20}
             className={`w-full ${FIELD} px-3.5 text-left`}
@@ -98,8 +95,8 @@ export function NewPersonForm({
 
         <SegmentedControl<"male" | "female">
           options={[
-            { value: "male", label: "남성" },
-            { value: "female", label: "여성" },
+            { value: "male", label: m.gender.male },
+            { value: "female", label: m.gender.female },
           ]}
           value={draft.gender}
           onChange={(gender) => onDraftChange({ gender })}
@@ -107,8 +104,8 @@ export function NewPersonForm({
 
         <SegmentedControl<"solar" | "lunar">
           options={[
-            { value: "solar", label: "양력" },
-            { value: "lunar", label: "음력" },
+            { value: "solar", label: c.terms.calendar.solar },
+            { value: "lunar", label: c.terms.calendar.lunar },
           ]}
           value={draft.calendar}
           onChange={(calendar) =>
@@ -117,55 +114,55 @@ export function NewPersonForm({
         />
 
         <div>
-          <div className={GROUP_LABEL}>생년월일</div>
+          <div className={GROUP_LABEL}>{m.birth}</div>
           <div className="flex items-center gap-2">
             <input
               value={draft.y}
               onChange={(e) => onDraftChange({ y: digitsOnly(e.target.value, 4) })}
               inputMode="numeric"
               placeholder="1990"
-              aria-label="생년"
+              aria-label={m.aria.year}
               aria-invalid={issues.includes("birth")}
               className={`flex-[1.3] ${FIELD}`}
             />
-            <span className={UNIT}>년</span>
+            <span className={UNIT}>{m.unit.year}</span>
             <input
               value={draft.m}
               onChange={(e) => onDraftChange({ m: digitsOnly(e.target.value, 2) })}
               inputMode="numeric"
               placeholder="1"
-              aria-label="생월"
+              aria-label={m.aria.month}
               aria-invalid={issues.includes("birth")}
               className={`flex-1 ${FIELD}`}
             />
-            <span className={UNIT}>월</span>
+            <span className={UNIT}>{m.unit.month}</span>
             <input
               value={draft.d}
               onChange={(e) => onDraftChange({ d: digitsOnly(e.target.value, 2) })}
               inputMode="numeric"
               placeholder="1"
-              aria-label="생일"
+              aria-label={m.aria.day}
               aria-invalid={issues.includes("birth")}
               className={`flex-1 ${FIELD}`}
             />
-            <span className={UNIT}>일</span>
+            <span className={UNIT}>{m.unit.day}</span>
           </div>
           {hint("birth")}
         </div>
 
         {leapAvailable && (
           <label className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-3">
-            <span className="text-[13px] text-slate-600">윤달</span>
+            <span className="text-[13px] text-slate-600">{c.terms.calendar.leapMonth}</span>
             <Toggle
               checked={draft.isLeapMonth}
               onChange={(v) => onDraftChange({ isLeapMonth: v })}
-              label="윤달"
+              label={c.terms.calendar.leapMonth}
             />
           </label>
         )}
 
         <div>
-          <div className={GROUP_LABEL}>태어난 시간</div>
+          <div className={GROUP_LABEL}>{m.time}</div>
           <div className="flex items-center gap-2">
             <input
               value={draft.h}
@@ -173,36 +170,36 @@ export function NewPersonForm({
               disabled={!draft.timeKnown}
               inputMode="numeric"
               placeholder="12"
-              aria-label="태어난 시"
+              aria-label={m.aria.hour}
               aria-invalid={issues.includes("time")}
               className={`flex-1 ${FIELD}`}
             />
-            <span className={UNIT}>시</span>
+            <span className={UNIT}>{m.unit.hour}</span>
             <input
               value={draft.min}
               onChange={(e) => onDraftChange({ min: digitsOnly(e.target.value, 2) })}
               disabled={!draft.timeKnown}
               inputMode="numeric"
               placeholder="00"
-              aria-label="태어난 분"
+              aria-label={m.aria.minute}
               aria-invalid={issues.includes("time")}
               className={`flex-1 ${FIELD}`}
             />
-            <span className={UNIT}>분</span>
+            <span className={UNIT}>{m.unit.minute}</span>
           </div>
           <Checkbox
             checked={!draft.timeKnown}
             onChange={(on) => onDraftChange({ timeKnown: !on })}
             className="mt-2.5"
           >
-            <span className="text-[13.5px] font-medium text-slate-600">태어난 시간을 몰라요</span>
+            <span className="text-[13.5px] font-medium text-slate-600">{m.dontKnow}</span>
           </Checkbox>
           {hint("time")}
         </div>
 
         {draft.timeKnown && (
           <div>
-            <div className={GROUP_LABEL}>태어난 나라</div>
+            <div className={GROUP_LABEL}>{m.country}</div>
             <CountryCombobox
               value={draft.country}
               onChange={(country) =>
@@ -218,7 +215,7 @@ export function NewPersonForm({
                 className="mt-2"
               />
             )}
-            <p className={HINT}>시간대로 시(時)를 보정해요. 지역까지 고르려면 퍼널에서 입력해 주세요.</p>
+            <p className={HINT}>{m.countryHint}</p>
           </div>
         )}
 
@@ -241,7 +238,7 @@ export function NewPersonForm({
             onClick={onCancel}
             className="flex-none rounded-xl border border-slate-200 bg-white px-[18px] py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50"
           >
-            취소
+            {c.cancel}
           </button>
           <button
             type="button"
@@ -249,7 +246,7 @@ export function NewPersonForm({
             disabled={!valid || pending}
             className="flex-1 rounded-xl bg-accent py-3 text-[14.5px] font-bold text-white transition-colors hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
-            {pending ? "저장하는 중..." : submitLabel}
+            {pending ? m.saving : submitLabel}
           </button>
         </div>
       </div>

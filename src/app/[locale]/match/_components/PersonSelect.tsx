@@ -2,6 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Chevron } from "@/components/Chevron";
+import { useLocale } from "@/i18n/client";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/match";
 import type { PersonOption } from "../_lib/to-person-option";
 
 const AVATAR = "flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl text-sm font-bold";
@@ -47,6 +50,7 @@ export function PersonSelect({
   onAdd,
   children,
 }: Props) {
+  const locale = useLocale();
   return (
     <section>
       <h2 className="mb-1 text-[15px] font-bold tracking-[-0.01em]">{title}</h2>
@@ -71,7 +75,7 @@ export function PersonSelect({
           </span>
           {selected && (
             <span className="mt-0.5 block font-mono text-[12px] text-slate-400">
-              {subLabel(selected)}
+              {subLabel(locale, selected)}
             </span>
           )}
         </span>
@@ -98,7 +102,7 @@ export function PersonSelect({
                     {p.name}
                   </span>
                   <span className="mt-px block font-mono text-[12px] text-slate-400">
-                    {subLabel(p)}
+                    {subLabel(locale, p)}
                   </span>
                 </span>
                 {/* 자리를 늘 차지하게 둔다 — 체크가 나타나고 사라질 때 줄이 흔들리지 않는다 */}
@@ -126,8 +130,8 @@ export function PersonSelect({
 }
 
 /** 저장하지 않기로 한 줄은 그 사실이 목록에서 바로 보여야 한다 — 다음에 없을 사람이다. */
-function subLabel(person: PersonOption): string {
-  return person.saved ? person.birthLabel : `${person.birthLabel} · 저장 안 함`;
+function subLabel(locale: Locale, person: PersonOption): string {
+  return person.saved ? person.birthLabel : t(locale).select.unsaved(person.birthLabel);
 }
 
 function Check({ on }: { on: boolean }) {

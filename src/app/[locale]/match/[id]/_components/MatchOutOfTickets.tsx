@@ -1,4 +1,6 @@
 import { Link } from "@/i18n/Link";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/match";
 
 /**
  * 이용권이 없어서 궁합을 못 열었을 때. MatchRateLimited 와 나란하지만 다른 화면이다 —
@@ -10,21 +12,22 @@ import { Link } from "@/i18n/Link";
  *
  * 충전은 결제 페이지로 보내되 제자리(이 궁합)로 돌아오게 한다.
  */
-export function MatchOutOfTickets({ matchId }: { matchId: string }) {
+export function MatchOutOfTickets({ locale, matchId }: { locale: Locale; matchId: string }) {
+  const m = t(locale).outOfTickets;
   return (
     <div
       role="alert"
       className="flex flex-col items-center justify-center py-[clamp(80px,20vw,160px)] text-center"
     >
-      <div className="text-[22px] font-bold tracking-tight">이용권이 부족해요</div>
+      <div className="text-[22px] font-bold tracking-tight">{m.title}</div>
       <p className="mt-3 max-w-[400px] text-[15px] leading-[1.6] text-slate-500 [text-wrap:pretty]">
-        궁합을 볼 이용권이 없어요. 구매하면 이 화면으로 돌아와 바로 이어서 볼 수 있어요.
+        {m.desc}
       </p>
       <Link
         href={`/checkout?next=${encodeURIComponent(`/match/${matchId}`)}`}
         className="mt-7 rounded-xl bg-accent px-5 py-[11px] text-[14.5px] font-semibold text-white hover:bg-accent-700"
       >
-        구매하고 이어서 보기
+        {m.cta}
       </Link>
     </div>
   );

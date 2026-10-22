@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/match";
 import type { MatchInterpretation } from "@/app/api/matches/_lib/sections";
 import type { RelationInput } from "@/lib/matches/relation-types";
 import { SectionHeadingRaw } from "@/app/[locale]/report/_components/SectionHeading";
@@ -64,13 +66,16 @@ function LabeledCards({
  * 위해서다. 묶인 콜이 죽으면 그 콜이 만드는 두 화면이 함께 빠진다.
  */
 export function MatchBody({
+  locale,
   interpretation,
   relation,
 }: {
+  locale: Locale;
   interpretation: Partial<MatchInterpretation>;
   relation: RelationInput;
 }) {
-  const head = matchSectionHeadings(relation);
+  const head = matchSectionHeadings(locale, relation);
+  const m = t(locale).body;
   const { verdict, chemistry, closeness, bond, together, conflict, advice } = interpretation;
 
   return (
@@ -89,7 +94,7 @@ export function MatchBody({
             없으면 어느 카드가 어느 쪽인지 읽는 사람이 가릴 수 없고, 둘을 한 섹션으로
             합친 이유(대비가 요점이다)가 그대로 사라진다.
           */}
-          <div className={GROUP}>끌리는 지점</div>
+          <div className={GROUP}>{m.pull}</div>
           <CardGrid>
             {chemistry.pull.map((item, i) => (
               <InfoCard key={`pull-${i}`} label={item.title}>
@@ -98,7 +103,7 @@ export function MatchBody({
             ))}
           </CardGrid>
           <div className="mt-7">
-            <div className={GROUP}>부딪히는 지점</div>
+            <div className={GROUP}>{m.friction}</div>
             <CardGrid>
               {chemistry.friction.map((item, i) => (
                 <InfoCard key={`friction-${i}`} label={item.title}>
@@ -120,18 +125,18 @@ export function MatchBody({
         <>
           <Section head={head.eachSide}>
             <CardGrid>
-              <InfoCard label="나에게">{bond.toMe}</InfoCard>
-              <InfoCard label="상대에게">{bond.toYou}</InfoCard>
+              <InfoCard label={m.toMe}>{bond.toMe}</InfoCard>
+              <InfoCard label={m.toYou}>{bond.toYou}</InfoCard>
             </CardGrid>
           </Section>
 
           <Section head={head.change}>
             <CardGrid>
-              <InfoCard label="내가 받는 변화">{bond.changeInMe}</InfoCard>
-              <InfoCard label="상대가 받는 변화">{bond.changeInYou}</InfoCard>
+              <InfoCard label={m.changeInMe}>{bond.changeInMe}</InfoCard>
+              <InfoCard label={m.changeInYou}>{bond.changeInYou}</InfoCard>
             </CardGrid>
             <div className="mt-7">
-              <div className={GROUP}>둘 사이에 생기는 변화</div>
+              <div className={GROUP}>{m.changeBetween}</div>
               <NoteCard>{bond.changeBetween}</NoteCard>
             </div>
           </Section>
@@ -158,12 +163,12 @@ export function MatchBody({
 
           <Section head={head.recovery}>
             <CardGrid>
-              <InfoCard label="갈등이 시작되면">{conflict.onset}</InfoCard>
-              <InfoCard label="감정이 커지면">{conflict.escalation}</InfoCard>
-              <InfoCard label="다시 관계를 회복할 때">{conflict.recovery}</InfoCard>
+              <InfoCard label={m.onset}>{conflict.onset}</InfoCard>
+              <InfoCard label={m.escalation}>{conflict.escalation}</InfoCard>
+              <InfoCard label={m.recovery}>{conflict.recovery}</InfoCard>
             </CardGrid>
             <div className="mt-7">
-              <div className={GROUP}>놓치기 쉬운 부분</div>
+              <div className={GROUP}>{m.blindSpot}</div>
               <NoteCard>{conflict.blindSpot}</NoteCard>
             </div>
           </Section>

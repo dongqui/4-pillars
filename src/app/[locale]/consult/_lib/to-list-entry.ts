@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/consult";
 import type { ConsultationListItem } from "@/lib/consultations/store";
 
 export interface ConsultationEntry {
@@ -40,28 +42,30 @@ function daysAgo(then: Date, now: Date): number {
  * "오늘" · "어제" · "8월 12일". 목록 줄과 대화방 날짜 칩이 같은 규칙을 쓴다 —
  * 두 화면이 같은 상담을 두고 다른 날짜를 말하면 그 자체가 버그다.
  */
-export function dayLabel(then: Date, now: Date): string {
+export function dayLabel(locale: Locale, then: Date, now: Date): string {
+  const m = t(locale).date;
   const d = daysAgo(then, now);
-  if (d === 0) return "오늘";
-  if (d === 1) return "어제";
+  if (d === 0) return m.today;
+  if (d === 1) return m.yesterday;
   const local = toServiceLocal(then);
-  return `${local.getUTCMonth() + 1}월 ${local.getUTCDate()}일`;
+  return m.monthDay(local.getUTCMonth() + 1, local.getUTCDate());
 }
 
 /**
  * now 를 인자로 받는 이유: 안에서 new Date() 를 부르면 테스트가 시계에 묶인다.
  * 화면은 렌더 시점의 시각을 넘긴다.
  */
-export function toListEntry(row: ConsultationListItem, now: Date): ConsultationEntry {
+export function toListEntry(locale: Locale, row: ConsultationListItem, now: Date): ConsultationEntry {
+  const m = t(locale).list;
   const created = new Date(row.createdAt);
 
   return {
     id: row.id,
     // 첫 턴이 실패한 상담은 제목도 말풍선도 없다. 무제로 두면 목록에서
     // 빈 줄처럼 보이므로 재개할 수 있는 상담임을 알아볼 문구를 준다.
-    title: row.title ?? "아직 시작하지 않은 상담",
+    title: row.title ?? m.untitled,
     preview: row.lastBubble ?? "",
-    progress: row.status === "closed" ? "완료" : `${row.turnsUsed}/${row.turnLimit}`,
-    when: dayLabel(created, now),
+    progress: row.status === "closed" ? m.done : m.progress(row.turnsUsed, row.turnLimit),
+    when: dayLabel(locale, created, now),
   };
 }
