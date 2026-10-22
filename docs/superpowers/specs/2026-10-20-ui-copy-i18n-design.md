@@ -57,14 +57,16 @@
 | 대운 · 세운 | 大運 · 年運 | ten-year luck · yearly luck | 大运 · 流年 |
 | 용신 | 用神 | Useful God | 用神 |
 | 입춘 | 立春 | Start of Spring (Lichun) | 立春 |
-| 양력 · 음력 · 윤달 | 新暦 · 旧暦 · 閏月 | solar · lunar · leap month | 阳历 · 农历 · 闰月 |
+| 양력 · 음력 · 윤달 | 新暦 · 旧暦 · 閏月 | Solar · Lunar · leap month | 阳历 · 农历 · 闰月 |
 | 육합 · 충 | 六合 · 沖 | Six Harmony · Clash | 六合 · 冲 |
 | 이용권 | チケット | ticket | 使用券 |
-| 리포트 | レポート | report | 报告 |
-| 궁합 | 相性 | compatibility | 合盘 |
-| 관계 지도 | 関係マップ | relationship map | 关系图 |
-| 고민상담 | お悩み相談 | consultation | 咨询 |
-| 한 해의 흐름 | 一年の流れ | the year ahead | 一年运势 |
+| 리포트 | レポート | Report | 报告 |
+| 궁합 | 相性 | Compatibility | 合盘 |
+| 관계 지도 | 関係マップ | Relationship Map | 关系图 |
+| 고민상담 | お悩み相談 | Consultation | 咨询 |
+| 한 해의 흐름 | 一年の流れ | The Year Ahead | 一年运势 |
+
+용어표의 확정본은 `src/i18n/messages/common/*.ts` 의 `terms` 다(2026-10-22 사전 값으로 표를 갱신). en 의 "Saju" 는 제품·브랜드 맥락(배지·"My Saju")의 표기이고 `terms.saju` "Four Pillars" 는 학문 용어다 — 둘을 섞지 않는다.
 
 간지 글자 자체(갑·을…, 자·축…)는 ko 만 한글이고 ja·en·zh 는 한자(甲·乙…, 子·丑…)다. en 에 로마자(Gap, Eul)를 붙이지 않는다 — 사주 서비스답게 한자가 글자이고, 뜻은 용어표의 영어로 풀어 준다. 이미 한자 글리프를 보여주는 자리(캐릭터 카드·원국 표)는 ko 외 언어에서 한글 읽기 줄만 빠진다.
 
