@@ -1,0 +1,60 @@
+import type { ko } from "./ko";
+
+export const zh: typeof ko = {
+  meta: { title: "咨询" },
+  board: {
+    eyebrow: "CONSULT",
+    title: "咨询",
+    newButton: "新咨询",
+    ticketLabel: "使用券",
+    ticketCount: (n: number) => `${n}张`,
+    perConsult: "每次咨询1张",
+    prompt: "你在烦恼什么？",
+    placeholder: "随便写下你的烦恼",
+    aria: "输入烦恼",
+    start: "用1张使用券开始",
+    calling: "正在呼叫咨询师…",
+    startFailed: "没能开始咨询",
+    offline: "连接断开了，请再试一次",
+  },
+  empty: {
+    title: "还没有咨询记录",
+    desc: "把现在的烦恼照原样写下来，我们会根据八字帮你理出答案。",
+    cta: "开始咨询",
+  },
+  subject: { label: "咨询所用的八字" },
+  ticketModal: {
+    title: "需要使用券",
+    desc: (turns: number) => `开始一次咨询需要1张使用券。打开后，在这次咨询里最多可以聊${turns}轮。`,
+    balance: "持有的使用券",
+    count: (n: number) => `${n}张`,
+    buy: "购买使用券",
+    later: "下次再说",
+  },
+  list: {
+    untitled: "尚未开始的咨询",
+    done: "已完成",
+    progress: (used: number, limit: number) => `${used}/${limit}`,
+  },
+  date: {
+    today: "今天",
+    yesterday: "昨天",
+    monthDay: (m: number, d: number) => `${m}月${d}日`,
+  },
+  room: {
+    newTitle: "新咨询",
+    backAria: "返回咨询列表",
+    closedBadge: "咨询已结束",
+    closedNote: "这次咨询已经结束。",
+    startNew: "开始新咨询",
+    remaining: (n: number) => `还剩${n}轮`,
+    replyFailed: "没有收到回复",
+    offline: "连接断开了，请再试一次",
+    typing: "咨询师正在回复",
+  },
+  composer: {
+    placeholder: "随便写下你的烦恼",
+    aria: "输入问题",
+    send: "发送",
+  },
+};
