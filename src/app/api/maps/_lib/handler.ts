@@ -5,6 +5,7 @@ import {
   type MapPersonRow,
   type MapRow,
 } from "@/lib/maps/store";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { dayPillarOf, toMapPerson } from "@/app/[locale]/map/_lib/to-map-people";
 
 export interface AddDeps {
@@ -54,7 +55,11 @@ export async function handleAddPerson(raw: unknown, deps: AddDeps): Promise<Hand
     // 새로 더한 것과 이미 있던 것을 여기서 가르지 않는다. 가르면 201/409 자체가
     // "이 생년월일이 맞다" 는 오라클이 된다(익명 호출자가 이름은 지도에서 이미 봤다).
     const row = await deps.add(map.id, input);
-    const person = toMapPerson(centerDay, row);
+    // 응답의 person 에서 클라이언트(AddPersonModal)가 읽는 것은 id 뿐이다 — 화면은
+    // router.refresh() 로 서버 컴포넌트가 그 언어로 다시 만든 목록을 받는다. 그래서
+    // 장면명 언어는 여기서 의미가 없고 기본 언어로 둔다. 와이어에 언어가 필요해지면
+    // route.ts 의 localeFromHeaders 를 deps 로 내리면 된다.
+    const person = toMapPerson(DEFAULT_LOCALE, centerDay, row);
     if (!person) return { status: 400, body: { error: "실제로 있는 날짜인지 확인해 주세요" } };
     return { status: 201, body: { person } };
   } catch (e) {
