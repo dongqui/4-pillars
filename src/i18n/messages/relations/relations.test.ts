@@ -40,6 +40,15 @@ describe("relations 사전", () => {
     expect(relationKindLabel("ko", "생아").name).toBe("귀인");
     expect(relationBadgeLabel("ko", "충").name).toBe("불꽃");
   });
+
+  it("ja·en·zh 는 자기 말 — 역할 튜플과 총평 null 은 모양이 같다", () => {
+    expect(relationLabel("en", "lover")).toBe("Partner");
+    expect(roleLabels("ja", "parent")).toEqual(["親", "子"]);
+    expect(roleLabels("zh", "lover")).toBeNull();
+    expect(fixedSectionCopy("en", "verdict")).toEqual({ category: "Overall", title: null });
+    expect(relationKindLabel("zh", "생아").name).toBe("贵人");
+    expect(relationBadgeLabel("ja", "동일일주").name).toBe("双子");
+  });
 });
 
 describe("ko 리터럴은 원본 데이터와 어긋나지 않는다 — 런타임 참조 대신 복사한 값", () => {
