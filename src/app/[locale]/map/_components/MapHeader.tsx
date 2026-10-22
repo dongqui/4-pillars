@@ -3,6 +3,8 @@
 import { Link } from "@/i18n/Link";
 import { useLocale } from "@/i18n/client";
 import { localePath } from "@/i18n/path";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/map";
 import { BrandLogo } from "@/components/BrandLogo";
 
 /**
@@ -27,6 +29,7 @@ export function MapHeader({
   onToast: (message: string) => void;
 }) {
   const locale = useLocale();
+  const m = t(locale).header;
 
   async function share() {
     // 앱 밖으로 나가는 유일한 내부 URL 이다 — 받는 사람은 쿠키가 없으니 접두사가 곧 언어다.
@@ -34,7 +37,7 @@ export function MapHeader({
     // OS 공유 시트가 있으면 그쪽이 낫다 — 사용자가 이미 아는 UI 다.
     if (navigator.share) {
       try {
-        await navigator.share({ title: "관계 지도", url });
+        await navigator.share({ title: common(locale).terms.map, url });
         return;
       } catch {
         // 사용자가 취소한 경우도 여기로 온다. 복사로 물러선다.
@@ -42,9 +45,9 @@ export function MapHeader({
     }
     try {
       await navigator.clipboard.writeText(url);
-      onToast("링크를 복사했어요");
+      onToast(m.copied);
     } catch {
-      onToast("링크를 복사하지 못했어요");
+      onToast(m.copyFailed);
     }
   }
 
@@ -69,7 +72,7 @@ export function MapHeader({
           onClick={share}
           className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
         >
-          공유하기
+          {m.share}
         </button>
       </div>
     </header>

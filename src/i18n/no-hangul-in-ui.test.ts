@@ -67,16 +67,6 @@ const PERMANENT: readonly string[] = [
 
 // 단계별 — 옮기면 지운다.
 const PENDING: readonly string[] = [
-  // B1 — 지도
-  "src/app/[locale]/map/[share]/page.tsx",
-  "src/app/[locale]/map/_components/AddPersonModal.tsx",
-  "src/app/[locale]/map/_components/MapHeader.tsx",
-  "src/app/[locale]/map/_components/MapShell.tsx",
-  "src/app/[locale]/map/_components/PeopleList.tsx",
-  "src/app/[locale]/map/_components/SelfCore.tsx",
-  "src/app/[locale]/map/_data/relation-notes.ts",
-  "src/app/[locale]/map/_data/roles.ts",
-  "src/app/[locale]/map/_lib/to-map-people.ts",
   // B2 — 궁합·상담
   "src/app/[locale]/match/[id]/_components/AnalyzingMatch.tsx",
   "src/app/[locale]/match/[id]/_components/MatchBody.tsx",

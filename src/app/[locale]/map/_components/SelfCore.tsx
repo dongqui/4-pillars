@@ -1,6 +1,8 @@
 "use client";
 
 import { Html } from "@react-three/drei";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/map";
 import { SELF_POSITION } from "../_lib/radial";
 
 /**
@@ -13,7 +15,7 @@ import { SELF_POSITION } from "../_lib/radial";
  * 공유 링크를 받은 사람에게도 이 자리는 "이 지도의 주인" 이다 — 주인의
  * 이름은 페이지 제목이 말한다(<이름>님의 관계 지도).
  */
-export function SelfCore() {
+export function SelfCore({ locale }: { locale: Locale }) {
   return (
     <Html
       center
@@ -37,7 +39,7 @@ export function SelfCore() {
             background: "radial-gradient(circle at 35% 30%, #7EB3FF, #2563EB)",
           }}
         >
-          나
+          {t(locale).self}
         </span>
       </div>
     </Html>

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useLocale } from "@/i18n/client";
 import type { Locale } from "@/i18n/locales";
-import { displayTitle, regionName, relationNote } from "@/i18n/messages/map";
+import { displayTitle, regionName, relationNote, t } from "@/i18n/messages/map";
 import type { Element } from "@/lib/saju-core";
 import type { MapPerson } from "../_data/person";
 import { roleColor, roleTextColor } from "../_data/role-colors";
@@ -48,6 +48,7 @@ export function PeopleList({
   onAdd: () => void;
 }) {
   const locale = useLocale();
+  const m = t(locale).list;
   const byRole = ROLE_ORDER.map((role) => ({
     role,
     people: people.filter((p) => p.role === role),
@@ -112,7 +113,7 @@ export function PeopleList({
           className="flex flex-1 min-w-0 items-center gap-[7px] cursor-pointer bg-transparent border-0 p-0 text-left"
         >
           <span className="text-[14.5px] font-bold tracking-[-0.02em] text-slate-900">
-            전체 <span className="text-blue-600">{people.length}</span>명
+            <TotalLabel label={m.total(people.length)} count={people.length} />
           </span>
           <span
             aria-hidden
@@ -138,7 +139,7 @@ export function PeopleList({
           <span aria-hidden className="text-[15px] leading-none font-normal">
             +
           </span>
-          나도 추가
+          {m.addSelf}
         </button>
       </div>
 
@@ -224,6 +225,23 @@ export function PeopleList({
   );
 }
 
+/**
+ * "전체 5명" 에서 숫자만 파랗게. 사전 값은 숫자를 품은 한 줄이라(언어마다 어순이 다르다)
+ * 여기서 그 숫자를 찾아 가른다. 못 찾으면(번역이 숫자를 뺀 경우) 문구를 그대로 그린다.
+ */
+function TotalLabel({ label, count }: { label: string; count: number }) {
+  const digits = String(count);
+  const at = label.indexOf(digits);
+  if (at < 0) return <>{label}</>;
+  return (
+    <>
+      {label.slice(0, at)}
+      <span className="text-blue-600">{count}</span>
+      {label.slice(at + digits.length)}
+    </>
+  );
+}
+
 function PersonRow({
   locale,
   person,
@@ -243,6 +261,7 @@ function PersonRow({
   onDelete: (id: string) => void;
   rowRef: (el: HTMLDivElement | null) => void;
 }) {
+  const m = t(locale).list;
   const graphic = roleColor(person.role);
   const text = roleTextColor(person.role);
 
@@ -298,14 +317,14 @@ function PersonRow({
           </span>
           {person.sameDayPillar && (
             // 六合 도 沖 도 아니라 배치로는 말할 수 없는 사실이다. 여기서만 말한다.
-            <span className="block text-[12px] text-slate-400 mt-1">일주가 통째로 같아요.</span>
+            <span className="block text-[12px] text-slate-400 mt-1">{m.sameDayPillar}</span>
           )}
         </span>
 
         {isOwner && (
           <button
             type="button"
-            aria-label={`${person.name} 지우기`}
+            aria-label={m.removeLabel(person.name)}
             onClick={(e) => {
               // 행 전체가 선택 버튼이다 — 삭제가 선택으로 새면 지우자마자 카메라가 날아간다.
               e.stopPropagation();
@@ -313,7 +332,7 @@ function PersonRow({
             }}
             className="shrink-0 px-1 py-0.5 text-[12.5px] font-semibold text-slate-300 bg-transparent border-0 cursor-pointer hover:text-rose-500"
           >
-            지우기
+            {m.remove}
           </button>
         )}
       </div>

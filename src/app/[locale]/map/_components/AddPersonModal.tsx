@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/i18n/client";
+import { t as common } from "@/i18n/messages/common";
+import { t } from "@/i18n/messages/map";
 import { hasLeapMonth } from "@/lib/saju-core";
 import { Toggle } from "@/components/Toggle";
 import {
@@ -31,6 +34,9 @@ export function AddPersonModal({
   /** 추가된 사람의 id. 부모가 그 사람을 선택해 카메라를 보낸다. */
   onAdded: (id: string) => void;
 }) {
+  const locale = useLocale();
+  const m = t(locale).add;
+  const terms = common(locale).terms;
   const [draft, setDraft] = useState<AddDraft>(emptyAddDraft);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -77,13 +83,13 @@ export function AddPersonModal({
         // 중복은 여기서 갈리지 않는다 — 서버가 이미 있는 사람도 201 로
         // 돌려준다(생년월일을 짐작해 상태 코드로 확인하지 못하게). 남은 에러는
         // 검증 실패와 인원 50명 초과(409)뿐이라, 서버 메시지를 그대로 보여준다.
-        setError(json.error ?? "잠시 후 다시 시도해 주세요");
+        setError(json.error ?? m.fallbackError);
         return;
       }
       setDraft(emptyAddDraft);
       onAdded(json.person.id);
     } catch {
-      setError("네트워크가 불안정해요. 다시 시도해 주세요");
+      setError(m.networkError);
     } finally {
       setSending(false);
     }
@@ -110,27 +116,27 @@ export function AddPersonModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="지도에 추가하기"
+        aria-label={m.title}
         onClick={(e) => e.stopPropagation()}
         className="w-full bg-white px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3.5 rounded-t-[22px] shadow-elevated md:max-w-[420px] md:rounded-[22px] md:px-6 md:pb-6 md:pt-4"
       >
         {/* 모바일 손잡이 */}
         <div className="md:hidden mx-auto mb-[18px] h-1 w-[38px] rounded-full bg-slate-200" />
 
-        <p className="m-0 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">관계 지도</p>
+        <p className="m-0 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">{terms.map}</p>
         <h2 className="m-0 mt-1 text-[21px] font-bold leading-tight tracking-[-0.04em] text-slate-900">
-          지도에 추가하기
+          {m.title}
         </h2>
-        <p className="m-0 mt-[5px] text-[13.5px] text-slate-500">이름과 생년월일만 있으면 돼요.</p>
+        <p className="m-0 mt-[5px] text-[13.5px] text-slate-500">{m.desc}</p>
 
         <div className="mt-[22px] flex flex-col gap-4">
           <label className="block">
-            <span className="mb-[7px] block text-[12.5px] font-bold text-slate-500">이름</span>
+            <span className="mb-[7px] block text-[12.5px] font-bold text-slate-500">{m.name}</span>
             <input
               autoFocus
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder="예: 백상현"
+              placeholder={m.namePlaceholder}
               maxLength={20}
               className="w-full rounded-[13px] border-[1.5px] border-slate-200 px-[15px] py-[13px] text-[15.5px] text-slate-900 outline-none transition-colors focus:border-blue-600 placeholder:text-slate-300"
             />
@@ -138,7 +144,7 @@ export function AddPersonModal({
 
           <div>
             <div className="mb-[7px] flex items-center justify-between gap-2.5">
-              <span className="text-[12.5px] font-bold text-slate-500">생년월일</span>
+              <span className="text-[12.5px] font-bold text-slate-500">{m.birth}</span>
               <div className="flex gap-[3px] rounded-[9px] bg-slate-100 p-[3px]">
                 <button
                   type="button"
@@ -147,14 +153,14 @@ export function AddPersonModal({
                   }
                   className={segClass(draft.calendar === "solar")}
                 >
-                  양력
+                  {terms.calendar.solar}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDraft({ ...draft, calendar: "lunar" })}
                   className={segClass(draft.calendar === "lunar")}
                 >
-                  음력
+                  {terms.calendar.lunar}
                 </button>
               </div>
             </div>
@@ -173,11 +179,11 @@ export function AddPersonModal({
                   onBlur={() => setFocusField(null)}
                   inputMode="numeric"
                   placeholder="1993"
-                  aria-label="생년"
+                  aria-label={m.fieldLabels.year}
                   aria-invalid={birthInvalid}
                   className={numClass}
                 />
-                <span className="shrink-0 text-[13px] font-semibold text-slate-300">년</span>
+                <span className="shrink-0 text-[13px] font-semibold text-slate-300">{m.units.year}</span>
               </label>
               <label className={boxClass("m")}>
                 <input
@@ -192,11 +198,11 @@ export function AddPersonModal({
                   onBlur={() => setFocusField(null)}
                   inputMode="numeric"
                   placeholder="04"
-                  aria-label="생월"
+                  aria-label={m.fieldLabels.month}
                   aria-invalid={birthInvalid}
                   className={numClass}
                 />
-                <span className="shrink-0 text-[13px] font-semibold text-slate-300">월</span>
+                <span className="shrink-0 text-[13px] font-semibold text-slate-300">{m.units.month}</span>
               </label>
               <label className={boxClass("d")}>
                 <input
@@ -207,26 +213,26 @@ export function AddPersonModal({
                   onBlur={() => setFocusField(null)}
                   inputMode="numeric"
                   placeholder="12"
-                  aria-label="생일"
+                  aria-label={m.fieldLabels.day}
                   aria-invalid={birthInvalid}
                   className={numClass}
                 />
-                <span className="shrink-0 text-[13px] font-semibold text-slate-300">일</span>
+                <span className="shrink-0 text-[13px] font-semibold text-slate-300">{m.units.day}</span>
               </label>
             </div>
 
             <p className={`m-0 mt-[7px] text-[12px] ${birthInvalid ? "text-rose-500" : "text-slate-300"}`}>
-              {birthInvalid ? "날짜를 다시 확인해 주세요" : "시간은 몰라도 괜찮아요."}
+              {birthInvalid ? m.birthInvalid : m.timeHint}
             </p>
           </div>
 
           {leapAvailable && (
             <label className="flex items-center justify-between rounded-[13px] border-[1.5px] border-slate-200 px-[15px] py-3">
-              <span className="text-[13px] text-slate-500">윤달</span>
+              <span className="text-[13px] text-slate-500">{terms.calendar.leapMonth}</span>
               <Toggle
                 checked={draft.isLeapMonth}
                 onChange={(v) => setDraft({ ...draft, isLeapMonth: v })}
-                label="윤달"
+                label={terms.calendar.leapMonth}
               />
             </label>
           )}
@@ -245,7 +251,7 @@ export function AddPersonModal({
               body && !sending ? "bg-blue-600 hover:bg-blue-700 cursor-pointer" : "bg-slate-300"
             }`}
           >
-            {sending ? "올리는 중" : body ? `${name} 님을 지도에 올리기` : "지도에 올리기"}
+            {sending ? m.sending : body ? m.submitFor(name) : m.submit}
           </button>
         </div>
 
@@ -254,7 +260,7 @@ export function AddPersonModal({
           onClick={onClose}
           className="w-full border-0 bg-transparent pt-3.5 text-[14px] font-semibold text-slate-400 cursor-pointer hover:text-slate-500"
         >
-          다음에 할게요
+          {m.later}
         </button>
       </div>
     </div>

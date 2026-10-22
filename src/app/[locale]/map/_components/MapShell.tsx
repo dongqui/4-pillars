@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/i18n/client";
+import { t } from "@/i18n/messages/map";
 import type { Element } from "@/lib/saju-core";
 import type { MapPerson } from "../_data/person";
 import { sheetOffset, settleSheet } from "../_lib/sheet-drag";
@@ -24,13 +25,19 @@ function isSheetLayout(): boolean {
   return !window.matchMedia("(min-width: 768px)").matches;
 }
 
+/** dynamic() 의 loading 은 컴포넌트라 훅을 쓸 수 있다 — 모듈 상단 화살표 함수로 두면 못 쓴다. */
+function WorldLoading() {
+  const locale = useLocale();
+  return (
+    <div className="absolute inset-0 grid place-items-center text-sm text-slate-500">
+      {t(locale).shell.loading}
+    </div>
+  );
+}
+
 const World = dynamic(() => import("./World").then((m) => m.World), {
   ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 grid place-items-center text-sm text-slate-500">
-      관계 지도를 여는 중
-    </div>
-  ),
+  loading: WorldLoading,
 });
 
 export function MapShell({
@@ -48,6 +55,7 @@ export function MapShell({
   loggedIn: boolean;
 }) {
   const locale = useLocale();
+  const m = t(locale).shell;
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(true);
@@ -218,19 +226,19 @@ export function MapShell({
       res = await fetch(`/api/maps/${shareId}/people/${id}`, { method: "DELETE" });
     } catch {
       // fetch 가 던지는 것은 네트워크가 끊긴 경우다 — 상태 코드가 아예 없다.
-      showToast("연결이 끊겼어요. 잠시 뒤 다시 시도해 주세요");
+      showToast(m.deleteOffline);
       return;
     }
 
     if (res.status === 404) {
       // 이미 없는 사람이다. 실패로 알리되 목록은 새로고침한다 — 화면에만 남아 있던
       // 유령이 사라지는 것이 사용자가 원한 결과다.
-      showToast("이미 지워진 사람이에요");
+      showToast(m.deleteGone);
     } else if (res.status === 403) {
-      showToast("지도 주인만 지울 수 있어요");
+      showToast(m.deleteForbidden);
       return;
     } else if (!res.ok) {
-      showToast("지우지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      showToast(m.deleteFailed);
       return;
     }
 
