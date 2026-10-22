@@ -102,12 +102,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/consult/_lib/to-list-entry.ts",
   "src/app/[locale]/consult/page.tsx",
   // B3 — 홈·흐름·결제·로그인
-  "src/app/[locale]/home/_components/DeleteProfileDialog.tsx",
-  "src/app/[locale]/home/_components/EmptyState.tsx",
-  "src/app/[locale]/home/_components/ExploreGrid.tsx",
-  "src/app/[locale]/home/_components/HomeHeader.tsx",
-  "src/app/[locale]/home/_components/HomeIdentity.tsx",
-  "src/app/[locale]/home/page.tsx",
   "src/app/[locale]/flow/[id]/_components/FlowBody.tsx",
   "src/app/[locale]/flow/[id]/_components/FlowBodyV2.tsx",
   "src/app/[locale]/flow/[id]/_components/FlowError.tsx",
