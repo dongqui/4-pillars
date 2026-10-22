@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { CountryEntry } from "@/lib/countries";
 import { enterPick, filterCountries } from "./country-combobox-logic";
 
-const list = [
-  { code: "GH", en: "Ghana", ko: "가나" },
-  { code: "KR", en: "South Korea", ko: "대한민국" },
-  { code: "GB", en: "United Kingdom", ko: "영국" },
+const list: CountryEntry[] = [
+  { code: "GH", label: { ko: "가나", ja: "ガーナ", en: "Ghana", zh: "加纳" } },
+  { code: "KR", label: { ko: "대한민국", ja: "韓国", en: "South Korea", zh: "韩国" } },
+  { code: "GB", label: { ko: "영국", ja: "イギリス", en: "United Kingdom", zh: "英国" } },
 ];
 
 describe("filterCountries", () => {
@@ -16,6 +17,17 @@ describe("filterCountries", () => {
     expect(filterCountries(list, "영국", "ko").map((c) => c.code)).toEqual(["GB"]);
     expect(filterCountries(list, "united", "ko").map((c) => c.code)).toEqual(["GB"]);
     expect(filterCountries(list, "kr", "en").map((c) => c.code)).toEqual(["KR"]);
+  });
+
+  it("그 언어 이름으로 걸린다 — ja 화면에서 イギリス, zh 화면에서 英国", () => {
+    expect(filterCountries(list, "イギリス", "ja").map((c) => c.code)).toEqual(["GB"]);
+    expect(filterCountries(list, "英国", "zh").map((c) => c.code)).toEqual(["GB"]);
+    expect(filterCountries(list, "영국", "ja")).toEqual([]);
+  });
+
+  it("결과는 그 언어 이름순 — 목록은 한국어순으로 캐시돼 있어도", () => {
+    expect(filterCountries(list, "", "en").map((c) => c.code)).toEqual(["GH", "KR", "GB"]);
+    expect(filterCountries(list, "", "ja").map((c) => c.code)).toEqual(["GB", "GH", "KR"]);
   });
 });
 
