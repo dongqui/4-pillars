@@ -8,14 +8,19 @@
  * three 도 DB 도 import 하지 않는다. 이 라우트의 테스트는 node 환경이라
  * 화면 코드를 테스트할 수 없고, 규칙은 전부 여기 같은 순수 모듈로 내려온다.
  */
+import type { Locale } from "@/i18n/locales";
+import { characterView } from "@/i18n/messages/characters";
 import {
+  BRANCH_CHUNG,
+  BRANCH_HAP,
   buildPillars,
   characterOf,
-  getRelation,
+  elementControls,
+  elementGenerates,
+  generatedBy,
   STEMS,
   type DayPillarInput,
-  type RelationBadge,
-  type RelationKind,
+  type Element,
 } from "@/lib/saju-core";
 import type { BirthLite, MapPersonRow } from "@/lib/maps/types";
 import type { Feature, RelationRole } from "../_data/roles";
@@ -23,24 +28,29 @@ import type { MapCenter, MapPerson } from "../_data/person";
 
 /**
  * 관계 5분류 → 지도의 5구역. 명리 용어를 그대로 옮긴 것이라 임의 매핑이 아니다.
- * 생아=인성, 비아=비겁, 아생=식상, 아극=재성, 극아=관성.
+ * 생아=인성(fill), 비아=비겁(beside), 아생=식상(express), 아극=재성(move), 극아=관성(refine).
+ *
+ * 엔진의 getRelation 이 돌려주는 kind(한글 리터럴) 를 표로 바꾸는 대신 같은 생극 규칙을
+ * 오행 헬퍼로 다시 센다 — 화면 코드에 한글 리터럴을 남기지 않기 위해서다(잔존 검사).
+ * 엔진과 어긋나지 않는지는 to-map-people.test.ts 가 60갑자 전부에서 getRelation 과 대조한다.
  */
-const ROLE_OF: Record<RelationKind, RelationRole> = {
-  생아: "fill",
-  비아: "beside",
-  아생: "express",
-  아극: "move",
-  극아: "refine",
-};
+function roleOf(mine: Element, theirs: Element): RelationRole {
+  if (mine === theirs) return "beside";
+  if (generatedBy(mine) === theirs) return "fill";
+  if (elementGenerates(mine) === theirs) return "express";
+  if (elementControls(mine) === theirs) return "move";
+  return "refine";
+}
 
 /**
- * 배지 → 소구역. 동일일주가 여기 없는 것은 의도다 — 六合 도 沖 도 아니므로
+ * 일지 관계 → 소구역. 동일일주가 여기 없는 것은 의도다 — 六合 도 沖 도 아니므로
  * 기본으로 접고, 그 사실은 MapPerson.sameDayPillar 로 따로 나른다.
  */
-const FEATURE_OF: Partial<Record<RelationBadge, Feature>> = {
-  육합: "yukhap",
-  충: "chung",
-};
+function featureOf(center: DayPillarInput, day: DayPillarInput): Feature {
+  if (BRANCH_HAP[center.branch] === day.branch) return "yukhap";
+  if (BRANCH_CHUNG[center.branch] === day.branch) return "chung";
+  return "none";
+}
 
 /**
  * 일주를 세운다. 만세력이 못 세우는 값이면 null.
@@ -90,11 +100,11 @@ export function pickMapCenter<T>(
   return null;
 }
 
-/** 지도의 중심. 관계가 없으므로 일주 캐릭터와 일간 오행만 담는다. */
-export function centerOf(name: string, birth: BirthLite): MapCenter | null {
+/** 지도의 중심. 관계가 없으므로 일주 캐릭터와 일간 오행만 담는다. 장면명은 그 언어의 것. */
+export function centerOf(locale: Locale, name: string, birth: BirthLite): MapCenter | null {
   const day = dayPillarOf(birth);
   if (!day) return null;
-  const character = characterOf(day.stem, day.branch);
+  const character = characterView(locale, characterOf(day.stem, day.branch));
   return {
     name,
     pillarKey: character.key,
@@ -103,25 +113,24 @@ export function centerOf(name: string, birth: BirthLite): MapCenter | null {
   };
 }
 
-/** 중심의 일주를 기준으로 한 사람의 자리를 정한다. */
+/** 중심의 일주를 기준으로 한 사람의 자리를 정한다. 장면명은 그 언어의 것. */
 export function toMapPerson(
+  locale: Locale,
   centerDay: DayPillarInput,
   row: MapPersonRow,
 ): MapPerson | null {
   const day = dayPillarOf(row);
   if (!day) return null;
 
-  const relation = getRelation(centerDay, day);
-  const character = characterOf(day.stem, day.branch);
-  const badge = relation.badges[0];
+  const character = characterView(locale, characterOf(day.stem, day.branch));
 
   return {
     id: row.id,
     name: row.name,
     pillarKey: character.key,
     sceneName: character.scene.name,
-    role: ROLE_OF[relation.kind],
-    feature: (badge && FEATURE_OF[badge]) ?? "none",
-    sameDayPillar: badge === "동일일주",
+    role: roleOf(STEMS[centerDay.stem].element, STEMS[day.stem].element),
+    feature: featureOf(centerDay, day),
+    sameDayPillar: centerDay.stem === day.stem && centerDay.branch === day.branch,
   };
 }

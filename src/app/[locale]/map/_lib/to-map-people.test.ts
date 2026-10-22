@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { buildPillars } from "@/lib/saju-core";
+import { buildPillars, characterOf, getRelation, type RelationKind } from "@/lib/saju-core";
+import { characterView } from "@/i18n/messages/characters";
 import type { BirthLite, MapPersonRow } from "@/lib/maps/types";
+import type { RelationRole } from "../_data/roles";
 import { centerOf, dayPillarOf, pickMapCenter, toMapPerson } from "./to-map-people";
 
 const BASE = { year: 1990, month: 5, day: 15 } as const;
@@ -73,7 +75,7 @@ describe("toMapPerson", () => {
   it("60일을 돌면 다섯 Role 이 모두 나온다", () => {
     const roles = new Set<string>();
     for (let n = 0; n < 60; n++) {
-      const person = toMapPerson(CENTER, row(String(n), shift(n)));
+      const person = toMapPerson("ko", CENTER, row(String(n), shift(n)));
       if (person) roles.add(person.role);
     }
     expect(roles).toEqual(new Set(["fill", "beside", "express", "move", "refine"]));
@@ -86,77 +88,103 @@ describe("toMapPerson", () => {
   // 어느 Role 로 가는지 하나씩 못박는다 — ROLE_OF 항목 하나가 바뀌면 이름
   // 붙은 테스트 하나가 정확히 진다.
   it("일간 무·기(土, 금을 생함)는 fill", () => {
-    expect(toMapPerson(CENTER, row("mu", firstWithStem("무")))!.role).toBe("fill");
-    expect(toMapPerson(CENTER, row("gi", firstWithStem("기")))!.role).toBe("fill");
+    expect(toMapPerson("ko", CENTER, row("mu", firstWithStem("무")))!.role).toBe("fill");
+    expect(toMapPerson("ko", CENTER, row("gi", firstWithStem("기")))!.role).toBe("fill");
   });
 
   it("일간 경·신(金, 중심과 같은 오행)은 beside", () => {
-    expect(toMapPerson(CENTER, row("gyeong", firstWithStem("경")))!.role).toBe("beside");
-    expect(toMapPerson(CENTER, row("sin", firstWithStem("신")))!.role).toBe("beside");
+    expect(toMapPerson("ko", CENTER, row("gyeong", firstWithStem("경")))!.role).toBe("beside");
+    expect(toMapPerson("ko", CENTER, row("sin", firstWithStem("신")))!.role).toBe("beside");
   });
 
   it("일간 임·계(水, 금이 생함)는 express", () => {
-    expect(toMapPerson(CENTER, row("im", firstWithStem("임")))!.role).toBe("express");
-    expect(toMapPerson(CENTER, row("gye", firstWithStem("계")))!.role).toBe("express");
+    expect(toMapPerson("ko", CENTER, row("im", firstWithStem("임")))!.role).toBe("express");
+    expect(toMapPerson("ko", CENTER, row("gye", firstWithStem("계")))!.role).toBe("express");
   });
 
   it("일간 갑·을(木, 금이 극함)은 move", () => {
-    expect(toMapPerson(CENTER, row("gap", firstWithStem("갑")))!.role).toBe("move");
-    expect(toMapPerson(CENTER, row("eul", firstWithStem("을")))!.role).toBe("move");
+    expect(toMapPerson("ko", CENTER, row("gap", firstWithStem("갑")))!.role).toBe("move");
+    expect(toMapPerson("ko", CENTER, row("eul", firstWithStem("을")))!.role).toBe("move");
   });
 
   it("일간 병·정(火, 금을 극함)은 refine", () => {
-    expect(toMapPerson(CENTER, row("byeong", firstWithStem("병")))!.role).toBe("refine");
-    expect(toMapPerson(CENTER, row("jeong", firstWithStem("정")))!.role).toBe("refine");
+    expect(toMapPerson("ko", CENTER, row("byeong", firstWithStem("병")))!.role).toBe("refine");
+    expect(toMapPerson("ko", CENTER, row("jeong", firstWithStem("정")))!.role).toBe("refine");
   });
 
   it("일지가 육합(유)이면 feature 가 yukhap", () => {
-    const person = toMapPerson(CENTER, row("h", firstWithBranch("유")))!;
+    const person = toMapPerson("ko", CENTER, row("h", firstWithBranch("유")))!;
     expect(person.feature).toBe("yukhap");
   });
 
   it("일지가 충(술)이면 feature 가 chung", () => {
-    const person = toMapPerson(CENTER, row("c", firstWithBranch("술")))!;
+    const person = toMapPerson("ko", CENTER, row("c", firstWithBranch("술")))!;
     expect(person.feature).toBe("chung");
   });
 
   it("그 밖의 일지는 feature 가 none", () => {
-    const person = toMapPerson(CENTER, row("n", firstWithBranch("자")))!;
+    const person = toMapPerson("ko", CENTER, row("n", firstWithBranch("자")))!;
     expect(person.feature).toBe("none");
   });
 
   it("일주가 통째로 같으면 feature 는 none 이고 sameDayPillar 가 true", () => {
     // 동일일주는 saju-core 의 네 번째 배지라 Feature 셋 중 갈 자리가 없다.
     // 배치는 기본으로 접고 사실만 따로 싣는다.
-    const person = toMapPerson(CENTER, row("s", solar(BASE.year, BASE.month, BASE.day)))!;
+    const person = toMapPerson("ko", CENTER, row("s", solar(BASE.year, BASE.month, BASE.day)))!;
     expect(person.feature).toBe("none");
     expect(person.sameDayPillar).toBe(true);
   });
 
   it("육합·충인 사람의 sameDayPillar 는 false", () => {
-    expect(toMapPerson(CENTER, row("h", firstWithBranch("유")))!.sameDayPillar).toBe(false);
+    expect(toMapPerson("ko", CENTER, row("h", firstWithBranch("유")))!.sameDayPillar).toBe(false);
   });
 
   it("일주 캐릭터의 간지와 장면명을 싣는다", () => {
-    const person = toMapPerson(CENTER, row("x", solar(BASE.year, BASE.month, BASE.day)))!;
+    const person = toMapPerson("ko", CENTER, row("x", solar(BASE.year, BASE.month, BASE.day)))!;
     expect(person.pillarKey).toBe("경진");
     expect(person.sceneName.length).toBeGreaterThan(0);
   });
 
   it("id 와 name 을 그대로 옮긴다", () => {
-    const person = toMapPerson(CENTER, { id: "42", name: "민수", ...shift(1) })!;
+    const person = toMapPerson("ko", CENTER, { id: "42", name: "민수", ...shift(1) })!;
     expect(person.id).toBe("42");
     expect(person.name).toBe("민수");
   });
 
   it("없는 날짜면 null", () => {
-    expect(toMapPerson(CENTER, row("bad", solar(1990, 2, 31)))).toBeNull();
+    expect(toMapPerson("ko", CENTER, row("bad", solar(1990, 2, 31)))).toBeNull();
+  });
+
+  // 구역·소구역은 한글 키(생아·육합)를 코드에 적지 않으려고 오행·지지 헬퍼로 직접 센다.
+  // 그 판정이 관계 엔진과 어긋나면 지도와 궁합이 같은 두 사람을 다르게 말한다 — 60갑자
+  // 전부에서 getRelation 과 같은지 여기서 잠근다. 한글 키는 테스트에만 있다.
+  it("구역·소구역은 엔진 getRelation 과 60갑자 전부에서 같다", () => {
+    const ROLE_OF: Record<RelationKind, RelationRole> = {
+      생아: "fill", 비아: "beside", 아생: "express", 아극: "move", 극아: "refine",
+    };
+    for (let n = 0; n < 60; n++) {
+      const day = dayPillarOf(shift(n))!;
+      const rel = getRelation(CENTER, day);
+      const person = toMapPerson("ko", CENTER, row(String(n), shift(n)))!;
+      expect(person.role, `n=${n}`).toBe(ROLE_OF[rel.kind]);
+      expect(person.feature, `n=${n}`).toBe(
+        rel.badges[0] === "육합" ? "yukhap" : rel.badges[0] === "충" ? "chung" : "none",
+      );
+      expect(person.sameDayPillar, `n=${n}`).toBe(rel.badges[0] === "동일일주");
+    }
+  });
+
+  it("장면명은 characterView 를 거친 그 언어의 것", () => {
+    const b = solar(BASE.year, BASE.month, BASE.day);
+    const expected = characterView("en", characterOf("경", "진")).scene.name;
+    expect(toMapPerson("en", CENTER, row("x", b))!.sceneName).toBe(expected);
+    expect(centerOf("en", "Kim", b)!.sceneName).toBe(expected);
   });
 });
 
 describe("centerOf", () => {
   it("이름과 일주 캐릭터, 일간 오행을 담는다", () => {
-    const center = centerOf("김동진", solar(BASE.year, BASE.month, BASE.day));
+    const center = centerOf("ko", "김동진", solar(BASE.year, BASE.month, BASE.day));
     expect(center).toEqual({
       name: "김동진",
       pillarKey: "경진",
@@ -166,7 +194,7 @@ describe("centerOf", () => {
   });
 
   it("없는 날짜면 null", () => {
-    expect(centerOf("김동진", solar(1990, 2, 31))).toBeNull();
+    expect(centerOf("ko", "김동진", solar(1990, 2, 31))).toBeNull();
   });
 });
 
