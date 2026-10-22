@@ -1,13 +1,10 @@
 "use client";
 
 import { Html } from "@react-three/drei";
+import type { Locale } from "@/i18n/locales";
+import { displayTitle } from "@/i18n/messages/map";
 import { roleColor, roleTextColor } from "../_data/role-colors";
-import {
-  DISPLAY_TITLES,
-  ROLE_ORDER,
-  type Feature,
-  type RelationRole,
-} from "../_data/roles";
+import { ROLE_ORDER, type Feature, type RelationRole } from "../_data/roles";
 import { badgeAnchor, type CellCounts, type MapLayout } from "../_lib/radial";
 
 const FEATURES: Feature[] = ["yukhap", "none", "chung"];
@@ -26,9 +23,11 @@ const FEATURES: Feature[] = ["yukhap", "none", "chung"];
  * 그 바깥이 비어 있어 밀어낼 이유가 없다.
  */
 export function RegionLabels({
+  locale,
   layout,
   counts,
 }: {
+  locale: Locale;
   layout: MapLayout;
   counts: CellCounts;
 }) {
@@ -41,6 +40,7 @@ export function RegionLabels({
           return (
             <Badge
               key={`${role}/${feature}`}
+              locale={locale}
               role={role}
               feature={feature}
               at={at}
@@ -54,11 +54,13 @@ export function RegionLabels({
 }
 
 function Badge({
+  locale,
   role,
   feature,
   at,
   count,
 }: {
+  locale: Locale;
   role: RelationRole;
   feature: Feature;
   at: readonly [number, number, number];
@@ -88,7 +90,7 @@ function Badge({
           60.8px 이라 88px 짜리 배지는 들어가지 않는다.
         */}
         <span className="text-[9px] font-semibold leading-none tracking-[0.02em]">
-          {DISPLAY_TITLES[role][feature]}
+          {displayTitle(locale, role, feature)}
         </span>
         <span className="text-[9px] font-bold leading-none tabular-nums opacity-80">
           {count}

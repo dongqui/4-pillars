@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useLocale } from "@/i18n/client";
+import type { Locale } from "@/i18n/locales";
+import { displayTitle, regionName, relationNote } from "@/i18n/messages/map";
 import type { Element } from "@/lib/saju-core";
 import type { MapPerson } from "../_data/person";
-import { relationNote } from "../_data/relation-notes";
 import { roleColor, roleTextColor } from "../_data/role-colors";
-import { DISPLAY_TITLES, ROLE_ORDER, ROLE_REGION_NAME } from "../_data/roles";
+import { ROLE_ORDER } from "../_data/roles";
 
 /**
  * 사이드 패널의 사람 목록. 데스크톱은 우측 400px, 모바일은 하단 판이다 —
@@ -45,6 +47,7 @@ export function PeopleList({
   /** 헤더의 "나도 추가". 소유자가 아니어도 보인다 — 링크를 받은 사람이 자기를 넣는 것이 이 기능의 전부다. */
   onAdd: () => void;
 }) {
+  const locale = useLocale();
   const byRole = ROLE_ORDER.map((role) => ({
     role,
     people: people.filter((p) => p.role === role),
@@ -189,7 +192,7 @@ export function PeopleList({
                   className="text-[13px] font-bold tracking-[-0.01em]"
                   style={{ color: roleTextColor(role) }}
                 >
-                  {ROLE_REGION_NAME[role]}
+                  {regionName(locale, role)}
                 </span>
                 <span className="text-[12.5px] font-semibold text-slate-300 tabular-nums">
                   {people.length}
@@ -199,6 +202,7 @@ export function PeopleList({
                 {people.map((person) => (
                   <PersonRow
                     key={person.id}
+                    locale={locale}
                     person={person}
                     centerElement={centerElement}
                     selected={person.id === selectedId}
@@ -221,6 +225,7 @@ export function PeopleList({
 }
 
 function PersonRow({
+  locale,
   person,
   centerElement,
   selected,
@@ -229,6 +234,7 @@ function PersonRow({
   onDelete,
   rowRef,
 }: {
+  locale: Locale;
   person: MapPerson;
   centerElement: Element;
   selected: boolean;
@@ -281,14 +287,14 @@ function PersonRow({
             </span>
             {/* 별명 15개가 소구역(기본·六合·沖)까지 이미 구분한다 — 六合/沖 라벨은 따로 안 단다. */}
             <span className="text-[11.5px] font-bold" style={{ color: text }}>
-              {DISPLAY_TITLES[person.role][person.feature]}
+              {displayTitle(locale, person.role, person.feature)}
             </span>
           </span>
           <span className="block text-[13.5px] font-semibold text-slate-700 mt-0.5 tracking-[-0.01em]">
             {person.sceneName}
           </span>
           <span className="block text-[13px] leading-relaxed text-slate-500 mt-0.5 [text-wrap:pretty]">
-            {relationNote(centerElement, person.role, person.feature)}
+            {relationNote(locale, centerElement, person.role, person.feature)}
           </span>
           {person.sameDayPillar && (
             // 六合 도 沖 도 아니라 배치로는 말할 수 없는 사실이다. 여기서만 말한다.

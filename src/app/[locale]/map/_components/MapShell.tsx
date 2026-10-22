@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/i18n/client";
 import type { Element } from "@/lib/saju-core";
 import type { MapPerson } from "../_data/person";
 import { sheetOffset, settleSheet } from "../_lib/sheet-drag";
@@ -46,6 +47,7 @@ export function MapShell({
   shareId: string;
   loggedIn: boolean;
 }) {
+  const locale = useLocale();
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(true);
@@ -262,7 +264,7 @@ export function MapShell({
               className="absolute inset-0 isolate translate-y-[calc(var(--sheet-shift)*-1)] transition-transform duration-300 md:translate-y-0"
               style={{ ["--sheet-shift" as string]: `${sheetHeight / 2}px` }}
             >
-              <World people={people} selectedId={selectedId} onSelect={selectPerson} />
+              <World locale={locale} people={people} selectedId={selectedId} onSelect={selectPerson} />
             </div>
 
           </div>

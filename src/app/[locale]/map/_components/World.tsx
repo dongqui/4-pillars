@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
+import type { Locale } from "@/i18n/locales";
 import type { MapPerson } from "../_data/person";
 import { ROLE_ORDER, type Feature, type RelationRole } from "../_data/roles";
 import { MAP_BACKGROUND } from "../_data/role-colors";
@@ -13,10 +14,13 @@ import { RegionLabels } from "./RegionLabels";
 import { MapCamera } from "./MapCamera";
 
 export function World({
+  locale,
   people,
   selectedId,
   onSelect,
 }: {
+  /** 캔버스 안의 배지·칩·중심 글자는 라우터 훅 대신 이 prop 으로 언어를 안다. */
+  locale: Locale;
   people: readonly MapPerson[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -99,7 +103,7 @@ export function World({
         <SelfCore />
 
         {/* 어떤 관계의 구역이고 몇 명인지. 색은 "다섯으로 갈렸다"까지만 말한다. */}
-        <RegionLabels layout={layout} counts={counts} />
+        <RegionLabels locale={locale} layout={layout} counts={counts} />
 
         {/*
           dim 은 '다른 role 그룹'에만 건다. 같은 그룹 사람까지 흐리면 boosted 로 한
@@ -109,6 +113,7 @@ export function World({
         {people.map((person) => (
           <PersonMarker
             key={person.id}
+            locale={locale}
             person={person}
             position={placed.get(person.id)!}
             selected={selected?.id === person.id}

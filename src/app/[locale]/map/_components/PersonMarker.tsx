@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Html } from "@react-three/drei";
 import { nodeColor, roleTextColor } from "../_data/role-colors";
-import { DISPLAY_TITLES } from "../_data/roles";
+import type { Locale } from "@/i18n/locales";
+import { displayTitle } from "@/i18n/messages/map";
 import type { MapPerson } from "../_data/person";
 import type { Vec3 } from "../_lib/radial";
 
 export function PersonMarker({
+  locale,
   person,
   position,
   selected,
@@ -15,6 +17,7 @@ export function PersonMarker({
   boosted,
   onSelect,
 }: {
+  locale: Locale;
   person: MapPerson;
   position: Vec3;
   selected: boolean;
@@ -37,7 +40,7 @@ export function PersonMarker({
     >
       <button
         type="button"
-        aria-label={`${person.name} ${DISPLAY_TITLES[person.role][person.feature]}`}
+        aria-label={`${person.name} ${displayTitle(locale, person.role, person.feature)}`}
         onClick={() => onSelect(person.id)}
         // 터치 브라우저는 곧잘 pointerenter 만 쏘고 짝이 되는 pointerleave 를
         // 안 보낸다 — 한 손가락으로 두 점을 차례로 누르면 두 호버 상태가 눌어
@@ -119,7 +122,7 @@ export function PersonMarker({
             className="block text-[10px] leading-tight"
             style={{ color: roleTextColor(person.role) }}
           >
-            {DISPLAY_TITLES[person.role][person.feature]}
+            {displayTitle(locale, person.role, person.feature)}
           </span>
         </div>
       )}
