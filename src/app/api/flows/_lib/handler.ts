@@ -61,10 +61,10 @@ export interface CreateFlowDeps {
   randomUUID(): string;
 }
 
-const REASON_KEY: Record<Exclude<FlowAccess, { ok: true }>["reason"], ApiErrorBody["error"]> = {
-  unauthenticated: "unauthenticated",
-  rate_limited: "retryLater",
-  insufficient_tickets: "insufficientTickets",
+const REASON_BODY: Record<Exclude<FlowAccess, { ok: true }>["reason"], ApiErrorBody> = {
+  unauthenticated: { error: "unauthenticated" },
+  rate_limited: { error: "retryLater" },
+  insufficient_tickets: { error: "insufficientTickets" },
 };
 
 const STATUS: Record<Exclude<FlowAccess, { ok: true }>["reason"], number> = {
@@ -76,7 +76,7 @@ const STATUS: Record<Exclude<FlowAccess, { ok: true }>["reason"], number> = {
 export async function handleCreateFlow(
   raw: unknown,
   deps: CreateFlowDeps,
-): Promise<{ status: number; body: ApiErrorBody | Record<string, unknown> }> {
+): Promise<{ status: number; body: { id: string } | ApiErrorBody }> {
   const parsed = Input.safeParse(raw);
   if (!parsed.success) return { status: 400, body: { error: "invalidFormat" } };
 
@@ -88,7 +88,7 @@ export async function handleCreateFlow(
 
   const access = await deps.checkAccess(deps.userId);
   if (!access.ok) {
-    return { status: STATUS[access.reason], body: { error: REASON_KEY[access.reason] } };
+    return { status: STATUS[access.reason], body: REASON_BODY[access.reason] };
   }
 
   // access.ok 가 true 면 userId 는 반드시 있다 — canCreateFlow 가 null 을 먼저 막는다.

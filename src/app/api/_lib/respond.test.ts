@@ -44,3 +44,18 @@ describe("apiError", () => {
     expect(await res.json()).toEqual({ code: "invalidJson", error: t("ja").errors.invalidJson });
   });
 });
+
+describe("타입이 막는 것", () => {
+  it("보간 키는 params 가 필수, 문자열 키는 params 를 못 싣는다", () => {
+    // @ts-expect-error — mapPeopleLimit 은 params 가 필수
+    const missing: ApiErrorBody = { error: "mapPeopleLimit" };
+    // @ts-expect-error — unauthenticated 는 params 를 받지 않는다
+    const extra: ApiErrorBody = { error: "unauthenticated", params: 3 };
+    expect([missing, extra]).toHaveLength(2);
+  });
+
+  it("프로토타입 키는 오류 본문이 아니다", () => {
+    expect(isApiErrorBody({ error: "constructor" })).toBe(false);
+    expect(localizeBody("ko", { error: "toString" })).toEqual({ error: "toString" });
+  });
+});

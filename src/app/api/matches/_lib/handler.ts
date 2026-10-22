@@ -41,10 +41,10 @@ export interface CreateMatchResult {
 // insufficient_tickets 는 402 — 차감 API(tickets/spend)가 잔액 부족에 쓰는 코드와 같다.
 // rate_limited(429)와 갈라야 한다: 한도는 기다리면 풀리지만 잔액 부족은 충전이 필요하다.
 const ACCESS_STATUS = { unauthenticated: 401, rate_limited: 429, insufficient_tickets: 402 } as const;
-const ACCESS_KEY: Record<keyof typeof ACCESS_STATUS, ApiErrorBody["error"]> = {
-  unauthenticated: "unauthenticated",
-  rate_limited: "retryLater",
-  insufficient_tickets: "insufficientTickets",
+const ACCESS_BODY: Record<keyof typeof ACCESS_STATUS, ApiErrorBody> = {
+  unauthenticated: { error: "unauthenticated" },
+  rate_limited: { error: "retryLater" },
+  insufficient_tickets: { error: "insufficientTickets" },
 } as const;
 
 export async function handleCreateMatch(
@@ -67,7 +67,7 @@ export async function handleCreateMatch(
 
   const access = await d.checkAccess(d.userId);
   if (!access.ok) {
-    return { status: ACCESS_STATUS[access.reason], body: { error: ACCESS_KEY[access.reason] } };
+    return { status: ACCESS_STATUS[access.reason], body: ACCESS_BODY[access.reason] };
   }
   // access.ok 가 true 면 userId 는 non-null 이지만 타입은 그걸 모른다.
   const userId = d.userId as string;

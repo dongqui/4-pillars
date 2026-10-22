@@ -308,3 +308,12 @@ describe("handleCreateFlow · v2", () => {
     expect(out).toMatchObject({ status: 409, body: { error: "flow_v2_pending_busy" } });
   });
 });
+
+describe("handleCreateFlow 의 반환 타입", () => {
+  it("오류 본문은 ApiErrorKey 만 받는다 — 문구를 돌려주면 컴파일이 깨진다", () => {
+    type Body = Awaited<ReturnType<typeof handleCreateFlow>>["body"];
+    // @ts-expect-error — 키가 아닌 문구
+    const bad: Body = { error: "로그인이 필요합니다" };
+    expect(bad).toBeDefined();
+  });
+});
