@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/Link";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/flow";
 import { AppHeader } from "@/components/AppHeader";
 import type { FlowRow } from "@/lib/flows/store";
-import { formatPeriod } from "@/app/[locale]/flow/_lib/to-confirm";
+import { periodLabel } from "@/app/[locale]/flow/_lib/to-confirm";
 
 /**
  * 헤더 + 본문 조립. MatchShell 과 같은 이유로 헤더는 즉시 그려져야 한다 —
@@ -44,28 +46,29 @@ export function FlowShell({
  * 해인 것은 실수가 아니라 의도다(§25: 과거 복기가 이 서비스의 절반이다).
  */
 export function FlowChrome({
+  locale,
   flow,
   profileName,
   children,
 }: {
+  locale: Locale;
   flow: FlowRow;
   profileName: string;
   children: ReactNode;
 }) {
+  const m = t(locale).result;
   return (
     <>
       <section className="text-center">
-        <div className="text-[13px] text-slate-500">
-          {profileName} · {flow.flowYear}년
-        </div>
+        <div className="text-[13px] text-slate-500">{m.who(profileName, flow.flowYear)}</div>
         <div className="mt-1.5 font-mono text-[13px] text-slate-400">
-          {formatPeriod(flow.periodStart, flow.periodEnd)}
+          {periodLabel(locale, flow.periodStart, flow.periodEnd)}
         </div>
       </section>
       {children}
       <p className="mt-16 text-center text-[13px] text-slate-400">
         <Link href="/flow" className="font-semibold underline underline-offset-2">
-          다른 해도 살펴보기
+          {m.otherYears}
         </Link>
       </p>
     </>

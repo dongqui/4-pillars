@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/flow";
 import type { OverviewContent } from "@/app/api/flows/_lib/sections";
 import type { FlowSectionView } from "../_lib/to-flow-view";
 
@@ -9,9 +11,11 @@ import type { FlowSectionView } from "../_lib/to-flow-view";
  * 건너뛴다. 아래 FlowBody 가 확보된 섹션만으로 이어간다.
  */
 export function FlowHero({
+  locale,
   sections,
   flowYear,
 }: {
+  locale: Locale;
   sections: FlowSectionView[];
   flowYear: number;
 }) {
@@ -27,7 +31,7 @@ export function FlowHero({
       {overview.keywords.length > 0 && (
         <>
           <div className="mt-6 text-[11.5px] font-bold tracking-[0.08em] text-slate-400">
-            {flowYear}년의 키워드
+            {t(locale).result.keywords(flowYear)}
           </div>
           <div className="mt-2 text-[15px] font-semibold tracking-[-0.02em] text-slate-700">
             {overview.keywords.join(" · ")}

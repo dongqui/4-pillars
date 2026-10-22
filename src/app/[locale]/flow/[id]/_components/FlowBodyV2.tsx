@@ -1,9 +1,11 @@
 import { Link } from "@/i18n/Link";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/flow";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 import type { PublicDomain, PublicFlowReportV2 } from "@/app/api/flows/_lib/v2/presentation";
 import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";
 import { NoteCard } from "@/app/[locale]/report/_components/NoteCard";
-import { CTA, DISCLAIMER, NO_PIVOT_COPY, REFERENCE_COPY, V2_SECTIONS, monthAnchor } from "../_lib/v2-sections";
+import { CTA_HREF, V2_SECTIONS, monthAnchor } from "../_lib/v2-sections";
 import { monthRange } from "../_lib/current-month";
 import { MonthTimelineV2 } from "./MonthTimelineV2";
 
@@ -15,18 +17,21 @@ function V2Heading({ no, title }: { no: string; title: string }) {
 }
 
 function DomainCard({
+  locale,
   no,
   title,
   domain,
   months,
   cta,
 }: {
+  locale: Locale;
   no: string;
   title: string;
   domain: PublicDomain;
   months: FlowMonth[];
   cta?: { href: string; label: string };
 }) {
+  const m = t(locale).v2;
   return (
     <section className={SECTION}>
       <V2Heading no={no} title={title} />
@@ -34,9 +39,9 @@ function DomainCard({
         {domain.headline}
       </p>
       <div className="mt-4 flex flex-col gap-3">
-        <InfoCard label="기회">{domain.opportunity}</InfoCard>
-        <InfoCard label="주의할 점">{domain.caution}</InfoCard>
-        <InfoCard label="이렇게 해보세요">{domain.action}</InfoCard>
+        <InfoCard label={m.opportunity}>{domain.opportunity}</InfoCard>
+        <InfoCard label={m.caution}>{domain.caution}</InfoCard>
+        <InfoCard label={m.action}>{domain.action}</InfoCard>
       </div>
       {domain.monthLinks.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1.5">
@@ -49,7 +54,7 @@ function DomainCard({
                   href={`#${monthAnchor(l.monthIndex)}`}
                   className="text-[13px] font-semibold text-slate-600 underline underline-offset-2"
                 >
-                  {monthRange(meta)} · {l.note}
+                  {monthRange(locale, meta)} · {l.note}
                 </a>
               </li>
             );
@@ -70,20 +75,24 @@ function DomainCard({
 /**
  * v2 결과 화면 본문. 7섹션을 V2_SECTIONS 순서대로 그린다 — LLM 은 순번만 안다,
  * 달 이름·기간·변곡점 강조·CTA 는 전부 화면이 붙인다(FlowBody.tsx 와 같은 판단).
+ * 섹션 제목·CTA 라벨은 flow 사전의 v2 에서, 02 만 careerTitle(report.careerTitle)이 채운다.
  */
 export function FlowBodyV2({
+  locale,
   report,
   months,
   currentIndex,
   profileId,
 }: {
+  locale: Locale;
   report: PublicFlowReportV2;
   months: FlowMonth[];
   currentIndex: number | null;
   profileId: string;
 }) {
-  const hasPivots = months.some((m) => m.pivot);
-  const referenceCopy = REFERENCE_COPY[report.reference];
+  const m = t(locale).v2;
+  const hasPivots = months.some((mo) => mo.pivot);
+  const referenceCopy = m.reference[report.reference];
 
   return (
     <>
@@ -93,58 +102,67 @@ export function FlowBodyV2({
 
       {/* 01 · 총운 */}
       <section className={SECTION}>
-        <V2Heading no={V2_SECTIONS[0].no} title={V2_SECTIONS[0].title} />
+        <V2Heading no={V2_SECTIONS[0].no} title={m.sections.overview} />
         <NoteCard>{report.sections.overview.body}</NoteCard>
       </section>
 
       {/* 02 · (career) */}
       <DomainCard
+        locale={locale}
         no={V2_SECTIONS[1].no}
-        title={V2_SECTIONS[1].title ?? report.careerTitle}
+        title={report.careerTitle}
         domain={report.sections.career}
         months={months}
-        cta={CTA.career(profileId)}
+        cta={{ href: CTA_HREF.career(profileId), label: m.cta.career }}
       />
 
       {/* 03 · 재물운 */}
       <DomainCard
+        locale={locale}
         no={V2_SECTIONS[2].no}
-        title={V2_SECTIONS[2].title}
+        title={m.sections.money}
         domain={report.sections.money}
         months={months}
       />
 
       {/* 04 · 연애운 */}
       <DomainCard
+        locale={locale}
         no={V2_SECTIONS[3].no}
-        title={V2_SECTIONS[3].title}
+        title={m.sections.romance}
         domain={report.sections.romance}
         months={months}
-        cta={CTA.romance()}
+        cta={{ href: CTA_HREF.romance(), label: m.cta.romance }}
       />
 
       {/* 05 · 대인운 */}
       <DomainCard
+        locale={locale}
         no={V2_SECTIONS[4].no}
-        title={V2_SECTIONS[4].title}
+        title={m.sections.relationships}
         domain={report.sections.relationships}
         months={months}
-        cta={CTA.relationships()}
+        cta={{ href: CTA_HREF.relationships(), label: m.cta.relationships }}
       />
 
       {/* 06 · 월별 운세 */}
       <section className={SECTION}>
-        <V2Heading no={V2_SECTIONS[5].no} title={V2_SECTIONS[5].title} />
+        <V2Heading no={V2_SECTIONS[5].no} title={m.sections.months} />
         <NoteCard>{report.sections.months.lead}</NoteCard>
         {!hasPivots && (
-          <p className="mt-3 text-[13.5px] text-slate-500">{NO_PIVOT_COPY}</p>
+          <p className="mt-3 text-[13.5px] text-slate-500">{m.noPivot}</p>
         )}
-        <MonthTimelineV2 items={report.sections.months.items} months={months} currentIndex={currentIndex} />
+        <MonthTimelineV2
+          locale={locale}
+          items={report.sections.months.items}
+          months={months}
+          currentIndex={currentIndex}
+        />
       </section>
 
       {/* 07 · 이 해를 잘 보내는 법 */}
       <section className={SECTION}>
-        <V2Heading no={V2_SECTIONS[6].no} title={V2_SECTIONS[6].title} />
+        <V2Heading no={V2_SECTIONS[6].no} title={m.sections.closing} />
         <div className="flex flex-col gap-3">
           {report.sections.closing.items.map((item) => (
             <InfoCard key={item.title} label={item.title}>
@@ -155,7 +173,7 @@ export function FlowBodyV2({
       </section>
 
       <p className="mt-16 text-center text-[12px] leading-[1.6] text-slate-400 [text-wrap:pretty]">
-        {DISCLAIMER}
+        {m.disclaimer}
       </p>
     </>
   );

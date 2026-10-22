@@ -9,6 +9,8 @@ import { getProfileById, type ProfileRow } from "@/lib/profiles/store";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/flow";
 import { FLOW_SECTION_KEYS, type FlowInterpretation } from "@/app/api/flows/_lib/sections";
 import { buildFlowContext, type FlowContext } from "@/app/api/flows/_lib/prompt";
 import { createFlowGenerator } from "@/app/api/flows/_lib/generator";
@@ -107,6 +109,7 @@ export default async function FlowResultPage({
     return (
       <FlowShell displayName={displayName}>
         <FlowV2Published
+          locale={locale}
           flow={flow}
           revision={active!}
           profileName={profile.name}
@@ -120,7 +123,7 @@ export default async function FlowResultPage({
   if (route === "v2:failed") {
     return (
       <FlowShell displayName={displayName}>
-        <FlowChrome flow={flow} profileName={profile.name}>
+        <FlowChrome locale={locale} flow={flow} profileName={profile.name}>
           <FlowErrorV2 flowId={flow.id} />
         </FlowChrome>
       </FlowShell>
@@ -132,8 +135,9 @@ export default async function FlowResultPage({
       <FlowShell displayName={displayName}>
         {/* pending!.id — resolveFlowRoute 가 "v2:generate" 를 돌려줬다는 것은
             pending 이 존재한다는 뜻이다(그 판정 자체가 s.pending 을 본다). */}
-        <Suspense fallback={<LoadingScreen preset="flow" title="선택한 해의 운세를 정리하고 있어요" />}>
+        <Suspense fallback={<LoadingScreen preset="flow" title={t(locale).result.loading} />}>
           <FlowV2Generate
+            locale={locale}
             flow={flow}
             userId={session.userId}
             profileName={profile.name}
@@ -153,8 +157,8 @@ export default async function FlowResultPage({
   if (!ctx) {
     return (
       <FlowShell displayName={displayName}>
-        <FlowChrome flow={flow} profileName={profile.name}>
-          <FlowError />
+        <FlowChrome locale={locale} flow={flow} profileName={profile.name}>
+          <FlowError locale={locale} />
         </FlowChrome>
       </FlowShell>
     );
@@ -166,6 +170,7 @@ export default async function FlowResultPage({
           FlowSections 가 도착해야 함께 그려진다(FlowShell 의 주석 참고). */}
       <Suspense fallback={<LoadingScreen preset="flow" />}>
         <FlowSections
+          locale={locale}
           flow={flow}
           userId={session.userId}
           ctx={ctx}
@@ -188,12 +193,14 @@ export default async function FlowResultPage({
  * 수동 편집 등) — safeParse 가 실패하면 저장본이 깨진 것으로 보고 FlowError.
  */
 function FlowV2Published({
+  locale,
   flow,
   revision,
   profileName,
   profileId,
   currentIndex,
 }: {
+  locale: Locale;
   flow: FlowRow;
   revision: FlowRevisionRow;
   profileName: string;
@@ -204,22 +211,23 @@ function FlowV2Published({
   if (!parsed.success) {
     console.error("[/flow/[id]] v2 저장본 파싱 실패", revision.id);
     return (
-      <FlowChrome flow={flow} profileName={profileName}>
-        <FlowError />
+      <FlowChrome locale={locale} flow={flow} profileName={profileName}>
+        <FlowError locale={locale} />
       </FlowChrome>
     );
   }
 
   const contextSnapshot = revision.contextSnapshot;
   const report = toPublicFlowReportV2(parsed.data, {
-    careerTitle: careerTitle(contextSnapshot.career),
+    careerTitle: careerTitle(locale, contextSnapshot.career),
     reference: contextSnapshot.reference,
   });
 
   return (
-    <FlowChrome flow={flow} profileName={profileName}>
-      <FlowHeroV2 headline={report.sections.overview.headline} flowYear={flow.flowYear} />
+    <FlowChrome locale={locale} flow={flow} profileName={profileName}>
+      <FlowHeroV2 locale={locale} headline={report.sections.overview.headline} flowYear={flow.flowYear} />
       <FlowBodyV2
+        locale={locale}
         report={report}
         months={revision.monthsSnapshot}
         currentIndex={currentIndex}
@@ -233,9 +241,10 @@ function FlowV2Published({
  * v2 pending revision 을 실제로 만든다(runFlowReportV2). MatchSections·
  * FlowSections 와 같은 이유로 <Suspense> 안, try 안에서 transport 를 만든다 —
  * DEEP_SEEK_API_KEY 미설정 같은 구성 실패가 여기서 나면 catch 가 잡아
- * <FlowError /> 를 보여준다.
+ * <FlowError locale={locale} /> 를 보여준다.
  */
 async function FlowV2Generate({
+  locale,
   flow,
   userId,
   profileName,
@@ -243,6 +252,7 @@ async function FlowV2Generate({
   currentIndex,
   pendingId,
 }: {
+  locale: Locale;
   flow: FlowRow;
   userId: string;
   profileName: string;
@@ -251,7 +261,7 @@ async function FlowV2Generate({
   pendingId: string;
 }) {
   const chrome = (inner: React.ReactNode) => (
-    <FlowChrome flow={flow} profileName={profileName}>
+    <FlowChrome locale={locale} flow={flow} profileName={profileName}>
       {inner}
     </FlowChrome>
   );
@@ -278,18 +288,19 @@ async function FlowV2Generate({
     failed = true;
   }
 
-  if (failed || !out) return chrome(<FlowError />);
+  if (failed || !out) return chrome(<FlowError locale={locale} />);
 
   switch (out.kind) {
     case "rate_limited":
-      return chrome(<FlowRateLimited />);
+      return chrome(<FlowRateLimited locale={locale} />);
     case "out_of_tickets":
-      return chrome(<FlowOutOfTickets flowId={flow.id} />);
+      return chrome(<FlowOutOfTickets locale={locale} flowId={flow.id} />);
     case "failed":
       return chrome(<FlowErrorV2 flowId={flow.id} />);
     case "published":
       return (
         <FlowV2Published
+          locale={locale}
           flow={flow}
           revision={out.revision}
           profileName={profileName}
@@ -322,13 +333,14 @@ function buildContext(profile: ProfileRow, flow: FlowRow): FlowContext | null {
 /**
  * 느린 자리는 여기뿐이다 — MatchSections 와 같은 이유로 <Suspense> 안, try 안에서
  * 생성기를 만든다: DEEP_SEEK_API_KEY 미설정 같은 생성기 구성 실패가 여기서 나면
- * catch 가 잡아 FlowShell 아래에 <FlowError /> 를 보여준다. try 바깥에서 만들면
+ * catch 가 잡아 FlowShell 아래에 <FlowError locale={locale} /> 를 보여준다. try 바깥에서 만들면
  * (report/page.tsx 가 겪은 문제) Next 의 기본 에러 화면으로 떨어진다.
  *
  * FlowHero 도 이 안에서 함께 낸다 — 대표 문장이 01(overview) 섹션의 LLM 서술에서
  * 나와 MatchHero 처럼 계산값만으로 <Suspense> 밖에 둘 수 없다.
  */
 async function FlowSections({
+  locale,
   flow,
   userId,
   ctx,
@@ -336,6 +348,7 @@ async function FlowSections({
   profileName,
   profileDeleted,
 }: {
+  locale: Locale;
   flow: FlowRow;
   userId: string;
   ctx: FlowContext;
@@ -345,7 +358,7 @@ async function FlowSections({
   profileDeleted: boolean;
 }) {
   const chrome = (inner: React.ReactNode) => (
-    <FlowChrome flow={flow} profileName={profileName}>
+    <FlowChrome locale={locale} flow={flow} profileName={profileName}>
       {inner}
     </FlowChrome>
   );
@@ -388,13 +401,13 @@ async function FlowSections({
     } else {
       // DB 오류 · DEEP_SEEK_API_KEY 누락(createFlowGenerator) 등은 여기서 삼킨다.
       console.error("[/flow/[id]] 해석 확보 실패", e);
-      return chrome(<FlowError />);
+      return chrome(<FlowError locale={locale} />);
     }
   }
 
   if (Object.keys(interpretation).length === 0) {
-    if (outOfTickets) return chrome(<FlowOutOfTickets flowId={flow.id} />);
-    return chrome(rateLimited ? <FlowRateLimited /> : <FlowError />);
+    if (outOfTickets) return chrome(<FlowOutOfTickets locale={locale} flowId={flow.id} />);
+    return chrome(rateLimited ? <FlowRateLimited locale={locale} /> : <FlowError locale={locale} />);
   }
 
   // 일부만 확보한 경우에도 이 두 플래그를 살려 화면까지 내린다. 예전에는 바로 위
@@ -410,8 +423,9 @@ async function FlowSections({
   const sections = toFlowView(interpretation);
   return chrome(
     <>
-      <FlowHero sections={sections} flowYear={flow.flowYear} />
+      <FlowHero locale={locale} sections={sections} flowYear={flow.flowYear} />
       <FlowBody
+        locale={locale}
         sections={sections}
         months={flow.months}
         currentIndex={currentIndex}

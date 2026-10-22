@@ -101,26 +101,6 @@ const PENDING: readonly string[] = [
   "src/app/[locale]/consult/_components/TypingDots.tsx",
   "src/app/[locale]/consult/_lib/to-list-entry.ts",
   "src/app/[locale]/consult/page.tsx",
-  // B3 — 홈·흐름·결제·로그인
-  "src/app/[locale]/flow/[id]/_components/FlowBody.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowBodyV2.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowError.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowErrorV2.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowHero.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowHeroV2.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowOutOfTickets.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowRateLimited.tsx",
-  "src/app/[locale]/flow/[id]/_components/FlowShell.tsx",
-  "src/app/[locale]/flow/[id]/_components/MonthTimeline.tsx",
-  "src/app/[locale]/flow/[id]/_components/MonthTimelineV2.tsx",
-  "src/app/[locale]/flow/[id]/_lib/current-month.ts",
-  "src/app/[locale]/flow/[id]/_lib/v2-sections.ts",
-  "src/app/[locale]/flow/[id]/page.tsx",
-  "src/app/[locale]/flow/_components/FlowConfirm.tsx",
-  "src/app/[locale]/flow/_components/SituationSheet.tsx",
-  "src/app/[locale]/flow/_lib/to-confirm.ts",
-  "src/app/[locale]/flow/_lib/to-start-outcome.ts",
-  "src/lib/flows/context.ts",
 ];
 
 const ALLOWED: readonly string[] = [...PERMANENT, ...PENDING];

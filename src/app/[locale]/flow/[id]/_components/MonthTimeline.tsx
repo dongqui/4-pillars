@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { t } from "@/i18n/messages/flow";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 import type { MonthsContent } from "@/app/api/flows/_lib/sections";
 import { monthLabel, monthRange } from "../_lib/current-month";
@@ -11,16 +13,19 @@ import { monthLabel, monthRange } from "../_lib/current-month";
  *   3. "지금" 배지 — 선택한 해가 지금의 명리 연도일 때만 (§23)
  */
 export function MonthTimeline({
+  locale,
   content,
   months,
   currentIndex,
 }: {
+  locale: Locale;
   content: MonthsContent;
   months: FlowMonth[];
   /** 지금이 속한 달. 지난 해·다가올 해면 null */
   currentIndex: number | null;
 }) {
-  const metaOf = new Map(months.map((m) => [m.index, m]));
+  const m = t(locale).result;
+  const metaOf = new Map(months.map((mo) => [mo.index, mo]));
 
   return (
     <div className="mt-3 flex flex-col gap-2.5">
@@ -38,20 +43,20 @@ export function MonthTimeline({
           >
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="text-[15px] font-bold tracking-[-0.02em]">
-                {monthLabel(meta)}
+                {monthLabel(locale, meta)}
               </span>
               <span className="text-[13.5px] font-semibold text-slate-700">{body.title}</span>
               {meta.pivot && (
                 <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10.5px] font-bold text-white">
-                  흐름이 바뀌는 달
+                  {m.pivot}
                 </span>
               )}
               {isNow && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold text-white">
-                  현재
+                  {m.now}
                 </span>
               )}
-              <span className="ml-auto text-[11.5px] text-slate-400">{monthRange(meta)}</span>
+              <span className="ml-auto text-[11.5px] text-slate-400">{monthRange(locale, meta)}</span>
             </div>
             <p className="mt-2 text-[13.5px] leading-[1.65] text-slate-600">{body.body}</p>
           </article>
