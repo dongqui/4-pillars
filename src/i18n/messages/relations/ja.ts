@@ -5,7 +5,7 @@ import type { FixedSectionKey, ko, SectionCopy } from "./ko";
 
 export const ja: typeof ko = {
   types: {
-    crush: { label: "片思い", roles: null },
+    crush: { label: "恋人未満", roles: null },
     lover: { label: "恋人", roles: null },
     spouse: { label: "配偶者", roles: null },
     parent: { label: "親子", roles: ["親", "子"] },

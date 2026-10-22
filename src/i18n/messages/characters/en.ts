@@ -15,17 +15,17 @@ export const en: typeof ko = {
     계: { name: "Dew", label: "Yin Water" },
   } as Record<Stem, { name: string; label: string }>,
   principles: {
-    자: "deep water, midnight",
-    축: "frozen mud, before dawn",
-    인: "forest, dawn",
-    묘: "grass, morning",
-    진: "rich soil, dragon",
+    자: "deep water · midnight",
+    축: "frozen mud · before dawn",
+    인: "forest · dawn",
+    묘: "grass · morning",
+    진: "rich soil · dragon",
     사: "blazing fire",
     오: "midday fire",
-    미: "dry earth, before harvest",
-    신: "rock, iron ore",
-    유: "ripened metal, evening",
-    술: "dry hill, dusk",
+    미: "dry earth · before harvest",
+    신: "rock · iron ore",
+    유: "ripened metal · evening",
+    술: "dry hill · dusk",
     해: "wide water",
   } as Record<Branch, string>,
   characters: {
@@ -52,7 +52,7 @@ export const en: typeof ko = {
     },
     정묘: {
       sceneName: "Lantern in the Grass",
-      hook: "Someone who notices even the smallest grain",
+      hook: "Someone who notices even the subtlest shift",
       chips: ["Delicate sensibility", "Gentle observation", "Nestled warmth"],
       desc: "Like a lantern nestled in tall grass, you pick up on small shifts in people and their moods. You're the kind others quietly come to lean on.",
       shadow: "Watching everyone else's mood, your own feelings tend to come last.",
@@ -81,7 +81,7 @@ export const en: typeof ko = {
     신미: {
       sceneName: "Gem in the Sand",
       hook: "Someone who keeps their dignity even on dry ground",
-      chips: ["Neat self-respect", "Unruffled grain", "Quiet pride"],
+      chips: ["Neat self-respect", "Unruffled composure", "Quiet pride"],
       desc: "Like a gem in the sand, you keep your shine even when the surroundings are rough. A tidiness that never tries to show off is what catches the eye.",
       shadow: "Moments that wound your pride stay with you a long time.",
     },
@@ -96,7 +96,7 @@ export const en: typeof ko = {
       sceneName: "Dew on a Spiderweb",
       hook: "Someone who notices small changes first",
       chips: ["Keen observation", "Fine senses", "Transparent sensitivity"],
-      desc: "Like dew on a spiderweb, you quickly catch small shifts in tone and atmosphere. Your fine grain means little gets past you.",
+      desc: "Like dew on a spiderweb, you quickly catch small shifts in tone and atmosphere. Your fine-tuned senses mean little gets past you.",
       shadow: "You feel so much that quiet time alone becomes a real need.",
     },
     갑술: {
@@ -110,7 +110,7 @@ export const en: typeof ko = {
       sceneName: "Flower in the Mist",
       hook: "Someone who grows by quietly taking in",
       chips: ["Deep sensitivity", "Imagination", "Absorbing empathy"],
-      desc: "Like a wildflower in water mist, you soak up the mood around you without a word. You have a bright sense for feelings and atmosphere.",
+      desc: "Like a wildflower in water mist, you soak up the mood around you without a word. You have a keen sense for feelings and atmosphere.",
       shadow: "Holding others' feelings too, you can lose track of which ones are yours.",
     },
     병자: {
@@ -220,7 +220,7 @@ export const en: typeof ko = {
     },
     신묘: {
       sceneName: "Gem in the Grass",
-      hook: "Someone with a bright eye for value",
+      hook: "Someone with a sharp eye for value",
       chips: ["Sharp judgment", "Fine practicality", "Refining hands"],
       desc: "Like finding a gem in tall grass, you tend to spot what people and things are good for. You turn that eye for choosing and refining into real gains.",
       shadow: "With high standards, ordinary things rarely satisfy you.",
@@ -262,7 +262,7 @@ export const en: typeof ko = {
     },
     정유: {
       sceneName: "Lantern Lit at Dusk",
-      hook: "Someone with a bright sense of timing",
+      hook: "Someone with a keen sense of timing",
       chips: ["Precise timing", "Fine fingertips", "Practical sense"],
       desc: "Like a lantern lit right at dusk, you have a feel for when something is needed. In work and relationships alike, you win on the details.",
       shadow: "When one detail is off, your mind can stay stuck on it for a long time.",
@@ -292,7 +292,7 @@ export const en: typeof ko = {
       sceneName: "Gem in the Mud",
       hook: "Someone who keeps their shine even in the mire",
       chips: ["Deep patience", "Hidden brilliance", "Enduring grace"],
-      desc: "Like a gem in the mud, you hold your grain through hard times. You deepen with what you've been through, and grow more precious for it.",
+      desc: "Like a gem in the mud, you stay true to yourself through hard times. You deepen with what you've been through, and grow more precious for it.",
       shadow: "When recognition comes late, a quiet hurt can build up inside.",
     },
     임인: {
@@ -430,10 +430,10 @@ export const en: typeof ko = {
     },
     신유: {
       sceneName: "Gem of the Sunset",
-      hook: "Someone with a clear grain of their own",
+      hook: "Someone with a distinct sensibility of their own",
       chips: ["Clear taste", "Fine aesthetic", "Sharpened senses"],
-      desc: "Like a gem holding the sunset, your taste and grain are distinct. With a keen eye and ear, what you love tends to become your skill.",
-      shadow: "With so clear a grain, accepting other tastes can take time.",
+      desc: "Like a gem holding the sunset, your taste and sensibility are distinct. With a keen eye and ear, what you love tends to become your skill.",
+      shadow: "With so distinct a sensibility, accepting other tastes can take time.",
     },
     임술: {
       sceneName: "Sea at the Mountain",

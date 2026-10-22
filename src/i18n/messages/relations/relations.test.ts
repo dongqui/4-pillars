@@ -49,6 +49,14 @@ describe("relations 사전", () => {
     expect(relationKindLabel("zh", "생아").name).toBe("贵人");
     expect(relationBadgeLabel("ja", "동일일주").name).toBe("双子");
   });
+
+  it("리뷰 수정 — 뜻이 바뀌는 라벨: ja 썸은 짝사랑이 아니고, en 단짝은 최상급이 아니고, en 직장 상하는 라벨과 역할이 같은 말", () => {
+    expect(relationLabel("ja", "crush")).toBe("恋人未満");
+    expect(relationKindLabel("en", "비아").name).toBe("Kindred");
+    expect(relationKindLabel("en", "비아").hint).not.toContain("grain");
+    expect(relationLabel("en", "work")).toBe("Boss & subordinate");
+    expect(roleLabels("en", "work")).toEqual(["Boss", "Subordinate"]);
+  });
 });
 
 describe("ko 리터럴은 원본 데이터와 어긋나지 않는다 — 런타임 참조 대신 복사한 값", () => {

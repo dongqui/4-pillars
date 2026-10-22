@@ -31,7 +31,7 @@
 | 희신 | 喜神 | Favorable God | 喜神 |
 | 패밀리 label 갑목…계수 | 甲木…癸水 | Yang Wood · Yin Wood · Yang Fire · Yin Fire · Yang Earth · Yin Earth · Yang Metal · Yin Metal · Yang Water · Yin Water | 甲木…癸水 |
 | 패밀리 name 큰나무형…이슬형 | 大樹タイプ · 野花タイプ · 太陽タイプ · 灯火タイプ · 山脈タイプ · 野原タイプ · 鉄タイプ · 宝石タイプ · 海タイプ · 露タイプ | Great Tree · Wildflower · Sun · Lantern · Mountain · Meadow · Iron · Gem · Ocean · Dew | 大树型 · 野花型 · 太阳型 · 灯火型 · 山脉型 · 田野型 · 铁型 · 宝石型 · 大海型 · 露水型 |
-| 귀인 · 단짝 · 내 사람 · 오른팔 · 스승 | 恩人 · 相棒 · 身内 · 右腕 · 師 | Benefactor · Best match · My people · Right hand · Mentor | 贵人 · 搭档 · 自己人 · 得力助手 · 导师 |
+| 귀인 · 단짝 · 내 사람 · 오른팔 · 스승 | 恩人 · 相棒 · 身内 · 右腕 · 師 | Benefactor · Kindred · My people · Right hand · Mentor | 贵人 · 搭档 · 自己人 · 得力助手 · 导师 |
 | 찰떡 · 불꽃 · 쌍둥이 | ぴったり · 火花 · 双子 | Perfect fit · Sparks · Twins | 天生一对 · 火花 · 双胞胎 |
 
 en 패밀리 label 을 `Yang Wood` 로 두는 이유: 스펙이 en 에 로마자(Gap)를 금하고, `family.hanja`(甲木)는 카드가 이미 따로 그린다. 음양+오행은 `common.terms` 의 영어 조합이다.
@@ -147,7 +147,7 @@ Expected: FAIL — `"연인"` 이 `"Partner"` 와 다르다.
 
 - [ ] **Step 3: 세 파일을 리터럴로 쓴다**
 
-유형 라벨 en: 썸 Crush · 연인 Partner · 배우자 Spouse · 부모-자녀 Parent & child · 형제/자매 Siblings · 친구 Friend · 직장 상하 Boss & report · 사업 파트너 Business partner · 선생-제자 Teacher & student · 기타 Other. 역할 en: ["Parent","Child"] · ["Senior","Junior"] · ["Teacher","Student"]. ja: 片思い · 恋人 · 配偶者 · 親子 · きょうだい · 友人 · 上司と部下 · ビジネスパートナー · 師弟 · その他, 역할 ["親","子"]·["上司","部下"]·["先生","弟子"]. zh: 暧昧 · 恋人 · 配偶 · 亲子 · 兄弟姐妹 · 朋友 · 上下级 · 事业伙伴 · 师生 · 其他, 역할 ["父母","子女"]·["上级","下级"]·["老师","学生"]. 섹션 50 칸의 category·title 과 고정 5 섹션(총평 title `null`), kinds·badges 의 name 은 용어표, hint 는 ko 한 줄을 그 언어로.
+유형 라벨 en: 썸 Crush · 연인 Partner · 배우자 Spouse · 부모-자녀 Parent & child · 형제/자매 Siblings · 친구 Friend · 직장 상하 Boss & subordinate · 사업 파트너 Business partner · 선생-제자 Teacher & student · 기타 Other. 역할 en: ["Parent","Child"] · ["Boss","Subordinate"] · ["Teacher","Student"]. ja: 恋人未満 · 恋人 · 配偶者 · 親子 · きょうだい · 友人 · 上司と部下 · ビジネスパートナー · 師弟 · その他, 역할 ["親","子"]·["上司","部下"]·["先生","弟子"]. zh: 暧昧 · 恋人 · 配偶 · 亲子 · 兄弟姐妹 · 朋友 · 上下级 · 事业伙伴 · 师生 · 其他, 역할 ["父母","子女"]·["上级","下级"]·["老师","学生"]. 섹션 50 칸의 category·title 과 고정 5 섹션(총평 title `null`), kinds·badges 의 name 은 용어표, hint 는 ko 한 줄을 그 언어로.
 
 - [ ] **Step 4: 통과 확인**
 
@@ -187,7 +187,7 @@ git commit -m "feat(i18n): relations 사전 ja·en·zh — 관계 유형·섹션
 it("basis 는 그 언어의 패밀리 라벨·지지·십성 그룹을 조립한다", () => {
   const c = characterOf("갑", "자");
   expect(characterView("en", c).internal.basis).toBe(
-    "Yang Wood Day Master sitting on 子 (Resource, deep water, midnight)",
+    "Yang Wood Day Master sitting on 子 (Resource, deep water · midnight)",
   );
   expect(characterView("ja", c).family.label).toBe("甲木");
 });
@@ -212,7 +212,7 @@ families 용어표, principles 12(자 "深い水・真夜中", 축 "凍った泥
 
 - [ ] **Step 4: `en.ts` 를 쓴다**
 
-families 용어표(label `Yang Wood`…), principles(자 "deep water, midnight", 축 "frozen mud, before dawn", 인 "forest, dawn", 묘 "grass, morning", 진 "rich soil, dragon", 사 "blazing fire", 오 "midday fire", 미 "dry earth, before harvest", 신 "rock, iron ore", 유 "ripened metal, evening", 술 "dry hill, dusk", 해 "wide water"), 60 캐릭터(장면명 ≤20자 2–3 단어, 예 "Oak by Deep Water"), `basis: (p) => \`${p.familyLabel} Day Master sitting on ${p.branch} (${p.group}, ${p.principle})\``.
+families 용어표(label `Yang Wood`…), principles(자 "deep water · midnight", 축 "frozen mud · before dawn", 인 "forest · dawn", 묘 "grass · morning", 진 "rich soil · dragon", 사 "blazing fire", 오 "midday fire", 미 "dry earth · before harvest", 신 "rock · iron ore", 유 "ripened metal · evening", 술 "dry hill · dusk", 해 "wide water"), 60 캐릭터(장면명 ≤20자 2–3 단어, 예 "Oak by Deep Water"), `basis: (p) => \`${p.familyLabel} Day Master sitting on ${p.branch} (${p.group}, ${p.principle})\``.
 
 - [ ] **Step 5: `zh.ts` 를 쓴다**
 

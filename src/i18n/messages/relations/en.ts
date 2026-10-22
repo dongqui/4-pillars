@@ -11,7 +11,7 @@ export const en: typeof ko = {
     parent: { label: "Parent & child", roles: ["Parent", "Child"] },
     sibling: { label: "Siblings", roles: null },
     friend: { label: "Friend", roles: null },
-    work: { label: "Boss & report", roles: ["Senior", "Junior"] },
+    work: { label: "Boss & subordinate", roles: ["Boss", "Subordinate"] },
     business: { label: "Business partner", roles: null },
     teacher: { label: "Teacher & student", roles: ["Teacher", "Student"] },
     custom: { label: "Other", roles: null },
@@ -97,7 +97,7 @@ export const en: typeof ko = {
   } as Record<FixedSectionKey, SectionCopy>,
   kinds: {
     생아: { name: "Benefactor", hint: "An energy that fills you up." },
-    비아: { name: "Best match", hint: "Similar in grain, easy to be around." },
+    비아: { name: "Kindred", hint: "On the same wavelength, easy to be around." },
     아생: { name: "My people", hint: "Someone you end up looking after." },
     아극: { name: "Right hand", hint: "Someone you lead well." },
     극아: { name: "Mentor", hint: "An energy that keeps you in line." },
