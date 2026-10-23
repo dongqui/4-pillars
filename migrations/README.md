@@ -44,4 +44,12 @@ flow 쪽은 자기 안에서 `0033_flows` → `0036_flow_sections` → `0037/003
 재번호를 매길 이유가 되지 않는다** — 겹침은 병렬 개발의 흔적일 뿐, 겹친 두 파일
 모두 이미 적용됐을 수 있다.
 
-**다음 번호는 0066 부터다.** 0062 는 리포트 캐시 PK 교체(`(chart_key, locale, section_key)`)에 예약돼 있다 — 공유 개발 DB 에서 옛 코드의 `ON CONFLICT` 를 깨뜨리는 문장이라 P4 머지 직전에 파일을 만들어 적용한다(`docs/superpowers/specs/2026-10-22-llm-locale-design.md` §2).
+### 0062 가 0063~0065 뒤에 적용된 이유
+
+P4(언어별 LLM 파이프라인)가 `saju_interpretation_sections` 에 `locale` 을 더하며 PK 를
+`(chart_key, locale, section_key)` 로 바꿨다. 컬럼 추가(0061)와 다른 세 테이블의 `locale`
+컬럼(0063~0065)은 순수 추가형이라 바로 적용했지만, PK 교체(0062)는 공유 개발 DB 에서 옛 코드의
+`ON CONFLICT (chart_key, section_key)` 를 깨뜨리는 문장이라 P4 머지 직전에 파일을 만들어 적용했다.
+`schema_migrations` 는 파일명으로 추적하므로 번호가 사이에 끼어도 적용된다(0033 과 같은 성질).
+
+**다음 번호는 0066 부터다.**
