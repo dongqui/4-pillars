@@ -3,6 +3,7 @@ import { analyze } from "@/lib/saju-core";
 import { flowMonths } from "../pivots";
 import { buildFlowContext } from "./facts";
 import { buildFlowSectionRequest, flowSystemPrompt } from "./index";
+import { FLOW_SECTIONS } from "../sections";
 import { STYLE } from "@/app/api/saju/_lib/prompt/style";
 import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 
@@ -64,5 +65,15 @@ describe("flowSystemPrompt — 언어", () => {
     expect(p).toContain("年運, 大運, 月運");
     expect(p).not.toContain("세운, 대운, 월운");
     expect(p).toContain(STYLE.ja.flowHedging[0]);
+  });
+});
+
+describe("buildFlowSectionRequest — 언어", () => {
+  it("ja 흐름 요청은 ja 문체·ja 예시·한자 간지를 싣는다", () => {
+    const a = analyze(BIRTH);
+    const req = buildFlowSectionRequest(buildFlowContext(a, 2027, flowMonths(a, 2027), "ja"), "overview");
+    expect(req.system).toBe(flowSystemPrompt("ja"));
+    expect(req.user).toContain(FLOW_SECTIONS.overview.example.ja);
+    expect(req.user).toMatch(/올해 간지: [甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/);
   });
 });

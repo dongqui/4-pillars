@@ -7,6 +7,7 @@ import {
   matchSectionVersion,
   parseMatchSectionContent,
 } from "./index";
+import { LOCALES } from "@/i18n/locales";
 
 describe("MATCH_SECTIONS", () => {
   it("일곱 섹션이다 — 화면 열 개를 일곱 콜이 만든다", () => {
@@ -37,13 +38,13 @@ describe("MATCH_SECTIONS", () => {
   // 여기서는 example 이 파싱 가능한 JSON 인지만 확인한다 (saju sections/registry.test.ts 와 같은 결).
   it("모든 섹션의 example 이 파싱 가능한 JSON 이다", () => {
     for (const key of MATCH_SECTION_KEYS) {
-      expect(() => JSON.parse(MATCH_SECTIONS[key].example), key).not.toThrow();
+      expect(() => JSON.parse(MATCH_SECTIONS[key].example.ko), key).not.toThrow();
     }
   });
 
   it("example 에 숫자가 없다 — 시스템 프롬프트의 숫자 금지를 예시가 깨면 안 된다", () => {
     for (const key of MATCH_SECTION_KEYS) {
-      expect(MATCH_SECTIONS[key].example, key).not.toMatch(/[0-9]/);
+      expect(MATCH_SECTIONS[key].example.ko, key).not.toMatch(/[0-9]/);
     }
   });
 
@@ -87,5 +88,25 @@ describe("스키마 팩토리", () => {
     expect(MATCH_SECTIONS.verdict.schema("ja").safeParse({ headline: "が", summary: "な" }).success).toBe(true);
     expect(parseMatchSectionContent("verdict", { headline: "가", summary: "나" }, "en"))
       .toEqual({ headline: "가", summary: "나" });
+  });
+});
+
+describe("예시 — 네 언어", () => {
+  for (const l of LOCALES) {
+    it(`${l} 예시가 JSON 이고 숫자가 없고 그 언어 스키마를 통과한다`, () => {
+      for (const key of MATCH_SECTION_KEYS) {
+        const raw = MATCH_SECTIONS[key].example[l];
+        expect(() => JSON.parse(raw), `${key}/${l}`).not.toThrow();
+        expect(raw, `${key}/${l}`).not.toMatch(/[0-9]/);
+        expect(parseMatchSectionContent(key, JSON.parse(raw), l), `${key}/${l}`).not.toBeNull();
+      }
+    });
+  }
+  it("ja·en·zh 예시에 한글이 없다", () => {
+    for (const l of ["ja", "en", "zh"] as const) {
+      for (const key of MATCH_SECTION_KEYS) {
+        expect(MATCH_SECTIONS[key].example[l], `${key}/${l}`).not.toMatch(/\p{Script=Hangul}/u);
+      }
+    }
   });
 });

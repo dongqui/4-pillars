@@ -59,7 +59,7 @@ export async function produceFlowSections(
   ctx: FlowContext,
   deps: ProduceFlowDeps,
 ): Promise<{ interpretation: Partial<FlowInterpretation>; stored: boolean }> {
-  const { have, missing } = await getFlowSections(flowId, deps.sectionKeys, deps.client);
+  const { have, missing } = await getFlowSections(flowId, deps.sectionKeys, ctx.locale, deps.client);
   if (missing.length === 0) return { interpretation: have, stored: true };
 
   let generated: Partial<FlowInterpretation>;
@@ -74,7 +74,7 @@ export async function produceFlowSections(
   const clean: Partial<FlowInterpretation> = {};
   for (const [key, raw] of Object.entries(generated)) {
     if (!isFlowSectionKey(key)) continue;
-    const parsed = safeParseFlowSectionContent(key, raw, "ko");
+    const parsed = safeParseFlowSectionContent(key, raw, ctx.locale);
     if (!parsed.ok) {
       // 두 가지를 함께 남긴다: 어디가 틀렸는지(이유)와 모델이 준 모양. 실패의
       // 태반이 개수 문제라 이 둘이면 로그만 보고 원인이 좁혀진다.

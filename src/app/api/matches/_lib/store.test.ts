@@ -10,6 +10,7 @@ describe("decodeMatchSections", () => {
     const out = decodeMatchSections(
       [{ section_key: "verdict", content: verdict, schema_version: 0 }],
       ["verdict"],
+      "ko",
     );
     expect(out.missing).toEqual(["verdict"]);
   });
@@ -18,6 +19,7 @@ describe("decodeMatchSections", () => {
     const out = decodeMatchSections(
       [{ section_key: "verdict", content: { headline: "" }, schema_version: MATCH_SECTIONS.verdict.version }],
       ["verdict"],
+      "ko",
     );
     expect(out.missing).toEqual(["verdict"]);
   });
@@ -26,6 +28,7 @@ describe("decodeMatchSections", () => {
     const out = decodeMatchSections(
       [{ section_key: "사라진섹션", content: {}, schema_version: 1 }],
       ["verdict"],
+      "ko",
     );
     expect(out.have).toEqual({});
   });
@@ -34,6 +37,7 @@ describe("decodeMatchSections", () => {
     const out = decodeMatchSections(
       [{ section_key: "verdict", content: verdict, schema_version: MATCH_SECTIONS.verdict.version }],
       ["verdict"],
+      "ko",
     );
     expect(out.have.verdict).toEqual(verdict);
     expect(out.missing).toEqual([]);
@@ -44,6 +48,7 @@ describe("decodeMatchSections", () => {
     const out = decodeMatchSections(
       [{ section_key: "verdict", content: verdict, schema_version: 1 }],
       ["verdict"],
+      "ko",
     );
     expect(out.have.verdict).toBeUndefined();
     expect(out.missing).toEqual(["verdict"]);
@@ -54,7 +59,7 @@ describe("쿼리", () => {
   it("빈 키 목록이면 DB 를 부르지 않는다", async () => {
     let called = false;
     const client = (() => { called = true; return Promise.resolve([]); }) as unknown as SqlClient;
-    await getMatchSections("1", [], client);
+    await getMatchSections("1", [], "ko", client);
     expect(called).toBe(false);
   });
 

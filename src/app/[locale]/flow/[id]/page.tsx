@@ -207,7 +207,7 @@ function FlowV2Published({
   profileId: string;
   currentIndex: number | null;
 }) {
-  const parsed = flowReportV2Schema("ko").safeParse(revision.publishedPayload);
+  const parsed = flowReportV2Schema(flow.locale).safeParse(revision.publishedPayload);
   if (!parsed.success) {
     console.error("[/flow/[id]] v2 저장본 파싱 실패", revision.id);
     return (
@@ -271,16 +271,16 @@ async function FlowV2Generate({
   let out: Awaited<ReturnType<typeof runFlowReportV2>> | null = null;
   let failed = false;
   try {
-    const transport = createFlowReportTransport("ko");
+    const transport = createFlowReportTransport(flow.locale);
     out = await runFlowReportV2(userId, flow.id, pendingId, {
       checkLimit: checkFlowLimit,
       spend: spendTicket,
       admit: admitRevision,
-      generate: (i: FlowGenerationInput) => generateFlowReportV2(i, transport, "ko"),
+      generate: (i: FlowGenerationInput) => generateFlowReportV2(i, transport, flow.locale),
       publish: publishRevision,
       fail: failRevision,
       getActive: getActiveRevision,
-      model: modelFor("flow", "ko"),
+      model: modelFor("flow", flow.locale),
     });
   } catch (e) {
     // message 에는 모델 응답·요청 본문이 실릴 수 있다 — 이름만 남긴다.
@@ -383,7 +383,7 @@ async function FlowSections({
     // 섹션이 남아 있어도 지워진 사람으로 이용권이 나가지 않는다.
     ({ interpretation } = await produceFlowSections(flow.id, ctx, {
       generator: flowGenerationFor(profileDeleted, () =>
-        gateFlowGeneration(chargeFlowGeneration(createFlowGenerator("ko"), userId, flow.id), userId),
+        gateFlowGeneration(chargeFlowGeneration(createFlowGenerator(flow.locale), userId, flow.id), userId),
       ),
       putStored: putFlowSections,
       sectionKeys: FLOW_SECTION_KEYS,

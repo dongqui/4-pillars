@@ -3,6 +3,7 @@ import { analyze, analyzeSynastry } from "@/lib/saju-core";
 import type { BirthInput } from "@/lib/saju-core";
 import { RELATION_COPY } from "@/lib/matches/relation-copy";
 import { buildMatchSectionRequest, matchSystemPrompt, type MatchContext } from "./index";
+import { MATCH_SECTIONS } from "../sections";
 import { STYLE } from "@/app/api/saju/_lib/prompt/style";
 import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 
@@ -94,5 +95,15 @@ describe("matchSystemPrompt — 언어", () => {
     expect(p).toContain(STYLE.ja.matchHedging[0]);
     expect(p).not.toContain("~하기 쉬워요");
     expect(p).toContain("두 사람에 대한 규칙");
+  });
+});
+
+describe("buildMatchSectionRequest — 언어", () => {
+  it("ja 궁합 요청은 ja 문체·ja 예시·ja 사실 블록을 싣는다", () => {
+    const req = buildMatchSectionRequest({ ...ctx({ type: null, subjectRole: null, counterpartRole: null }), locale: "ja" }, "verdict");
+    expect(req.system).toBe(matchSystemPrompt("ja"));
+    expect(req.user).toContain(MATCH_SECTIONS.verdict.example.ja);
+    expect(req.user).toContain("日干");
+    expect(req.user).toContain("[요청 · verdict]");
   });
 });

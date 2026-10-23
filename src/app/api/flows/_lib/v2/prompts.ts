@@ -91,9 +91,9 @@ basisRefs에는 evidence.availableFactIds에 실제로 있는 ID만 쓴다. 참�
 내부 해석 요약과 근거 참조는 사용자에게 노출하지 않는다.`;
 }
 
-// 문서 §7 의 ~~~json 배열을 그대로 옮긴 것이다. basisRefs/monthLinks 는 문서 설명대로 예시에서 제외한다.
-const EXAMPLES = JSON.stringify(
-[
+// 문서 §7 의 ~~~json 배열(ko). basisRefs/monthLinks 는 문서 설명대로 예시에서 제외한다.
+// ja·en·zh 는 번역이 아니라 그 언어 독자의 장면으로 새로 쓴 세 사례다(스펙 §3.3). 숫자·한글 없음.
+const KO_EXAMPLES = [
   {
     "case": "표현은 수월하지만 동시 진행이 부담인 경우",
     "fields": {
@@ -121,10 +121,105 @@ const EXAMPLES = JSON.stringify(
       "action": "반복되는 작업에서 손이 두 번 가는 부분 하나를 줄여보세요."
     }
   }
-],
-  null,
-  2,
-);
+];
+
+const JA_EXAMPLES = [
+  {
+    case: "表現はしやすいが同時進行が負担になる場合",
+    fields: {
+      headline: "考えを出す速さは上がりますが、仕上げるものは選ぶ必要があります",
+      opportunity: "アイデアを文章や試案として表現する仕事に力が乗ります。長く磨くより、下書きを見せて意見をもらう進め方がしやすいです。",
+      caution: "下書きを作る速さと、いくつもの作業を終える力は別です。同時に広げると修正と仕上げの段階で集中が分散しがちです。",
+      action: "新しい作業を始める前に、今回仕上げる成果物を一つ決めてください。",
+    },
+  },
+  {
+    case: "成果を見せるのに向くが範囲の調整が必要な場合",
+    fields: {
+      headline: "積み上げてきた成果を見せ、役割を広げるのに向いています",
+      opportunity: "すでに準備したものを説明し評価を受ける活動に力が乗ります。完成した仕事を整えて提案する進め方が、機会を広げるのに有利です。",
+      caution: "仕事を見せる機会と、その後の追加依頼を全部引き受ける余裕は分けて考える必要があります。最初に約束した範囲を超えると、既存の成果を保つのに負担が出ます。",
+      action: "提案するときは成果物といっしょに引き受ける範囲も明記してください。",
+    },
+  },
+  {
+    case: "はっきりした拡大より維持が中心の場合",
+    fields: {
+      headline: "大きな変化を作るより、慣れたやり方を安定させる年です",
+      opportunity: "新しい役割を探すより、慣れた作業の正確さと再現性を上げることに重みが乗ります。すでにやったことの小さな問題を改善するのに向いています。",
+      caution: "変化が大きくないからと急いで新しい目標を増やすと、既存の予定だけ複雑になることがあります。",
+      action: "繰り返す作業で二度手間になっている部分を一つ減らしてみてください。",
+    },
+  },
+];
+
+const EN_EXAMPLES = [
+  {
+    case: "Expression comes easily, but running things in parallel is a strain",
+    fields: {
+      headline: "Ideas come out faster this year, but what gets finished has to be chosen",
+      opportunity: "Work that turns ideas into drafts, documents, or mock-ups gains momentum. Showing an early version and collecting reactions goes more smoothly than polishing for a long time.",
+      caution: "The speed of producing a first draft and the strength to complete several pieces of work are different things. Spreading out at once tends to scatter focus in the revision and finishing stages.",
+      action: "Before starting anything new, decide the one deliverable to finish this time.",
+    },
+  },
+  {
+    case: "Favorable for showing results, with the scope needing control",
+    fields: {
+      headline: "A good year to show accumulated results and widen the role",
+      opportunity: "Activities that explain what has already been prepared and put it up for evaluation gain momentum. Organizing finished work into a proposal is the favorable route to more opportunity.",
+      caution: "The chance to show the work and the capacity to take on every follow-up request that comes after are separate. Going beyond the scope first agreed strains the results already in place.",
+      action: "When proposing, write down the scope to be taken on right next to the deliverable.",
+    },
+  },
+  {
+    case: "Maintenance at the center rather than clear expansion",
+    fields: {
+      headline: "A year for steadying familiar methods rather than forcing a big change",
+      opportunity: "Weight falls on raising the accuracy and repeatability of familiar work rather than seeking a new role. Well suited to fixing the small problems in things already done.",
+      caution: "Adding new goals in a hurry just because the change is small can leave only the existing schedule more tangled.",
+      action: "Remove one spot in the repeated work where something is being done twice.",
+    },
+  },
+];
+
+const ZH_EXAMPLES = [
+  {
+    case: "表达顺畅但同时推进多件事有负担的情况",
+    fields: {
+      headline: "把想法拿出来的速度变快，但要挑出真正要完成的那一个",
+      opportunity: "把点子变成文字或方案的工作有劲。与其长时间打磨，不如先拿出草稿征求意见，这样推进更顺。",
+      caution: "做出草稿的速度和把多件事收尾的力气是两回事。同时铺开，修改和收尾阶段容易分心。",
+      action: "开始新任务之前，先定下这次要完成的那一件成果。",
+    },
+  },
+  {
+    case: "有利于展示成果但需要控制范围的情况",
+    fields: {
+      headline: "有利于展示积累的成果、拓宽角色的一年",
+      opportunity: "说明已经准备好的东西、接受评价的活动有劲。把完成的工作整理成提案的方式，更有利于拓宽机会。",
+      caution: "展示工作的机会和把之后所有追加请求都接下的余力要分开看。超出最初约定的范围，维持已有成果就会有负担。",
+      action: "提案时，把成果和要承担的范围一起写清楚。",
+    },
+  },
+  {
+    case: "以维持为主、而非明显扩张的情况",
+    fields: {
+      headline: "不是制造大变化，而是把熟悉的做法做稳的一年",
+      opportunity: "比起找新角色，重心放在提高熟悉工作的准确度和可重复性。适合改进已经做过的事里的小问题。",
+      caution: "因为变化不大就急着增加新目标，只会让现有的日程更复杂。",
+      action: "在重复性工作里，找出一处要做两遍的地方减掉。",
+    },
+  },
+];
+
+/** 세 사례를 보기 좋게 찍은 JSON — 지시문의 [예시] 자리에 그대로 들어간다. */
+export const EXAMPLES: Record<Locale, string> = {
+  ko: JSON.stringify(KO_EXAMPLES, null, 2),
+  ja: JSON.stringify(JA_EXAMPLES, null, 2),
+  en: JSON.stringify(EN_EXAMPLES, null, 2),
+  zh: JSON.stringify(ZH_EXAMPLES, null, 2),
+};
 
 /**
  * 문서 §5 의 ~~~text 블록을 복사하되, 조립 자리만 실제 값으로 치환한다.
@@ -245,7 +340,7 @@ relationshipSituation 적용:
 이어지는 예시는 표현의 밀도와 문장 연결을 보여준다. 특정 사람의 실제 운세가 아니다.
 불리한 방향을 모든 사람에게 복사하지 않는다. 반드시 이번 evidence에 맞는 결론으로 새로 쓴다.
 [예시]
-${EXAMPLES}
+${EXAMPLES[locale]}
 [출력 형식 — 반드시 지켜라]
 도구 emit_flow_report 를 정확히 한 번 호출하고, 그 인자에 interpretation 과 sections(overview·career·money·romance·relationships·months·closing 전부)를 한꺼번에 담아라. interpretation 만 보내고 멈추면 실패다. 인자는 스키마의 required 필드를 모두 채운 완전한 JSON 이어야 한다.`;
 }

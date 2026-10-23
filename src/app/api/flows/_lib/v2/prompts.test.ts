@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildFlowReportUserV2, flowReportSystemV2 } from "./prompts";
+import { buildFlowReportUserV2, EXAMPLES, flowReportSystemV2 } from "./prompts";
+import { LOCALES } from "@/i18n/locales";
 import { STYLE } from "@/app/api/saju/_lib/prompt/style";
 import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 import { buildFlowGenerationInput } from "./input";
@@ -59,5 +60,23 @@ describe("flowReportSystemV2 — 언어", () => {
     expect(p).not.toContain("합니다체");
     expect(p).toContain("日干");
     expect(p.startsWith("당신은 일본어 연간 사주 풀이를 작성하는 편집자다.")).toBe(true);
+  });
+});
+
+describe("EXAMPLES — 언어", () => {
+  it("ja 지시문은 ja 예시 세 사례를 싣고 ko 사례를 싣지 않는다", () => {
+    const user = buildFlowReportUserV2(input, "ja");
+    expect(user).toContain(EXAMPLES.ja);
+    expect(user).not.toContain("표현은 수월하지만 동시 진행이 부담인 경우");
+    expect((user.match(/"case":/g) ?? []).length).toBe(3);
+  });
+  it("네 언어 예시가 JSON 이고 세 사례이며 ja·en·zh 에 한글이 없다", () => {
+    for (const l of LOCALES) {
+      const arr = JSON.parse(EXAMPLES[l]) as { case: string; fields: Record<string, string> }[];
+      expect(arr, l).toHaveLength(3);
+      for (const c of arr) expect(Object.keys(c.fields).sort()).toEqual(["action", "caution", "headline", "opportunity"]);
+      if (l !== "ko") expect(EXAMPLES[l], l).not.toMatch(/\p{Script=Hangul}/u);
+      expect(EXAMPLES[l], l).not.toMatch(/\d/);
+    }
   });
 });

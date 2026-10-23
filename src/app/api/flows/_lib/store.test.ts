@@ -20,6 +20,7 @@ describe("decodeFlowSections", () => {
         },
       ],
       ["overview"],
+      "ko",
     );
     expect(out.have.overview).toEqual(overview);
     expect(out.missing).toEqual([]);
@@ -40,6 +41,7 @@ describe("decodeFlowSections", () => {
         },
       ],
       ["overview"],
+      "ko",
     );
     const stringified = decodeFlowSections(
       [
@@ -50,6 +52,7 @@ describe("decodeFlowSections", () => {
         },
       ],
       ["overview"],
+      "ko",
     );
     expect(stringified.have).toEqual(parsed.have);
     expect(stringified.missing).toEqual([]);
@@ -59,6 +62,7 @@ describe("decodeFlowSections", () => {
     const out = decodeFlowSections(
       [{ section_key: "overview", content: overview, schema_version: 0 }],
       ["overview"],
+      "ko",
     );
     expect(out.missing).toEqual(["overview"]);
   });
@@ -72,6 +76,7 @@ describe("decodeFlowSections", () => {
         { section_key: "pivots", content: { lead: "l", pivots: [] }, schema_version: 2 },
       ],
       ["overview"],
+      "ko",
     );
     expect(out.have).toEqual({});
   });
@@ -88,6 +93,7 @@ describe("decodeFlowSections", () => {
         },
       ],
       ["overview"],
+      "ko",
     );
     expect(out.missing).toEqual(["overview"]);
     expect(out.have).toEqual({});
@@ -106,6 +112,7 @@ describe("decodeFlowSections", () => {
         },
       ],
       ["overview"],
+      "ko",
     );
     expect(out.missing).toEqual(["overview"]);
   });
@@ -119,7 +126,7 @@ describe("getFlowSections", () => {
       return Promise.resolve([]);
     }) as unknown as SqlClient;
 
-    expect(await getFlowSections("7", [], client)).toEqual({
+    expect(await getFlowSections("7", [], "ko", client)).toEqual({
       have: {},
       missing: [],
     });

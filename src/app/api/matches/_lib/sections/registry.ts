@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/locales";
 import { LabeledText, TitledText } from "@/app/api/saju/_lib/sections/primitives";
 import type { VariantSectionKey } from "@/lib/matches/relation-copy";
+import { EXAMPLES } from "./examples";
 
 export interface MatchSectionSpec {
   /**
@@ -25,11 +26,11 @@ export interface MatchSectionSpec {
   schema: (locale: Locale) => z.ZodType;
   prompt: string;
   /**
-   * 문체를 잡아주는 짧은 예시.
+   * 문체를 잡아주는 짧은 예시, 네 언어(examples.ts — 스펙 §3.3). 한 언어가 빠지면 컴파일 에러다.
    * ⚠️ 예시도 SYSTEM_PROMPT 규칙을 지켜야 한다 — 숫자를 쓰면 "쓰지 말라" 는
    * 규칙보다 예시가 이긴다.
    */
-  example: string;
+  example: Record<Locale, string>;
 }
 
 /**
@@ -59,8 +60,7 @@ export const MATCH_SECTIONS = {
       "잘 맞는다/안 맞는다로 결론 내지 마라 — 어떻게 맞물리는지를 써라.",
       "뒤에서 자세히 다룰 행동 패턴까지 여기서 다 소비하지 마라. 총평은 먼저 조망하는 자리다.",
     ].join("\n"),
-    example:
-      '{"headline":"속도가 다른 두 사람, 그래서 서로의 브레이크이자 엑셀","summary":"한쪽이 먼저 움직이고 다른 쪽이 뒤에서 정리하는 흐름이 자연스럽게 만들어져요. 급할 때는 이 차이가 답답하게 느껴지지만, 큰 결정 앞에서는 서로가 서로의 안전장치가 돼요."}',
+    example: EXAMPLES.verdict,
   },
 
   chemistry: {
@@ -80,8 +80,7 @@ export const MATCH_SECTIONS = {
       "같은 성질이 상황에 따라 양쪽에 다 나타날 수 있다 — 그런 경우라면 두 항목이 서로를 비추도록 써라.",
       "제목은 서술형 문장으로 쓴다.",
     ].join("\n"),
-    example:
-      '{"pull":[{"title":"말하지 않아도 상황을 먼저 읽어 줘요","body":"설명을 길게 하지 않아도 통하는 순간이 자주 있어요."}],"friction":[{"title":"같은 침묵을 서로 다르게 읽어요","body":"한쪽은 배려로 두는 시간을, 다른 쪽은 거리를 두는 신호로 받아들여요."}]}',
+    example: EXAMPLES.chemistry,
   },
 
   closeness: {
@@ -94,8 +93,7 @@ export const MATCH_SECTIONS = {
       "위 [이 관계에서 볼 장면] 의 항목을 그대로 label 로 베끼지 말고, 이 두 사람에게서 나온 말로 다시 써라.",
       "누가 먼저 움직이는지처럼 방향이 있는 것은 방향까지 밝혀라.",
     ].join("\n"),
-    example:
-      '[{"label":"설명을 요구받지 않을 때","body":"묻지 않고 기다려 주는 시간이 길수록 먼저 입을 여는 쪽이에요. 재촉이 들어오면 오히려 말문이 닫혀요."}]',
+    example: EXAMPLES.closeness,
   },
 
   bond: {
@@ -124,8 +122,7 @@ export const MATCH_SECTIONS = {
       "앞의 두 문단에서 이미 쓴 말을 뒤의 세 문단에서 다시 쓰지 마라. 자리는 지금이고 변화는 나중이다.",
       "변화는 단정하지 말고 경향으로 써라.",
     ].join("\n"),
-    example:
-      '{"toMe":"내가 미뤄 두던 결정을 대신 꺼내 놓는 사람이에요. 편하지만은 않은 자리라, 만나고 나면 생각이 정리되는 대신 조금 지치기도 해요.","toYou":"이 사람에게는 마음 놓고 속도를 늦출 수 있는 자리예요. 밖에서 팽팽하게 서 있던 힘을 여기서만 내려놓는 편이에요.","changeInMe":"이 사람과 오래 지낼수록 내 기준을 더 분명하게 세우게 되는 쪽으로 작용해요. 미루던 말을 그때그때 꺼내는 연습이 되기도 해요.","changeInYou":"상대는 혼자 감당하던 것을 조금씩 나누는 법을 익히게 되기 쉬워요.","changeBetween":"처음의 팽팽함이 옅어지는 대신, 서로 확인하지 않아도 되는 영역이 조금씩 넓어지는 방향으로 흘러요."}',
+    example: EXAMPLES.bond,
   },
 
   together: {
@@ -148,8 +145,7 @@ export const MATCH_SECTIONS = {
       "now 는 눈앞의 장면이고 later 는 굳어진 구조다. 같은 이야기를 시제만 바꿔 두 번 쓰지 마라.",
       "later 는 미래를 단정하지 말고 경향으로 써라.",
     ].join("\n"),
-    example:
-      '{"now":[{"label":"약속을 정할 때","body":"한쪽이 먼저 날짜를 꺼내고 다른 쪽이 조정하는 흐름이 반복돼요. 정하는 사람이 늘 같아지면 정하는 쪽이 먼저 지쳐요."}],"later":[{"label":"자연스럽게 굳어지는 역할","body":"챙기는 자리와 따라가는 자리가 굳어지기 쉬워요. 굳어진 뒤에는 바꾸자는 말 자체가 큰 이야기처럼 느껴질 수 있어요."}]}',
+    example: EXAMPLES.together,
   },
 
   conflict: {
@@ -180,8 +176,7 @@ export const MATCH_SECTIONS = {
       "triggers 는 갈등이 왜 시작되는가고 나머지 넷은 시작된 다음의 이야기다. 계기를 뒤에서 다시 설명하지 마라.",
       "미래를 단정하지 말고 경향으로 써라.",
     ].join("\n"),
-    example:
-      '{"triggers":[{"label":"한쪽이 바빠질 때","body":"연락의 간격이 벌어지면 서로 다른 결론을 냅니다. 한쪽은 지금은 그럴 때라 넘기고, 다른 쪽은 멀어지는 신호로 읽기 쉬워요."}],"onset":"한쪽은 그 자리에서 짚고 넘어가려 하고, 다른 쪽은 일단 말을 줄이는 쪽으로 물러서요.","escalation":"목소리가 커지는 대신 대화가 짧아지는 형태로 커져요. 물러선 쪽은 정리할 시간을 벌고 있는데, 짚으려던 쪽에는 무시로 읽혀요.","recovery":"먼저 말을 꺼내는 쪽이 늘 같은 사람이 되기 쉬워요. 사과보다 무엇이 서운했는지를 한 문장으로 옮겨 주는 편이 빠르게 풀려요.","blindSpot":"한쪽은 이야기를 끝낸 시점에 상황이 정리됐다고 보는데, 다른 쪽은 감정이 가라앉는 데 시간이 더 걸려요."}',
+    example: EXAMPLES.conflict,
   },
 
   advice: {
@@ -198,7 +193,6 @@ export const MATCH_SECTIONS = {
       "마음가짐이 아니라 알아볼 수 있는 행동으로 쓴다.",
       "이어서 지금 가장 먼저 해볼 것 하나를 first 에 한 문단으로 덧붙여라.",
     ].join("\n"),
-    example:
-      '{"items":[{"title":"결정을 미룰 때는 미룬다고 말해 두기","body":"침묵이 거절로 읽히는 걸 막아 줘요. 기다리는 쪽의 짐작이 관계를 깎는 자리라서요."}],"first":"서로의 속도가 다르다는 걸 탓하지 말고, 언제까지 답을 줄지만 정해 보세요. 기다리는 쪽이 훨씬 편해져요."}',
+    example: EXAMPLES.advice,
   },
 } as const satisfies Record<string, MatchSectionSpec>;

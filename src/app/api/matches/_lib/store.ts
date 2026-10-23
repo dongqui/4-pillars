@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { sql as neonSql, type SqlClient } from "@/lib/db";
 import {
   assignMatch,
@@ -24,6 +25,7 @@ export interface StoredMatchSections {
 export function decodeMatchSections(
   rows: Record<string, unknown>[],
   keys: MatchSectionKey[],
+  locale: Locale,
 ): StoredMatchSections {
   const wanted = new Set<string>(keys);
   const have: Partial<MatchInterpretation> = {};
@@ -32,7 +34,7 @@ export function decodeMatchSections(
     const key = row.section_key;
     if (!isMatchSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== matchSectionVersion(key)) continue;
-    const content = parseMatchSectionContent(key, row.content, "ko");
+    const content = parseMatchSectionContent(key, row.content, locale);
     if (content === null) continue;
     assignMatch(have, key, content);
   }
@@ -43,6 +45,8 @@ export function decodeMatchSections(
 export async function getMatchSections(
   matchId: string,
   keys: MatchSectionKey[],
+  /** 행의 언어(matches.locale). 길이 배율이 있는 스키마로 검증하므로 그 언어로 읽어야 한다 */
+  locale: Locale,
   client: SqlClient = sql,
 ): Promise<StoredMatchSections> {
   if (keys.length === 0) return { have: {}, missing: [] };
@@ -51,7 +55,7 @@ export async function getMatchSections(
     FROM match_sections
     WHERE match_id = ${matchId}::bigint AND section_key = ANY(${keys}::text[])
   `;
-  return decodeMatchSections(rows, keys);
+  return decodeMatchSections(rows, keys, locale);
 }
 
 /**

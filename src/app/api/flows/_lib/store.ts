@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { sql as neonSql, type SqlClient } from "@/lib/db";
 import {
   assignFlow,
@@ -48,6 +49,7 @@ function parseJsonbContent(v: unknown): unknown {
 export function decodeFlowSections(
   rows: Record<string, unknown>[],
   keys: FlowSectionKey[],
+  locale: Locale,
 ): StoredFlowSections {
   const wanted = new Set<string>(keys);
   const have: Partial<FlowInterpretation> = {};
@@ -56,7 +58,7 @@ export function decodeFlowSections(
     const key = row.section_key;
     if (!isFlowSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== flowSectionVersion(key)) continue;
-    const parsed = safeParseFlowSectionContent(key, parseJsonbContent(row.content), "ko");
+    const parsed = safeParseFlowSectionContent(key, parseJsonbContent(row.content), locale);
     if (!parsed.ok) {
       // 버전이 맞는데 검증에 걸린 행이다 — 버전 불일치는 바로 위에서 이미 걸러졌다.
       // 정상적으로는 나올 수 없는 상태(jsonb 손상 등)이고, 조용히 넘기면 매 열람마다
@@ -77,6 +79,8 @@ export function decodeFlowSections(
 export async function getFlowSections(
   flowId: string,
   keys: FlowSectionKey[],
+  /** 행의 언어(flows.locale) */
+  locale: Locale,
   client: SqlClient = sql,
 ): Promise<StoredFlowSections> {
   if (keys.length === 0) return { have: {}, missing: [] };
@@ -85,7 +89,7 @@ export async function getFlowSections(
       FROM flow_sections
      WHERE flow_id = ${flowId}::bigint AND section_key = ANY(${keys}::text[])
   `;
-  return decodeFlowSections(rows, keys);
+  return decodeFlowSections(rows, keys, locale);
 }
 
 /**

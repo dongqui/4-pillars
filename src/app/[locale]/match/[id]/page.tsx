@@ -108,7 +108,7 @@ export default async function MatchResultPage({
 
   // 저장된 섹션을 먼저 읽는다. DB 한 번이라 빠르고, 여기서 읽어 두면 두 가지가 갈린다:
   // 생성기를 아예 만들지 않아도 되는 경우와, 기다리는 동안 보여줄 것이 있는 경우.
-  const stored = await getMatchSections(match.id, MATCH_SECTION_KEYS);
+  const stored = await getMatchSections(match.id, MATCH_SECTION_KEYS, match.locale);
   const mode = matchLoadingMode(stored);
 
   // 다 있으면 <Suspense> 자체를 세우지 않는다. 로딩 화면이 한 프레임도 스치지 않는다.
@@ -226,7 +226,7 @@ async function MatchSections({
     ({ interpretation } = await produceMatchSections(matchId, ctx, {
       generator: matchGenerationFor(anyDeleted, () =>
         gateMatchGeneration(
-          spendOnMatchGeneration(createMatchGenerator("ko"), { userId, matchId }),
+          spendOnMatchGeneration(createMatchGenerator(ctx.locale), { userId, matchId }),
           userId,
         ),
       ),
