@@ -1,12 +1,8 @@
-// /report 데모 화면이 그리는 샘플. 문구는 프롬프트(sections/registry.ts)가 뽑아낼
+// ReportBody 렌더 테스트의 입력 샘플(옛 /report 데모 — P4 에서 데모는 없앴다). 문구는 프롬프트(sections/registry.ts)가 뽑아낼
 // 결과와 같은 규칙을 따른다 — traits 의 basis 와 evidence(근거 차트)에서만 사주
 // 용어를 쓰고, 나머지는 용어 없이 쉬운 말로 쓴다.
 
 import type { ReportContent } from "./report-content";
-import type { Locale } from "@/i18n/locales";
-import { formatDate, formatTime } from "@/i18n/format";
-import { t as common } from "@/i18n/messages/common";
-import { ELEMENT_ORDER, elementName, strengthName } from "@/i18n/messages/saju";
 import { t } from "@/i18n/messages/report";
 
 export const sampleReport: ReportContent = {
@@ -161,35 +157,3 @@ export const sampleReport: ReportContent = {
     },
   ],
 };
-
-/**
- * 데모를 그 언어로. 본문(샘플 해석)은 한국어 샘플 그대로다 — 번역이 아니라 콘텐츠 창작이라
- * landing.preview 처럼 언어별 샘플을 쓰는 것은 P4 와 같이 본다(로드맵에 적는다). 여기서는
- * 계산값에서 오는 것만 바꾼다: 히어로 한 줄, 강약, 오행 이름, 면책 문구.
- */
-export function sampleReportFor(locale: Locale): ReportContent {
-  const m = t(locale);
-  const cal = common(locale).terms.calendar;
-  return {
-    ...sampleReport,
-    meta: {
-      name: sampleReport.meta.name,
-      birthLine: m.meta.birthLine({
-        calendar: cal.solar,
-        date: formatDate(locale, { y: 1990, m: 2, d: 20 }),
-        leap: false,
-        time: formatTime(locale, { h: 4, m: 30 }),
-        dayPillar: m.meta.dayPillar({ korean: "갑자", hanja: "甲子" }),
-      }),
-    },
-    evidence: {
-      ...sampleReport.evidence,
-      elements: sampleReport.evidence.elements.map((e) => ({
-        ...e,
-        name: elementName(locale, ELEMENT_ORDER[["wood", "fire", "earth", "metal", "water"].indexOf(e.element)]),
-      })),
-      strength: { ...sampleReport.evidence.strength, level: strengthName(locale, "신강") },
-      disclaimer: m.chart.disclaimer,
-    },
-  };
-}

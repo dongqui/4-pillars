@@ -19,7 +19,6 @@ import { draftToSubject, type ReportSubject } from "./_lib/subject";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
 import { toReportMeta } from "./_lib/to-meta";
 import { toReportContent } from "./_lib/to-report-content";
-import { sampleReportFor } from "./_lib/report-content.fixture";
 import { ReportShell } from "./_components/ReportShell";
 import { ReportBody } from "./_components/ReportBody";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
@@ -145,16 +144,12 @@ export default async function ReportPage({
 
   // 프로필을 가리키지 않은 요청. 계정은 없어도 퍼널을 지나온 사람은 자기 드래프트가
   // 있으므로 실데이터 무료 리포트를 보여준다 — 잠긴 섹션의 CTA 가 로그인·결제로 이어진다.
-  // 드래프트도 없으면 지금까지처럼 픽스처 데모다.
+  // 드래프트도 없으면 퍼널 입구로 보낸다. 픽스처 데모(한국어 샘플 본문)는 P4 에서 없앴다 —
+  // /en 에 들어온 사람이 한국어 샘플을 보는 것은 언어별 생성의 취지와 어긋나고, 네 언어
+  // 샘플을 따로 쓸 만큼의 가치가 이 폴백에 없다(스펙 §7).
   if (param.kind === "absent") {
     const draft = await readCurrentDraft();
-    if (draft === null) {
-      return (
-        <ReportShell displayName={displayName}>
-          <ReportBody locale={locale} content={sampleReportFor(locale)} access={access} />
-        </ReportShell>
-      );
-    }
+    if (draft === null) redirect(localePath(locale, "/funnel?step=name"));
     return (
       <ReportShell displayName={displayName}>
         <Suspense fallback={<LoadingScreen preset="report" />}>
