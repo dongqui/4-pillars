@@ -1,5 +1,6 @@
 import { sql as neonSql } from "@/lib/db";
 import type { Gender } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import {
   assign,
   isSectionKey,
@@ -21,6 +22,8 @@ const sql = neonSql as unknown as SqlClient;
 
 export interface CacheRecord {
   chartKey: string;
+  /** 서술의 언어. 섹션 행의 키에 들어간다 — 원국은 공유되고 글은 언어마다 따로다 */
+  locale: Locale;
   gender: Gender;
   pillars: PillarsJson;
   interpretation: Partial<Interpretation>;
@@ -47,6 +50,7 @@ export interface CachedSections {
 export function decodeSections(
   rows: Record<string, unknown>[],
   keys: SectionKey[],
+  locale: Locale,
 ): CachedSections {
   const wanted = new Set<string>(keys);
   const have: Partial<Interpretation> = {};
@@ -55,7 +59,7 @@ export function decodeSections(
     const key = row.section_key;
     if (!isSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== sectionVersion(key)) continue;
-    const content = parseSectionContent(key, row.content, "ko");
+    const content = parseSectionContent(key, row.content, locale);
     if (content === null) continue;
     assign(have, key, content);
   }
@@ -69,6 +73,7 @@ export function decodeSections(
  */
 export async function getCached(
   chartKey: string,
+  locale: Locale,
   keys: SectionKey[],
   client: SqlClient = sql,
 ): Promise<CachedSections> {
@@ -76,9 +81,9 @@ export async function getCached(
   const rows = await client`
     SELECT section_key, content, schema_version
     FROM saju_interpretation_sections
-    WHERE chart_key = ${chartKey} AND section_key = ANY(${keys}::text[])
+    WHERE chart_key = ${chartKey} AND locale = ${locale} AND section_key = ANY(${keys}::text[])
   `;
-  return decodeSections(rows, keys);
+  return decodeSections(rows, keys, locale);
 }
 
 /**
@@ -93,6 +98,7 @@ export type SectionWrite = {
 export type SectionRecord = {
   [K in SectionKey]: {
     chartKey: string;
+    locale: Locale;
     sectionKey: K;
     content: SectionContent<K>;
     model: string;
@@ -124,6 +130,7 @@ export function toSectionWrites(interpretation: Partial<Interpretation>): Sectio
  */
 export async function putSections(
   chartKey: string,
+  locale: Locale,
   sections: SectionWrite[],
   model: string,
   client: SqlClient = sql,
@@ -133,10 +140,10 @@ export async function putSections(
   const contents = sections.map((s) => JSON.stringify(s.content));
   const versions = sections.map((s) => sectionVersion(s.sectionKey));
   await client`
-    INSERT INTO saju_interpretation_sections (chart_key, section_key, content, model, schema_version)
-    SELECT ${chartKey}, t.k, t.c::jsonb, ${model}, t.v
+    INSERT INTO saju_interpretation_sections (chart_key, locale, section_key, content, model, schema_version)
+    SELECT ${chartKey}, ${locale}, t.k, t.c::jsonb, ${model}, t.v
     FROM UNNEST(${keys}::text[], ${contents}::text[], ${versions}::int[]) AS t(k, c, v)
-    ON CONFLICT (chart_key, section_key) DO UPDATE
+    ON CONFLICT (chart_key, locale, section_key) DO UPDATE
     SET content = EXCLUDED.content,
         model = EXCLUDED.model,
         schema_version = EXCLUDED.schema_version,
@@ -160,7 +167,13 @@ export async function putCached(record: CacheRecord, client: SqlClient = sql): P
     )
     ON CONFLICT (chart_key) DO NOTHING
   `;
-  await putSections(record.chartKey, toSectionWrites(record.interpretation), record.model, client);
+  await putSections(
+    record.chartKey,
+    record.locale,
+    toSectionWrites(record.interpretation),
+    record.model,
+    client,
+  );
 }
 
 /**
@@ -172,15 +185,16 @@ export async function putSection(
   client: SqlClient = sql,
 ): Promise<void> {
   await client`
-    INSERT INTO saju_interpretation_sections (chart_key, section_key, content, model, schema_version)
+    INSERT INTO saju_interpretation_sections (chart_key, locale, section_key, content, model, schema_version)
     VALUES (
       ${record.chartKey},
+      ${record.locale},
       ${record.sectionKey},
       ${JSON.stringify(record.content)}::jsonb,
       ${record.model},
       ${sectionVersion(record.sectionKey)}
     )
-    ON CONFLICT (chart_key, section_key) DO UPDATE
+    ON CONFLICT (chart_key, locale, section_key) DO UPDATE
     SET content = EXCLUDED.content,
         model = EXCLUDED.model,
         schema_version = EXCLUDED.schema_version,

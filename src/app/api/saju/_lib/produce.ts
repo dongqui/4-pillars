@@ -1,4 +1,5 @@
 import type { SajuAnalysis } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import { chartKey, pillarsJson } from "./key";
 import type { CachedSections, CacheRecord } from "./store";
 import {
@@ -28,7 +29,7 @@ export class GenerationError extends Error {
 
 export interface ProduceDeps {
   generator: InterpretationGenerator;
-  getCached: (chartKey: string, keys: SectionKey[]) => Promise<CachedSections>;
+  getCached: (chartKey: string, locale: Locale, keys: SectionKey[]) => Promise<CachedSections>;
   putCached: (record: CacheRecord) => Promise<void>;
   /** 요청할 섹션. 무료/유료 결정은 호출자 몫이다. */
   sectionKeys: SectionKey[];
@@ -41,9 +42,10 @@ export interface ProduceDeps {
 export async function produceSections(
   analysis: SajuAnalysis,
   deps: ProduceDeps,
+  locale: Locale,
 ): Promise<{ interpretation: Partial<Interpretation>; cached: boolean }> {
   const cKey = chartKey(analysis.chart);
-  const { have, missing } = await deps.getCached(cKey, deps.sectionKeys);
+  const { have, missing } = await deps.getCached(cKey, locale, deps.sectionKeys);
 
   const interpretation: Partial<Interpretation> = { ...have };
   if (missing.length === 0) return { interpretation, cached: true };
@@ -52,7 +54,7 @@ export async function produceSections(
   // (섹션 단위 실패는 다음 요청에서 missing 으로 다시 잡힌다).
   let generated: Partial<Interpretation>;
   try {
-    generated = await deps.generator.generateSections(analysis, missing);
+    generated = await deps.generator.generateSections(analysis, missing, locale);
   } catch (e) {
     throw new GenerationError(e, interpretation);
   }
@@ -67,7 +69,7 @@ export async function produceSections(
   for (const key of missing) {
     const raw = generated[key];
     if (raw === undefined) continue;
-    const parsed = parseSectionContent(key, raw, "ko");
+    const parsed = parseSectionContent(key, raw, locale);
     if (parsed === null) {
       console.warn(`[produceSections] 섹션 검증 실패, 건너뜀: ${key}`);
       continue;
@@ -80,6 +82,7 @@ export async function produceSections(
   if (Object.keys(validated).length > 0) {
     await deps.putCached({
       chartKey: cKey,
+      locale,
       gender: analysis.chart.gender,
       pillars: pillarsJson(analysis.chart),
       interpretation: validated,

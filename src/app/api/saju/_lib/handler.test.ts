@@ -32,7 +32,7 @@ describe("handleSaju", () => {
       getCached: vi.fn().mockResolvedValue({ have: { overview }, missing: [] }),
       generator: { model: "stub", generateSections: vi.fn() },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ cached: true, interpretation: { overview } });
     expect(d.generator.generateSections).not.toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe("handleSaju", () => {
 
   it("캐시 MISS: 없는 섹션만 생성해 저장하고 cached=false", async () => {
     const d = deps();
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ cached: false });
     expect(d.putCached).toHaveBeenCalledOnce();
@@ -54,8 +54,8 @@ describe("handleSaju", () => {
       getCached: vi.fn().mockResolvedValue({ have: { overview }, missing: ["strengths"] }),
       generator: gen,
     });
-    await handleSaju(validBody, d);
-    expect(gen.generateSections).toHaveBeenCalledWith(expect.anything(), ["strengths"]);
+    await handleSaju(validBody, d, "ko");
+    expect(gen.generateSections).toHaveBeenCalledWith(expect.anything(), ["strengths"], "ko");
   });
 
   it("캐시에 있던 섹션과 새로 생성한 섹션을 합쳐 응답한다", async () => {
@@ -63,7 +63,7 @@ describe("handleSaju", () => {
       sectionKeys: ["overview", "strengths"],
       getCached: vi.fn().mockResolvedValue({ have: { overview }, missing: ["strengths"] }),
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     const body = res.body as SajuResponse;
     expect(Object.keys(body.interpretation).sort()).toEqual(["overview", "strengths"]);
   });
@@ -77,7 +77,7 @@ describe("handleSaju", () => {
         generateSections: vi.fn().mockResolvedValue({ overview }),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect(res.status).toBe(200);
     expect(Object.keys((res.body as SajuResponse).interpretation)).toEqual(["overview"]);
   });
@@ -93,7 +93,7 @@ describe("handleSaju", () => {
         generateSections: vi.fn().mockResolvedValue({ overview: { headline: "h", summary: "s" } }),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect(res.status).toBe(200);
     expect((res.body as SajuResponse).interpretation).toEqual({});
     expect(d.putCached).not.toHaveBeenCalled();
@@ -115,7 +115,7 @@ describe("handleSaju", () => {
         }),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     const body = res.body as SajuResponse;
     expect(Object.keys(body.interpretation)).toEqual(["overview"]);
     expect(d.putCached).toHaveBeenCalledOnce();
@@ -135,7 +135,7 @@ describe("handleSaju", () => {
           .mockResolvedValue({ overview: { headline: "h", summary: "s", traits: [trait, trait, trait, trait] } }),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect((res.body as SajuResponse).interpretation).toEqual({
       overview: { headline: "h", summary: "s", traits: [trait, trait, trait, trait] },
     });
@@ -155,7 +155,7 @@ describe("handleSaju", () => {
         }),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     const body = res.body as SajuResponse;
     expect(Object.keys(body.interpretation)).toEqual(["overview"]);
     const putArg = vi.mocked(d.putCached).mock.calls[0][0];
@@ -163,13 +163,13 @@ describe("handleSaju", () => {
   });
 
   it("잘못된 입력 → 400", async () => {
-    const res = await handleSaju({ ...validBody, gender: "x" }, deps());
+    const res = await handleSaju({ ...validBody, gender: "x" }, deps(), "ko");
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("error");
   });
 
   it("계산 불가한 날짜 → 422", async () => {
-    const res = await handleSaju({ ...validBody, month: 2, day: 31 }, deps());
+    const res = await handleSaju({ ...validBody, month: 2, day: 31 }, deps(), "ko");
     expect(res.status).toBe(422);
     expect(res.body).toHaveProperty("error");
   });
@@ -181,7 +181,7 @@ describe("handleSaju", () => {
         generateSections: vi.fn().mockRejectedValue(new Error("LLM down")),
       },
     });
-    const res = await handleSaju(validBody, d);
+    const res = await handleSaju(validBody, d, "ko");
     expect(res.status).toBe(502);
     expect(d.putCached).not.toHaveBeenCalled();
   });

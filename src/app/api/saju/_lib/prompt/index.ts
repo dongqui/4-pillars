@@ -2,6 +2,7 @@
 // 프롬프트를 만드는 유일한 자리 — 어떤 LLM 을 쓰든 여기서 나온 SectionRequest 를 옮기기만 한다.
 
 import type { SajuAnalysis } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import { SECTIONS, llmInputSchema, type SectionKey } from "../sections";
 import { chartFacts } from "./facts";
 import { SECTION_TOOL_NAME, SYSTEM_PROMPT } from "./system";
@@ -23,6 +24,7 @@ export interface SectionRequest {
 export function buildSectionRequest(
   analysis: SajuAnalysis,
   key: SectionKey,
+  locale: Locale,
 ): SectionRequest {
   const spec = SECTIONS[key];
 
@@ -42,6 +44,6 @@ export function buildSectionRequest(
     system: SYSTEM_PROMPT,
     user,
     toolName: SECTION_TOOL_NAME,
-    inputSchema: llmInputSchema(key, "ko"),
+    inputSchema: llmInputSchema(key, locale),
   };
 }

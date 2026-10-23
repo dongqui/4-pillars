@@ -44,4 +44,4 @@ flow 쪽은 자기 안에서 `0033_flows` → `0036_flow_sections` → `0037/003
 재번호를 매길 이유가 되지 않는다** — 겹침은 병렬 개발의 흔적일 뿐, 겹친 두 파일
 모두 이미 적용됐을 수 있다.
 
-**다음 번호는 0059 부터다.**
+**다음 번호는 0066 부터다.** 0062 는 리포트 캐시 PK 교체(`(chart_key, locale, section_key)`)에 예약돼 있다 — 공유 개발 DB 에서 옛 코드의 `ON CONFLICT` 를 깨뜨리는 문장이라 P4 머지 직전에 파일을 만들어 적용한다(`docs/superpowers/specs/2026-10-22-llm-locale-design.md` §2).

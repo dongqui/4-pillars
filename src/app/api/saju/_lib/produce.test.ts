@@ -26,7 +26,7 @@ describe("produceSections", () => {
       getCached: vi.fn().mockResolvedValue({ have: { overview }, missing: [] }),
       generator: { model: "stub", generateSections: vi.fn() },
     });
-    const res = await produceSections(analysis, d);
+    const res = await produceSections(analysis, d, "ko");
 
     expect(res).toEqual({ interpretation: { overview }, cached: true });
     expect(d.generator.generateSections).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe("produceSections", () => {
 
   it("캐시 MISS: 없는 섹션만 생성해 저장하고 cached=false", async () => {
     const d = deps();
-    const res = await produceSections(analysis, d);
+    const res = await produceSections(analysis, d, "ko");
 
     expect(res.cached).toBe(false);
     expect(res.interpretation.overview).toBeDefined();
@@ -54,7 +54,7 @@ describe("produceSections", () => {
     });
 
     // .catch(e => e) 로 받는다 — rejects.toBeInstanceOf 만 쓰면 partial 을 못 본다.
-    const err = await produceSections(analysis, d).catch((e: unknown) => e);
+    const err = await produceSections(analysis, d, "ko").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(GenerationError);
     expect((err as GenerationError).partial).toEqual({ overview });
     expect(d.putCached).not.toHaveBeenCalled();
@@ -64,7 +64,18 @@ describe("produceSections", () => {
   it("캐시 조회가 실패하면 그대로 전파한다", async () => {
     const d = deps({ getCached: vi.fn().mockRejectedValue(new Error("db down")) });
 
-    await expect(produceSections(analysis, d)).rejects.toThrow("db down");
-    await expect(produceSections(analysis, d)).rejects.not.toBeInstanceOf(GenerationError);
+    await expect(produceSections(analysis, d, "ko")).rejects.toThrow("db down");
+    await expect(produceSections(analysis, d, "ko")).rejects.not.toBeInstanceOf(GenerationError);
+  });
+});
+
+describe("locale 전달", () => {
+  it("요청 언어를 캐시 조회·생성기·저장에 그대로 넘긴다", async () => {
+    const gen = { model: "stub", generateSections: vi.fn().mockResolvedValue({ overview }) };
+    const d = deps({ generator: gen });
+    await produceSections(analysis, d, "ja");
+    expect(d.getCached).toHaveBeenCalledWith(expect.any(String), "ja", ["overview"]);
+    expect(gen.generateSections).toHaveBeenCalledWith(expect.anything(), ["overview"], "ja");
+    expect(d.putCached).toHaveBeenCalledWith(expect.objectContaining({ locale: "ja" }));
   });
 });

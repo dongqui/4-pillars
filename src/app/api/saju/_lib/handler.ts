@@ -1,4 +1,5 @@
 import { analyze } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import { parseRequest, ValidationError } from "./input";
 import { GenerationError, produceSections, type ProduceDeps } from "./produce";
 import type { ErrorResponse, SajuResponse } from "./types";
@@ -11,7 +12,11 @@ export interface HandlerResult {
   body: SajuResponse | ErrorResponse;
 }
 
-export async function handleSaju(raw: unknown, deps: HandlerDeps): Promise<HandlerResult> {
+export async function handleSaju(
+  raw: unknown,
+  deps: HandlerDeps,
+  locale: Locale,
+): Promise<HandlerResult> {
   // 1. 입력 검증
   let parsed;
   try {
@@ -34,7 +39,7 @@ export async function handleSaju(raw: unknown, deps: HandlerDeps): Promise<Handl
   //    (화면과 달리 호출자가 무엇을 받을지 모른다). DB 오류는 전파해 500 이 된다.
   let produced;
   try {
-    produced = await produceSections(analysis, deps);
+    produced = await produceSections(analysis, deps, locale);
   } catch (e) {
     if (e instanceof GenerationError) return { status: 502, body: { error: "generationFailed" } };
     throw e;

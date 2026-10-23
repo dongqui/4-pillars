@@ -26,13 +26,17 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const result = await handleSaju(raw, {
-      generator: generator(),
-      getCached,
-      putCached,
-      // 결제 연동 전까지는 무료 범위만. 유료 키를 언제 넓힐지는 별도 작업이다.
-      sectionKeys: FREE_SECTION_KEYS,
-    });
+    const result = await handleSaju(
+      raw,
+      {
+        generator: generator(),
+        getCached,
+        putCached,
+        // 결제 연동 전까지는 무료 범위만. 유료 키를 언제 넓힐지는 별도 작업이다.
+        sectionKeys: FREE_SECTION_KEYS,
+      },
+      locale,
+    );
     return Response.json(localizeBody(locale, result.body), { status: result.status });
   } catch (e) {
     console.error("[POST /api/saju]", e);

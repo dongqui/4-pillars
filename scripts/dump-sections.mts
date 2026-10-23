@@ -81,7 +81,7 @@ const rows: Row[] = await Promise.all(
   SECTION_KEYS.map(async (key): Promise<Row> => {
     const t0 = Date.now();
     try {
-      const wrapped = await transport(buildSectionRequest(analysis, key));
+      const wrapped = await transport(buildSectionRequest(analysis, key, "ko"));
       const ms = Date.now() - t0;
       const content =
         typeof wrapped === "object" && wrapped !== null && "content" in wrapped

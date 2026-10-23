@@ -2,6 +2,7 @@
 // 주입받은 transport 하나로 빠져 있다 — 어떤 모델을 쓸지는 이 파일 밖 문제다.
 
 import type { SajuAnalysis } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import { assign, type Interpretation, type SectionKey } from "./sections";
 import { buildSectionRequest, type SectionRequest } from "./prompt";
 import type { InterpretationGenerator } from "./types";
@@ -27,13 +28,14 @@ export class PromptedGenerator implements InterpretationGenerator {
   async generateSections(
     analysis: SajuAnalysis,
     keys: SectionKey[],
+    locale: Locale,
   ): Promise<Partial<Interpretation>> {
     // 섹션마다 독립된 호출이라 병렬로 보낸다. 한 섹션이 죽어도 나머지는 남고,
     // 빠진 섹션은 다음 요청에서 missing 으로 다시 잡힌다.
     const settled = await Promise.all(
       keys.map(async (key) => {
         try {
-          const raw = await this.transport(buildSectionRequest(analysis, key));
+          const raw = await this.transport(buildSectionRequest(analysis, key, locale));
           return { key, content: unwrapContent(raw) };
         } catch (e) {
           console.warn(`[PromptedGenerator] 섹션 생성 실패, 건너뜀: ${key}`, e);

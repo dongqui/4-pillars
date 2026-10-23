@@ -72,15 +72,21 @@ async function ProfileReport({
   }
 
   const year = new Date().getFullYear();
+  // 서술의 언어는 요청의 로케일이다 — 캐시 행도 이 언어로 갈린다.
+  const locale = await getLocale();
   let interpretation: Partial<Interpretation>;
   let rateLimited = false;
   try {
-    ({ interpretation } = await produceSections(analysis, {
-      generator,
-      getCached,
-      putCached,
-      sectionKeys: access.isUnlocked ? SECTION_KEYS : FREE_SECTION_KEYS,
-    }));
+    ({ interpretation } = await produceSections(
+      analysis,
+      {
+        generator,
+        getCached,
+        putCached,
+        sectionKeys: access.isUnlocked ? SECTION_KEYS : FREE_SECTION_KEYS,
+      },
+      locale,
+    ));
   } catch (e) {
     if (e instanceof GenerationError) {
       // 한도에 걸린 것은 실패가 아니다 — 캐시에 있던 것만으로 이어가되, 보여줄 것이
@@ -106,7 +112,6 @@ async function ProfileReport({
     return rateLimited ? <ReportRateLimited /> : <ReportError retryHref={retryHref} />;
   }
 
-  const locale = await getLocale();
   const content = toReportContent(
     locale,
     analysis,

@@ -1,4 +1,5 @@
 import type { SajuAnalysis } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import { assign, type Interpretation, type SectionKey } from "./sections";
 import type { InterpretationGenerator } from "./types";
 
@@ -13,7 +14,9 @@ export class StubGenerator implements InterpretationGenerator {
   async generateSections(
     analysis: SajuAnalysis,
     keys: SectionKey[],
+    _locale: Locale,
   ): Promise<Partial<Interpretation>> {
+    // 자리표시자 문구는 ko 그대로다 — 한도 때문에 사용자에게 나가지 않는다.
     const dm = analysis.chart.dayMaster;
 
     const all: Interpretation = {

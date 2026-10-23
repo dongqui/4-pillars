@@ -11,7 +11,7 @@ describe("PromptedGenerator", () => {
   it("요청한 섹션마다 transport 를 한 번씩 부른다", async () => {
     const transport = vi.fn(ok);
     const keys: SectionKey[] = ["strengths", "cautions"];
-    await new PromptedGenerator("test", transport).generateSections(analysis, keys);
+    await new PromptedGenerator("test", transport).generateSections(analysis, keys, "ko");
     expect(transport).toHaveBeenCalledTimes(2);
     expect(transport.mock.calls.map(([req]) => req.key).sort()).toEqual([...keys].sort());
   });
@@ -19,7 +19,7 @@ describe("PromptedGenerator", () => {
   it("content 를 벗겨서 돌려준다", async () => {
     const out = await new PromptedGenerator("test", ok).generateSections(analysis, [
       "strengths",
-    ]);
+    ], "ko");
     expect(out.strengths).toEqual([{ title: "t", body: "b" }]);
   });
 
@@ -32,7 +32,7 @@ describe("PromptedGenerator", () => {
     const out = await new PromptedGenerator("test", transport).generateSections(analysis, [
       "strengths",
       "cautions",
-    ]);
+    ], "ko");
     expect(Object.keys(out)).toEqual(["strengths"]);
     warn.mockRestore();
   });
@@ -43,7 +43,7 @@ describe("PromptedGenerator", () => {
     const transport: SectionTransport = async () => [{ title: "t", body: "b" }];
     const out = await new PromptedGenerator("test", transport).generateSections(analysis, [
       "strengths",
-    ]);
+    ], "ko");
     expect(out).toEqual({});
   });
 
@@ -52,6 +52,6 @@ describe("PromptedGenerator", () => {
   });
 
   it("키가 비면 빈 객체", async () => {
-    expect(await new PromptedGenerator("test", ok).generateSections(analysis, [])).toEqual({});
+    expect(await new PromptedGenerator("test", ok).generateSections(analysis, [], "ko")).toEqual({});
   });
 });

@@ -1,5 +1,6 @@
 import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import type { SajuAnalysis } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
 import type { Interpretation, SectionKey } from "./sections";
 
 // 해석의 shape 은 전부 ./sections 레지스트리가 정의한다. 여기서 다시 선언하지 않는다.
@@ -34,5 +35,7 @@ export interface InterpretationGenerator {
   generateSections(
     analysis: SajuAnalysis,
     keys: SectionKey[],
+    /** 서술을 쓸 언어. 문체 블록·예시·스키마 배율이 따른다 */
+    locale: Locale,
   ): Promise<Partial<Interpretation>>;
 }
