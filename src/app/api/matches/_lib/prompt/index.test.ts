@@ -3,7 +3,7 @@ import { analyze, analyzeSynastry } from "@/lib/saju-core";
 import type { BirthInput } from "@/lib/saju-core";
 import { RELATION_COPY } from "@/lib/matches/relation-copy";
 import { buildMatchSectionRequest, matchSystemPrompt, type MatchContext } from "./index";
-import { MATCH_SECTIONS } from "../sections";
+import { MATCH_SECTIONS, matchLlmInputSchema } from "../sections";
 import { STYLE } from "@/app/api/saju/_lib/prompt/style";
 import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 
@@ -105,5 +105,14 @@ describe("buildMatchSectionRequest — 언어", () => {
     expect(req.user).toContain(MATCH_SECTIONS.verdict.example.ja);
     expect(req.user).toContain("日干");
     expect(req.user).toContain("[요청 · verdict]");
+  });
+});
+
+describe("tool 스키마의 언어", () => {
+  // 리뷰(2026-10-24): 모델에게 주는 JSON Schema 가 "ko" 고정이었다 — 파서는 ctx.locale 배율로 검증하니
+  // 둘이 갈릴 수 있는 구조였다(지금 궁합 잎 스키마엔 길이 제약이 없어 바이트가 같다).
+  it("요청의 inputSchema 는 ctx.locale 의 스키마다", () => {
+    const c = { ...ctx({ type: null, subjectRole: null, counterpartRole: null }), locale: "en" as const };
+    expect(buildMatchSectionRequest(c, "chemistry").inputSchema).toEqual(matchLlmInputSchema("chemistry", "en"));
   });
 });

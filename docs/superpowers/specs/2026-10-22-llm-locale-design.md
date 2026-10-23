@@ -157,7 +157,7 @@ prefix 캐시: 한 상담·한 리포트 안에서 언어는 고정이라 시스
 
 호출 모양: `chartFacts(analysis, { label, locale })`(label 기본값 "원국"은 그대로 — 지시문 쪽 라벨), `matchFacts(ctx)`(ctx.locale), 흐름 v1 `buildFlowContext(…, locale)`·`flowFacts(ctx)`(`sewunKorean`·`daeunKorean` 필드는 이름을 `sewun`·`daeun` 으로 바꾸고 그 언어 표기를 담는다), 흐름 v2 `buildFlowEvidence(analysis, flowYear, months, locale)`(natal.dayMaster·annual.pillar·cycle.daeun·오행 키), 상담 `luckFacts(analysis, at, locale)`·`factsForProfile(profile, at, locale)`.
 
-- `FLOW_CALC_VERSION`(v2 evidence 의 `request_hash` 재료)은 **올리지 않는다** — ko evidence 가 바이트 단위로 같다. `PROMPT_BUNDLE_VERSION` 은 2 로 올린다(문체 절과 예시가 언어별로 바뀌었다). 기존 발행본은 `active_revision_id` 가 있으면 재생성되지 않으므로 기록용이다.
+- `FLOW_CALC_VERSION`(v2 evidence 의 `request_hash` 재료)은 **올리지 않는다** — ko evidence 가 바이트 단위로 같다. `PROMPT_BUNDLE_VERSION` 도 **올리지 않는다**(구현 중 수정, 2026-10-24): ko v2 프롬프트가 픽스처로 바이트 동일하고 비한국어 행은 아직 없어, 올리면 ko pending revision 의 request_hash 만 흔들린다. 문체 절이 바뀐 것은 ja·en·zh 뿐이고 그 행은 이 버전에서 처음 생긴다.
 - 캐시 `version`(리포트·궁합·흐름 v1 섹션)은 올리지 않는다. ko 프롬프트가 안 바뀌었다.
 - `criteria.ts` 의 `basis` 문자열("비겁 세력 7.5(비견 2 · 겁재 2)")은 ko 사실 블록을 가리키는데 ko 가 안 바뀌므로 그대로 맞다.
 - 궁합 `[관계]` 블록의 역할 이름: 고정 유형은 `relationLabel`(ko, 지시문 쪽)을 그대로 두고, custom 역할은 사용자가 그 언어로 쓴 것이 그대로 간다. P3 가 "P4 에서 다시 본다" 고 넘긴 "ja 사용자가 고른 親 이 DB 에 부모로 남는 문제" 는 **지시문이 ko 로 남는 이 설계에서는 그대로 맞다** — 변경 없음.

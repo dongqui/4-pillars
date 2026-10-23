@@ -43,8 +43,10 @@ import {
   stemName,
   strengthName,
   tenGodGroupName,
+  tieName,
   yinYangName,
 } from "@/i18n/messages/saju";
+import type { InteractionTarget } from "../score";
 import { currentDaeun, monthScores, type MonthScore } from "../month-scores";
 import type { FlowMonth } from "../pivots";
 
@@ -158,6 +160,23 @@ function daeunPhaseOf(analysis: SajuAnalysis, flowYear: number): "초반" | "중
   return "후반";
 }
 
+/**
+ * 작용 줄("일지와 충")의 자리 이름과 관계 종류. 둘 다 사전 용어라 그 언어 표기로 낸다 —
+ * 금지 목록(flowSystemPrompt)이 冲/Clash 를 찍는데 [사실] 이 "충" 을 보여 주면 대조가 안 된다(스펙 §5).
+ * "와" 는 지시문 쪽 조사라 그대로다. ko 는 사전 값이 원문과 같아 바이트 불변이다.
+ */
+function interactionLine(locale: Locale, target: InteractionTarget, kind: Parameters<typeof tieName>[1]): string {
+  const T = common(locale).terms;
+  const place =
+    target === "세운" ? T.sewun
+    : target === "대운" ? T.daeun
+    : target === "년지" ? T.branchAt.year
+    : target === "월지" ? T.branchAt.month
+    : target === "일지" ? T.branchAt.day
+    : T.branchAt.hour;
+  return `${place}와 ${tieName(locale, kind)}`;
+}
+
 export function buildFlowContext(
   analysis: SajuAnalysis,
   flowYear: number,
@@ -185,7 +204,7 @@ export function buildFlowContext(
       friction: frictionLabel(cur.friction),
       tenGods: cur.tenGods,
       tenGodsChanged: changed,
-      interactions: cur.interactions.map((r) => `${r.target}와 ${r.kind}`),
+      interactions: cur.interactions.map((r) => interactionLine(locale, r.target, r.kind)),
       samhap: cur.samhap,
       vsPrev: prev ? deltaPhrase(prev, cur) : null,
       pivot: pivotOf.get(cur.index) ?? false,

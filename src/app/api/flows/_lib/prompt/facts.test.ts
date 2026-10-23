@@ -122,3 +122,17 @@ describe("언어별 용어표", () => {
     expect(text).toMatch(/올해 간지: [가-힣]{2}\n/);
   });
 });
+
+describe("작용 줄의 용어", () => {
+  // 리뷰(2026-10-24): "작용: 일지와 충" 의 자리 이름과 관계 종류는 사전 용어(branchAt·tieName)다 —
+  // 금지 목록은 冲/Clash 를 찍는데 [사실] 이 "충" 을 보여 주면 대조가 안 된다(스펙 §5).
+  it("ja 의 작용 줄은 자리·관계가 사전 표기고 ko 는 그대로다", () => {
+    const a = analyze(BIRTH);
+    const ja = YEARS.flatMap((y) => buildFlowContext(a, y, flowMonths(a, y), "ja").months.flatMap((m) => m.interactions));
+    expect(ja.length).toBeGreaterThan(0);
+    for (const line of ja) expect(line).not.toMatch(/년지|월지|일지|시지|세운|대운|충|형|파|해|육합|원진/);
+    expect(ja.some((l) => /[年月日時]支와 |年運와 |大運와 /.test(l))).toBe(true); // 조사 "와" 는 지시문 쪽이라 한국어 그대로
+    const ko = buildFlowContext(a, 2027, flowMonths(a, 2027), "ko").months.flatMap((m) => m.interactions);
+    for (const line of ko) expect(line).toMatch(/^(년지|월지|일지|시지|세운|대운)와 (육합|충|형|해|파|원진)$/);
+  });
+});

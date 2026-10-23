@@ -43,6 +43,6 @@ export function buildFlowSectionRequest(
     system: flowSystemPrompt(ctx.locale),
     user,
     toolName: SECTION_TOOL_NAME,
-    inputSchema: flowLlmInputSchema(key, "ko"),
+    inputSchema: flowLlmInputSchema(key, ctx.locale),
   };
 }

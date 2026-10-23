@@ -44,6 +44,6 @@ export function buildMatchSectionRequest(
     system: matchSystemPrompt(ctx.locale),
     user,
     toolName: SECTION_TOOL_NAME,
-    inputSchema: matchLlmInputSchema(key, "ko"),
+    inputSchema: matchLlmInputSchema(key, ctx.locale),
   };
 }
