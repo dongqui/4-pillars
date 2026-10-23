@@ -1,4 +1,6 @@
+import type { Locale } from "@/i18n/locales";
 import type { FlowGenerationInput } from "./input";
+import { v2RangeText } from "./lengths";
 
 export const PROMPT_BUNDLE_VERSION = 1;
 
@@ -110,8 +112,14 @@ const EXAMPLES = JSON.stringify(
   2,
 );
 
-/** 문서 §5 의 ~~~text 블록을 복사하되, 두 조립 자리만 실제 값으로 치환한다. */
-export function buildFlowReportUserV2(input: FlowGenerationInput): string {
+/**
+ * 문서 §5 의 ~~~text 블록을 복사하되, 조립 자리만 실제 값으로 치환한다.
+ * 글자수 범위는 스키마와 같은 상수(lengths.ts)에서 그 언어 배율로 찍는다.
+ */
+export function buildFlowReportUserV2(input: FlowGenerationInput, locale: Locale): string {
+  const headline = v2RangeText(locale, "headline");
+  const monthHeadline = v2RangeText(locale, "monthHeadline");
+  const closingTitle = v2RangeText(locale, "closingTitle");
   return `다음 입력 데이터와 섹션 지시문을 사용해 연간 사주 리포트 전체를 작성하라.
 
 [입력 데이터]
@@ -127,7 +135,7 @@ ${JSON.stringify(input, null, 2)}
 
 [01 overview — 총운]
 질문: 이 해는 어떤 해이며 무엇에 힘을 모으면 좋은가?
-- headline: 이 해의 가장 중요한 해석 한 문장, 15~55자.
+- headline: 이 해의 가장 중요한 해석 한 문장, ${headline}.
 - body: 3~4문장. 핵심 기회, 주된 부담, 힘을 모을 방향을 연결한다.
 - “좋은 해이면서 나쁜 해”로 끝내지 않는다. 가장 큰 특징을 정하되 다른 분야까지 같은 결론으로 뭉개지 않는다.
 - 네 분야를 하나씩 다시 요약하는 목차형 글로 만들지 않는다.
@@ -137,7 +145,7 @@ ${JSON.stringify(input, null, 2)}
 [02 career — 직업운]
 질문: 이 해에 내가 하는 일에서 무엇이 수월하고, 무엇이 성과를 막는가?
 공통:
-- headline: 핵심 결론 한 문장, 15~55자.
+- headline: 핵심 결론 한 문장, ${headline}.
 - opportunity: 어떤 활동·과정에서 기회와 강점이 나타나는지 1~2문장.
 - caution: 같은 분야에서 무엇이 부담인지 1~2문장. opportunity와 반대 방향이면 조건·과정의 차이를 분명히 설명한다.
 - action: 그 상황에 적용할 구체적인 행동 한 문장.
@@ -196,7 +204,7 @@ relationshipSituation 적용:
 질문: 앞의 해석이 달마다 어떻게 달라지는가?
 - lead: 월별 전체를 훑어본 짧은 요약 1~2문장.
 - items: monthIndex 1..12를 정확히 한 번씩 오름차순으로 작성한다.
-- 각 달 headline: 그 달의 핵심 한 문장 또는 구절, 8~45자.
+- 각 달 headline: 그 달의 핵심 한 문장 또는 구절, ${monthHeadline}.
 - focusDomain: career, money, romance, relationships, overall 중 그 달 본문의 중심 하나. 각 분야가 같은 횟수로 나올 필요는 없다.
 - body: 2~3문장. 그 달에 수월한 활동 또는 주된 부담을 설명한다. 한 해 전체 주장을 각 달에 그대로 복사하지 않는다.
 - action: 그 달에 적용할 작은 행동 한 문장. 투자·퇴사 등 중대한 결정을 날짜만으로 지시하지 않는다.
@@ -211,7 +219,7 @@ relationshipSituation 적용:
 [07 closing — 이 해를 잘 보내는 법]
 질문: 이 해에서 무엇을 먼저 실천하면 좋은가?
 - items: 정확히 세 개.
-- 각 item title: 행동으로 끝나는 제목, 6~30자.
+- 각 item title: 행동으로 끝나는 제목, ${closingTitle}.
 - body: 실행할 내용 한 문장.
 - sourceKeys: overview, career, money, romance, relationships, months 중 이 행동의 출처가 되는 키 1~2개.
 - 앞의 분야·월별 본문에 이미 나온 행동에서 우선순위 세 개를 고른다.

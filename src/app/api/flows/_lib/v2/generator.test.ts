@@ -17,7 +17,7 @@ const transportOf = (impl: () => Promise<unknown>) => {
 describe("generateFlowReportV2", () => {
   it("성공 — content 언랩 없이 tool 인자 자체가 report", async () => {
     const { t, calls } = transportOf(async () => makeValidFlowReportFixture(evidence));
-    const r = await generateFlowReportV2(input, t);
+    const r = await generateFlowReportV2(input, t, "ko");
     expect(r.ok).toBe(true);
     expect(calls()).toBe(1);
     if (r.ok) expect(r.usage).toEqual({ total_tokens: 1 });
@@ -30,7 +30,7 @@ describe("generateFlowReportV2", () => {
       [new Error(`DeepSeek tool arguments 가 JSON 이 아니다 (report): ${body}`), "transport"],
     ] as const) {
       const { t } = transportOf(async () => { throw err; });
-      const r = await generateFlowReportV2(input, t);
+      const r = await generateFlowReportV2(input, t, "ko");
       expect(r.ok).toBe(false);
       if (!r.ok) {
         expect(r.code).toBe(code);
@@ -43,13 +43,13 @@ describe("generateFlowReportV2", () => {
     const bad = makeValidFlowReportFixture(evidence) as unknown as { sections: { closing: unknown } };
     bad.sections.closing = { items: [] };
     const { t } = transportOf(async () => bad);
-    const r = await generateFlowReportV2(input, t);
+    const r = await generateFlowReportV2(input, t, "ko");
     expect(r).toMatchObject({ ok: false, code: "schema" });
   });
   it("references 실패", async () => {
     const bad = makeValidFlowReportFixture(evidence);
     bad.sections.money.basisRefs = ["nope"];
     const { t } = transportOf(async () => bad);
-    expect(await generateFlowReportV2(input, t)).toMatchObject({ ok: false, code: "references", errors: ["/sections/money: nope"] });
+    expect(await generateFlowReportV2(input, t, "ko")).toMatchObject({ ok: false, code: "references", errors: ["/sections/money: nope"] });
   });
 });

@@ -146,7 +146,7 @@ if (selfTest) {
   for (const scenario of selected) {
     try {
       const { reply, usage } = await runTurn({
-        facts, criteria: scenario.criteria, history: scenario.history ?? [],
+        locale: "ko", facts, criteria: scenario.criteria, history: scenario.history ?? [],
         utterance: scenario.utterance, remaining: 6, isLast: false,
         first: !scenario.history?.length,
       }, { transport, model: CONSULT_MODEL });

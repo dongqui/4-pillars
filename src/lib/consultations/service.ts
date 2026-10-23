@@ -83,6 +83,7 @@ export async function openConsultation(
   try {
     result = await runTurn(
       {
+        locale: "ko",
         facts: input.facts,
         history: [],
         utterance: input.utterance,
@@ -140,6 +141,7 @@ export async function advanceConsultation(
   // 답 없는 사용자 발화가 이력에 남아, 다음 턴의 프롬프트가 그 유령을 읽는다.
   const result = await runTurn(
     {
+      locale: "ko",
       facts: input.facts,
       history,
       utterance: input.utterance,

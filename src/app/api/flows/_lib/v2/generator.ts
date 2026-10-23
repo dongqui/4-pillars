@@ -3,6 +3,7 @@ import {
   createDeepSeekTransport, DeepSeekHttpError, DeepSeekTimeoutError, type DeepSeekTransport,
 } from "@/app/api/saju/_lib/deepseek";
 import { MODEL } from "@/app/api/saju/_lib/generator";
+import type { Locale } from "@/i18n/locales";
 import type { FlowGenerationInput } from "./input";
 import { buildFlowReportUserV2, FLOW_REPORT_SYSTEM_V2, FLOW_REPORT_TOOL_NAME } from "./prompts";
 import { validateReferences } from "./references";
@@ -46,18 +47,20 @@ function condense(e: unknown): { code: GenerateFailureCode; errors: { name: stri
   return { code: "transport", errors: { name: e instanceof Error ? e.name : "Error" } };
 }
 
-export async function generateFlowReportV2(input: FlowGenerationInput, transport: FlowReportTransport): Promise<GenerateResult> {
+export async function generateFlowReportV2(
+  input: FlowGenerationInput, transport: FlowReportTransport, locale: Locale,
+): Promise<GenerateResult> {
   let raw: unknown;
   try {
     raw = await transport.send({
-      key: "report", system: FLOW_REPORT_SYSTEM_V2, user: buildFlowReportUserV2(input),
-      toolName: FLOW_REPORT_TOOL_NAME, inputSchema: flowReportToolSchema(),
+      key: "report", system: FLOW_REPORT_SYSTEM_V2, user: buildFlowReportUserV2(input, locale),
+      toolName: FLOW_REPORT_TOOL_NAME, inputSchema: flowReportToolSchema(locale),
     });
   } catch (e) {
     return { ok: false, ...condense(e), usage: transport.takeUsage() };
   }
   const usage = transport.takeUsage();
-  const parsed = flowReportV2Schema.safeParse(raw);
+  const parsed = flowReportV2Schema(locale).safeParse(raw);
   if (!parsed.success) {
     return { ok: false, code: "schema", errors: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })), usage };
   }

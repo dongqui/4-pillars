@@ -207,7 +207,7 @@ function FlowV2Published({
   profileId: string;
   currentIndex: number | null;
 }) {
-  const parsed = flowReportV2Schema.safeParse(revision.publishedPayload);
+  const parsed = flowReportV2Schema("ko").safeParse(revision.publishedPayload);
   if (!parsed.success) {
     console.error("[/flow/[id]] v2 저장본 파싱 실패", revision.id);
     return (
@@ -276,7 +276,7 @@ async function FlowV2Generate({
       checkLimit: checkFlowLimit,
       spend: spendTicket,
       admit: admitRevision,
-      generate: (i: FlowGenerationInput) => generateFlowReportV2(i, transport),
+      generate: (i: FlowGenerationInput) => generateFlowReportV2(i, transport, "ko"),
       publish: publishRevision,
       fail: failRevision,
       getActive: getActiveRevision,

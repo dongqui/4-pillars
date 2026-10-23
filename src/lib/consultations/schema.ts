@@ -3,6 +3,8 @@
 // 두 곳에 나눠 두면 반드시 어긋난다.
 
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
+import { scaleMax, scaleTitle } from "@/i18n/length";
 
 /** 응답을 강제할 tool 이름. 어댑터가 이 이름으로 tool 을 등록한다 */
 export const COUNSEL_TOOL_NAME = "emit_reply";
@@ -88,12 +90,13 @@ export interface ReplyOptions {
  * 모델에게 줄 tool 파라미터 스키마. 개수를 여기 박는 것이 유일한 방어선이다 —
  * 프롬프트로 "하나는 꼭 주세요"라고 부탁하면 지켜지지 않는 날이 온다.
  */
-export function replyToolSchema(opts: ReplyOptions): Record<string, unknown> {
+export function replyToolSchema(opts: ReplyOptions, locale: Locale): Record<string, unknown> {
   const properties: Record<string, unknown> = {
     bubbles: {
       type: "array",
       minItems: MIN_BUBBLES,
-      items: { type: "string", maxLength: BUBBLE_MAX_CHARS },
+      // 글자수 상한은 ko 기준 상수에 언어 배율을 곱한다(i18n/length.ts).
+      items: { type: "string", maxLength: scaleMax(locale, BUBBLE_MAX_CHARS) },
       description:
         "의미가 이어지는 설명은 한 말풍선에 묶고, 적용이나 제안으로 넘어갈 때 나눈다. 보통 두세 개. 문장마다 끊지 않으며, 한 말풍선 안에서도 문단을 나눌 수 있다. 이어지는 말풍선이 같은 말을 되풀이하지 않는다.",
     },
@@ -112,7 +115,7 @@ export function replyToolSchema(opts: ReplyOptions): Record<string, unknown> {
           },
           claim: {
             type: "string",
-            maxLength: BASIS_CLAIM_MAX_CHARS,
+            maxLength: scaleMax(locale, BASIS_CLAIM_MAX_CHARS),
             description: "그 기준으로 뒷받침하려는 이번 답의 핵심 주장 한 문장.",
           },
         },
@@ -143,7 +146,7 @@ export function replyToolSchema(opts: ReplyOptions): Record<string, unknown> {
   if (opts.first) {
     properties.title = {
       type: "string",
-      maxLength: TITLE_MAX_CHARS,
+      maxLength: scaleTitle(locale, TITLE_MAX_CHARS),
       description: "이 상담을 목록에서 알아볼 짧은 제목. 사용자가 실제로 말한 고민을 명사구로 줄인다. 해석에서 추측한 문제는 넣지 않는다.",
     };
     required.push("title");
@@ -152,14 +155,14 @@ export function replyToolSchema(opts: ReplyOptions): Record<string, unknown> {
   return { type: "object", properties, required };
 }
 
-const replyShape = z.object({
+const replyShape = (locale: Locale) => z.object({
   bubbles: z.array(z.string().trim().min(1)).min(MIN_BUBBLES),
   // 상한을 넘겨도 버리지 않는다 — 말풍선과 같은 이유로, 근거 한 줄 때문에 턴을
   // 날리지 않는다. 넘친 것은 잘라서 기록한다.
   basis: z
     .array(z.object({ criterion_id: z.string().trim().min(1), claim: z.string().trim().min(1) }))
     .default([]),
-  title: z.string().trim().min(1).max(TITLE_MAX_CHARS).optional(),
+  title: z.string().trim().min(1).max(scaleTitle(locale, TITLE_MAX_CHARS)).optional(),
   // 빠지면 false. 없다고 무료 턴을 주면 미차감 한도를 우회하는 길이 된다.
   crisis: z.boolean().default(false),
   // 여기는 default 를 두지 않는다 — 빠진 것은 "되묻지 않았다"가 아니라 모른다는
@@ -174,13 +177,12 @@ const replyShape = z.object({
  * openConsultation 이 이용권을 되돌려 상담이 아예 안 열린다 — 제목 한 줄 때문에
  * 치를 대가가 아니다. 목록에서 알아볼 수만 있으면 된다.
  */
-export function fallbackTitle(utterance: string): string {
+export function fallbackTitle(utterance: string, locale: Locale): string {
+  const max = scaleTitle(locale, TITLE_MAX_CHARS);
   // 스프레드로 자르는 이유: 서로게이트 쌍이 반으로 잘리지 않게
   // (src/app/home/_lib/to-home-entry.ts 의 initialOf 와 같은 이유).
   const chars = [...utterance.trim()];
-  return chars.length <= TITLE_MAX_CHARS
-    ? chars.join("")
-    : `${chars.slice(0, TITLE_MAX_CHARS - 1).join("")}…`;
+  return chars.length <= max ? chars.join("") : `${chars.slice(0, max - 1).join("")}…`;
 }
 
 /**
@@ -188,8 +190,8 @@ export function fallbackTitle(utterance: string): string {
  * 차감되지 않는다 — 깨진 응답에 이용권을 쓰게 두지 않는다.
  * 개수·필수 강제는 여기 걸지 않는다 — tool 스키마 쪽에만 둔다. 모양이 깨진 응답만 거른다.
  */
-export function parseReply(raw: unknown, opts: ReplyOptions): CounselorReply {
-  const parsed = replyShape.parse(raw);
+export function parseReply(raw: unknown, opts: ReplyOptions, locale: Locale): CounselorReply {
+  const parsed = replyShape(locale).parse(raw);
   return {
     bubbles: parsed.bubbles,
     basis: parsed.basis.map((b) => ({ criterionId: b.criterion_id, claim: b.claim })),

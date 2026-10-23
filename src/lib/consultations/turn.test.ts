@@ -24,6 +24,7 @@ interface ReplyToolProperties {
 }
 
 const base = {
+  locale: "ko" as const,
   facts: "일간: 갑목",
   history: [],
   utterance: "요즘 잠이 안 와요",
