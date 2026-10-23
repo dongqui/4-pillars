@@ -1,6 +1,7 @@
 import { describe, it, expect, expectTypeOf } from "vitest";
 import { SECTIONS, type SectionSpec } from "./registry";
 import type { SectionContent } from "./derive";
+import { LOCALES } from "@/i18n/locales";
 
 const entries = Object.entries(SECTIONS) as [string, SectionSpec][];
 
@@ -27,7 +28,7 @@ describe("SECTIONS", () => {
 
   it("모든 섹션의 톤 예시가 파싱 가능한 JSON 이다", () => {
     for (const [key, spec] of entries) {
-      expect(() => JSON.parse(spec.example), key).not.toThrow();
+      expect(() => JSON.parse(spec.example.ko), key).not.toThrow();
     }
   });
 
@@ -35,7 +36,7 @@ describe("SECTIONS", () => {
   // 무력해지고, 화면이 붙이는 계산값과 어긋난 서술이 나온다.
   it("톤 예시에 숫자가 없다", () => {
     for (const [key, spec] of entries) {
-      expect(spec.example, key).not.toMatch(/\d/);
+      expect(spec.example.ko, key).not.toMatch(/\d/);
     }
   });
 
@@ -154,5 +155,39 @@ describe("스키마 팩토리", () => {
     const tooLong = { title: "a".repeat(37), body: "b" };
     expect(SECTIONS.playbook.schema("en").safeParse([ok, ok, ok, ok]).success).toBe(true);
     expect(SECTIONS.playbook.schema("en").safeParse([tooLong, ok, ok, ok]).success).toBe(false);
+  });
+});
+
+describe("톤 예시 — 네 언어", () => {
+  // 예시는 규칙보다 세다(위 주석). 언어마다 같은 네 가지를 본다: JSON · 숫자 없음 ·
+  // (ja·en·zh) 한글 없음 · 그 언어 스키마 통과. 마지막이 새로 생긴 검사다 — 예시는 모양의
+  // 본보기이기도 해서 배열 섹션의 최소 개수를 채워야 한다.
+  for (const l of LOCALES) {
+    it(`${l} 예시가 JSON 이고 숫자가 없고 그 언어 스키마를 통과한다`, () => {
+      for (const [key, spec] of entries) {
+        const raw = spec.example[l];
+        expect(() => JSON.parse(raw), `${key}/${l}`).not.toThrow();
+        expect(raw, `${key}/${l}`).not.toMatch(/\d/);
+        const parsed = spec.schema(l).safeParse(JSON.parse(raw));
+        expect(parsed.success, `${key}/${l}: ${parsed.success ? "" : JSON.stringify(parsed.error.issues.slice(0, 2))}`).toBe(true);
+      }
+    });
+  }
+
+  it("ja·en·zh 예시에 한글이 없다", () => {
+    for (const l of ["ja", "en", "zh"] as const) {
+      for (const [key, spec] of entries) {
+        expect(spec.example[l], `${key}/${l}`).not.toMatch(/\p{Script=Hangul}/u);
+      }
+    }
+  });
+
+  it("emphasis 가 summary 안에 글자 그대로 들어 있다 — 화면이 부분 문자열로 찾는다", () => {
+    for (const l of LOCALES) {
+      for (const key of ["environment", "wealth"] as const) {
+        const o = JSON.parse(SECTIONS[key].example[l]) as { summary: string; emphasis: string };
+        expect(o.summary, `${key}/${l}`).toContain(o.emphasis);
+      }
+    }
   });
 });

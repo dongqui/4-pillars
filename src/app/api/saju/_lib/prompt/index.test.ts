@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { analyze } from "@/lib/saju-core";
 import { SECTION_KEYS } from "../sections";
-import { buildSectionRequest, SECTION_TOOL_NAME } from "./index";
+import { buildSectionRequest, SECTION_TOOL_NAME, systemPrompt } from "./index";
+import { SECTIONS } from "../sections/registry";
+import legacy from "./__fixtures__/ko-system-prompts.json";
 
 const analysis = analyze({ year: 1990, month: 5, day: 15, hour: 10, gender: "male" });
 
@@ -27,5 +29,22 @@ describe("buildSectionRequest", () => {
     const req = buildSectionRequest(analysis, "overview", "ko");
     expect(req.user).not.toContain("[사실 · 대운]");
     expect(req.user).not.toContain("[사실 · 세운]");
+  });
+});
+
+describe("buildSectionRequest — 언어", () => {
+  it("ja 요청은 ja 문체·ja 예시·ja 스키마를 싣고 지시문은 한국어 공통이다", () => {
+    const r = buildSectionRequest(analysis, "overview", "ja");
+    expect(r.system).toBe(systemPrompt("ja"));
+    expect(r.user).toContain(SECTIONS.overview.example.ja);
+    expect(r.user).not.toContain(SECTIONS.overview.example.ko);
+    expect(r.user).toContain("[요청 · overview]");
+    expect(r.user).toContain("日干:");
+  });
+
+  it("ko 요청의 시스템 프롬프트는 바뀌지 않았고 ko 예시를 싣는다", () => {
+    const r = buildSectionRequest(analysis, "overview", "ko");
+    expect(r.system).toBe(legacy.report);
+    expect(r.user).toContain(SECTIONS.overview.example.ko);
   });
 });

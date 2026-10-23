@@ -29,14 +29,14 @@ export function buildSectionRequest(
   const spec = SECTIONS[key];
 
   const user = [
-    chartFacts(analysis),
+    chartFacts(analysis, { locale }),
     "",
     `[요청 · ${key}]`,
     spec.prompt,
     "",
     "[문체 예시] 아래는 톤과 길이를 보여주는 예시일 뿐이다. 내용을 가져다 쓰지 말고,",
     "위 [사실] 블록에서 나온 이야기로 새로 써라.",
-    spec.example,
+    spec.example[locale],
   ].join("\n");
 
   return {

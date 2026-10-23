@@ -16,6 +16,21 @@ export const ja: typeof ko = {
     wealth: { category: "財", title: "お金が集まる形と、漏れていく場所" },
     playbook: { category: "自分をうまく使う", title: "自分の性質を味方にする方法" },
   },
+  axes: {
+    decisions: {
+      deciding: "決めるとき",
+      venturing: "新しいことに踏み出すとき",
+      unsure: "確信が持てないとき",
+      afterDeciding: "決めたあとは",
+    },
+    workStyle: {
+      starting: "仕事を始めるとき",
+      progressing: "仕事の進め方",
+      collaborating: "一緒に働くとき",
+      troubled: "仕事がこじれたとき",
+      performing: "成果を出すとき",
+    },
+  },
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " 閏月" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,

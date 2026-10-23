@@ -16,6 +16,21 @@ export const en: typeof ko = {
     wealth: { category: "Wealth", title: "How money gathers, and where it leaks" },
     playbook: { category: "Working with yourself", title: "How to make your nature work for you" },
   },
+  axes: {
+    decisions: {
+      deciding: "When making a decision",
+      venturing: "When taking on something new",
+      unsure: "When unsure",
+      afterDeciding: "Once the decision is made",
+    },
+    workStyle: {
+      starting: "Getting started",
+      progressing: "How the work unfolds",
+      collaborating: "Working with others",
+      troubled: "When things go wrong",
+      performing: "Delivering results",
+    },
+  },
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " (leap month)" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,

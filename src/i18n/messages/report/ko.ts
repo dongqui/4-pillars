@@ -22,6 +22,28 @@ export const ko = {
     wealth: { category: "재물", title: "돈이 모이는 방식과 새어나가는 지점" },
     playbook: { category: "나를 잘 쓰는 법", title: "내 성향을 내 편으로 만드는 방법" },
   } as Record<SectionKey, { category: string; title: string }>,
+  /**
+   * 축이 고정된 두 섹션(선택과 결정 · 일하는 방식)의 축 라벨. 소유자는 이 사전이다 —
+   * 프롬프트(api/saju/_lib/sections/axes.ts 가 ko 를 재수출)와 화면이 같은 객체를 읽는다.
+   * 키가 곧 스키마 필드명이라 `as Record` 로 넓히지 않는다(axisSchema 가 키를 살린다).
+   */
+  axes: {
+    decisions: {
+      deciding: "결정을 내릴 때",
+      // 07 의 "일을 시작할 때" 와 두 섹션 건너 나란히 읽히던 자리다. 06 이 묻는 것은
+      // 착수 절차가 아니라 감수하는 위험의 크기라, 라벨도 키도 "시작" 에서 떼어 놓는다.
+      venturing: "새로운 일에 뛰어들 때",
+      unsure: "확신이 없을 때",
+      afterDeciding: "이미 결정한 뒤에는",
+    },
+    workStyle: {
+      starting: "일을 시작할 때",
+      progressing: "일을 풀어가는 방식",
+      collaborating: "함께 일할 때",
+      troubled: "일이 꼬였을 때",
+      performing: "성과를 낼 때",
+    },
+  },
   /** 히어로 상단 한 줄. 날짜·시각은 format.ts, 일주는 호출자가 그 언어로 넣는다. */
   meta: {
     birthLine: (p: { calendar: string; date: string; leap: boolean; time: string | null; dayPillar: string }) =>

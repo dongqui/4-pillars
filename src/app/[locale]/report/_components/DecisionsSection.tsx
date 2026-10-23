@@ -1,14 +1,16 @@
 import type { Locale } from "@/i18n/locales";
 import { SectionHeading } from "./SectionHeading";
-import { DECISION_AXES, axisRows } from "@/app/api/saju/_lib/sections";
+import { axisRows } from "@/app/api/saju/_lib/sections";
+import { t } from "@/i18n/messages/report";
 import type { DecisionsContent } from "../_lib/report-content";
 
 /**
- * 축이 고정된 섹션이라 라벨을 화면이 들고 있지 않는다 — axes.ts 에서 읽는다.
+ * 축이 고정된 섹션이라 라벨을 화면이 들고 있지 않는다 — report 사전의 axes 를 그 언어로 읽는다
+ * (프롬프트는 같은 사전의 ko 를 읽는다, axes.ts).
  * 06 은 본문이 2~3문장이라 관계(09)의 두 칸 배치 대신 라벨을 본문 위에 얹는다.
  */
 export function DecisionsSection({ locale, content }: { locale: Locale; content: DecisionsContent }) {
-  const rows = axisRows(DECISION_AXES, content);
+  const rows = axisRows(t(locale).axes.decisions, content);
   return (
     <section className="mt-[72px]">
       <SectionHeading locale={locale} section="decisions" />

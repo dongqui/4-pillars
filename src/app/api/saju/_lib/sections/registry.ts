@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/locales";
 import { KeyValue, LabeledText, ShortTitledText, TitledText, TraitNote } from "./primitives";
 import { DECISION_AXES, WORK_AXES, axisCountWord, axisPromptLines, axisSchema } from "./axes";
+import { EXAMPLES } from "./examples";
 
 /** 무료 노출 여부. 어떤 키를 실제로 요청할지는 호출자가 정한다. */
 export type SectionTier = "free" | "paid";
@@ -25,13 +26,14 @@ export interface SectionSpec {
   /** 이 섹션만 재생성할 때 LLM 에 줄 지시문 */
   prompt: string;
   /**
-   * 문체를 잡아주는 짧은 예시(JSON 한 조각). 지시문과 같은 자리에 둬야
-   * 섹션을 고칠 때 톤 예시도 같이 눈에 들어온다.
+   * 문체를 잡아주는 짧은 예시(JSON 한 조각), 네 언어(examples.ts — 스펙 §3.3 결정 B).
+   * `Record<Locale, …>` 이라 한 언어가 빠지면 컴파일 에러다. 한 섹션의 네 벌을 나란히
+   * 두려고 파일을 뺐다 — 지시문을 고칠 때 EXAMPLES.<key> 도 함께 본다.
    *
    * ⚠️ 예시도 시스템 프롬프트 규칙을 지켜야 한다 — 숫자·연도·나이를 쓰면
-   * "쓰지 말라"는 규칙보다 예시가 이긴다. 픽스처에서 옮겨올 때 숫자를 지웠다.
+   * "쓰지 말라"는 규칙보다 예시가 이긴다. 그 언어 스키마도 통과해야 한다(registry.test.ts).
    */
-  example: string;
+  example: Record<Locale, string>;
   /**
    * 화면 머리말. 번호는 여기 없다 — 아래 SECTIONS 의 선언 순서에서 나온다
    * (derive.ts: sectionHeading). 잠금 목록도 같은 자리에서 파생되므로
@@ -88,8 +90,7 @@ export const SECTIONS = {
       "- body: 그 성향이 일상에서 어떻게 드러나는지 2~3문장. 여기서도 사주 용어를 쓰지 마라.",
       '- basis: 그 성향의 사주 근거 한 문장. 이 필드에서만 사주 용어를 써도 된다 — 일간·십성·오행을 자연스럽게 녹이되 나열하거나 강의하지 마라. body 뒤에 이어붙여 읽어도 말이 되도록 "~해서 그래요", "~라 그래요" 처럼 앞 문장을 받는 종결로 쓴다.',
     ].join("\n"),
-    example:
-      '{"headline":"겉으로는 차분하지만, 자신만의 기준과 승부욕이 강한 사람","summary":"사람들과 잘 어울리지만, 혼자 생각을 정리하는 시간이 꼭 필요한 타입이에요.","traits":[{"title":"신중한 관찰자","body":"상황을 먼저 파악한 뒤 움직여요. 말보다 판단이 앞서는 이유예요.","basis":"일간 갑목이 인월의 단단한 뿌리 위에 서 있어서 그래요."}]}',
+    example: EXAMPLES.overview,
     heading: { category: "핵심 성향", title: "이렇게 보이는 데는 이유가 있어요" },
   },
 
@@ -100,8 +101,7 @@ export const SECTIONS = {
       z.object({ outward: z.string().min(1), inner: z.string().min(1) }).strict(),
     prompt:
       "남에게 보이는 모습(outward)과 속마음(inner)의 차이를 각각 2~3문장으로 대비시켜 써라.",
-    example:
-      '{"outward":"침착하고 단단한 사람. 감정 기복이 적고, 맡은 일은 조용히 끝까지 해내는 믿음직한 인상을 줘요.","inner":"관계와 선택을 오래 고민하는 편. 결정 전에 수많은 경우의 수를 혼자 돌려보느라, 겉보다 속이 훨씬 바빠요."}',
+    example: EXAMPLES.outerVsInner,
     heading: { category: "겉과 속", title: "남이 보는 나 vs 실제 내면" },
   },
 
@@ -110,8 +110,7 @@ export const SECTIONS = {
     tier: "free",
     schema: (locale: Locale) => z.array(TitledText(locale)).min(2).max(4),
     prompt: "강점을 2~4개, 각각 제목과 1~2문장 본문으로 써라. 제목은 서술형 문장으로.",
-    example:
-      "[{\"title\":\"복잡한 상황의 핵심을 빠르게 파악해요\",\"body\":\"회의가 산으로 갈 때 '그래서 결정할 건 이거죠'라고 정리하는 쪽이에요.\"}]",
+    example: EXAMPLES.strengths,
     heading: { category: "타고난 강점", title: "이런 순간에 빛나요" },
   },
 
@@ -122,8 +121,7 @@ export const SECTIONS = {
       z.object({ items: shortList(2, 4), tip: z.string().min(1) }).strict(),
     prompt:
       "주의할 점을 2~4개 각각 두세 문장으로 쓰고, 이를 보완할 실천 팁(tip)을 한 문단으로 덧붙여라.",
-    example:
-      '{"items":["충분히 잘하고 있어도 스스로 만족하지 못할 수 있어요. 기준이 늘 자기 자신이라, 남의 인정이 와도 잘 안 쌓여요."],"tip":"완벽하게 정리된 뒤 말하려 하기보다, 생각이 절반쯤 정리됐을 때 먼저 표현해 보세요. 관계도 일도 훨씬 가벼워져요."}',
+    example: EXAMPLES.cautions,
     heading: { category: "주의할 패턴", title: "나도 모르게 반복하는 것들" },
   },
 
@@ -133,8 +131,7 @@ export const SECTIONS = {
     schema: (locale: Locale) => z.array(LabeledText(locale)).min(2).max(4),
     prompt:
       "감정 패턴을 2~4개 항목으로 나눠라. label 은 상황(예: 스트레스가 쌓이는 상황), body 는 그 상황에서의 반응을 2~3문장으로.",
-    example:
-      '[{"label":"스트레스가 쌓이는 상황","body":"내 뜻대로 할 수 없는 상황이 계속될 때. 특히 결정권 없이 책임만 지는 구조에서 크게 소모돼요."}]',
+    example: EXAMPLES.emotion,
     heading: { category: "감정과 스트레스", title: "힘들 때 이런 패턴이 나타나요" },
   },
 
@@ -164,8 +161,7 @@ export const SECTIONS = {
       "계획을 세워 놓고 들어가는지, 일을 어떤 순서와 리듬으로 풀어가는지는 쓰지 마라 — 그건 다른 섹션이 다룬다.",
       `국면마다 다른 행동을 써라. ${axisCountWord(DECISION_AXES)} 칸이 같은 이야기의 말바꿈이 되면 안 된다.`,
     ].join("\n"),
-    example:
-      '{"deciding":"바로 답을 내기보다 주변 상황과 다른 사람의 반응을 충분히 살펴본 뒤 움직이는 편이에요. 선택지가 많아질수록 생각하는 시간이 길어져요.","venturing":"한 번에 크게 걸기보다 잃어도 괜찮은 만큼만 먼저 걸어 보는 쪽이에요. 그게 되는 걸 확인한 뒤에야 거는 몫을 늘려요.","unsure":"혼자 생각을 반복하기보다 믿을 만한 사람에게 의견을 구했을 때 결정이 빨라지는 편이에요. 이야기를 나누다 보면 머릿속이 정리되면서 방향이 잡혀요.","afterDeciding":"주변에서 다른 이야기가 나오더라도 충분히 고민해서 내린 결정이라면 자기 방식대로 밀고 가려는 힘이 있어요. 이미 정리한 생각을 다시 원점으로 되돌리는 걸 좋아하지 않아요."}',
+    example: EXAMPLES.decisions,
   },
 
   workStyle: {
@@ -192,8 +188,7 @@ export const SECTIONS = {
       "얼마나 큰 위험을 감수하는지, 무엇을 기준으로 결정을 내리는지는 쓰지 마라 — 그건 다른 섹션이 다룬다.",
       `국면마다 다른 행동을 써라. ${axisCountWord(WORK_AXES)} 칸이 같은 이야기의 말바꿈이 되면 안 된다.`,
     ].join("\n"),
-    example:
-      '{"starting":"무엇을 만들지 그림이 서야 손이 움직이는 편이에요. 목표가 흐릿하면 시작 자체를 미루게 돼요.","progressing":"몰아쳐서 끝내기보다 매일 조금씩 쌓아 올리는 쪽이에요. 전체 구조를 먼저 잡고 세부는 나중에 채워요.","collaborating":"먼저 나서기보다 사이를 맞추는 자리가 편해요. 의견이 갈리면 각자 원하는 바를 정리해 보여주는 방식으로 풀어요.","troubled":"우선 상황을 다시 확인하고 원인을 좁혀요. 급하게 손대기보다 어디서 어긋났는지부터 찾는 편이에요.","performing":"눈에 보이는 결과가 남는 일에서 힘이 나요. 과정만 길고 결과가 흐릿한 일에서는 동력이 빨리 떨어져요."}',
+    example: EXAMPLES.workStyle,
   },
 
   environment: {
@@ -223,8 +218,7 @@ export const SECTIONS = {
       "- 직업을 정해 주는 말이 아니라 예시라는 게 문장에서 드러나야 한다. roleNote 는 그 자리들이 왜 맞는지를 설명하지, 그 일을 하라고 권하지 않는다.",
     ].join("\n"),
     // emphasis 가 summary 안에 그대로 들어 있는 예시다 — 화면이 부분 문자열로 찾는다.
-    example:
-      '{"energizing":["방법은 맡기고 결과로 평가하는 팀"],"draining":["과정을 자주 보고해야 하는 관리 방식"],"summary":"정해진 방식만 반복하는 환경보다, 스스로 판단하고 개선할 여지가 있는 환경에서 능력이 잘 드러나요.","emphasis":"스스로 판단하고 개선할 여지가 있는 환경","roles":["기획","리서치","혼자 깊게 파는 전문 영역"],"roleNote":"방법을 스스로 정할 여지가 큰 자리일수록 강점이 잘 보이는 편이에요."}',
+    example: EXAMPLES.environment,
   },
 
   relating: {
@@ -233,8 +227,7 @@ export const SECTIONS = {
     schema: (locale: Locale) => z.array(KeyValue(locale)).min(3).max(6),
     prompt:
       "관계를 맺는 방식을 3~6개 항목으로 정리하라. label 은 관점, value 는 한 문장 이내의 짧은 값.",
-    example:
-      '[{"label":"처음 만날 때","value":"거리를 두고 관찰부터. 먼저 다가가기보다 상대를 파악한 뒤 마음을 열어요."}]',
+    example: EXAMPLES.relating,
     heading: { category: "사람을 대하는 방식", title: "관계에서의 나" },
   },
 
@@ -243,8 +236,7 @@ export const SECTIONS = {
     tier: "paid",
     schema: (locale: Locale) => z.array(LabeledText(locale)).min(2).max(4),
     prompt: "연애에서의 성향을 2~4개 항목으로. label 은 국면, body 는 2~3문장.",
-    example:
-      '[{"label":"관계가 시작될 때","body":"호감이 있어도 먼저 표현하지 않는 편. 상대가 다가와야 마음을 확인하고 움직여요."}]',
+    example: EXAMPLES.love,
     heading: { category: "연애와 관계", title: "연애할 때 반복되는 관계 패턴" },
   },
 
@@ -255,8 +247,7 @@ export const SECTIONS = {
       z.object({ good: shortList(2, 4), clash: shortList(2, 4) }).strict(),
     prompt:
       "잘 맞는 상대 유형(good)과 부딪히기 쉬운 유형(clash)을 각각 2~4개, 한 문장씩 써라.",
-    example:
-      '{"good":["말과 행동이 일치하고 약속을 지키는 사람"],"clash":["즉흥적으로 계획을 바꾸고 즉답을 요구하는 사람"]}',
+    example: EXAMPLES.compatibility,
     heading: { category: "궁합", title: "당신과 잘 맞는 사람의 특징" },
   },
 
@@ -274,8 +265,7 @@ export const SECTIONS = {
     prompt:
       "재물 성향을 points 2~4개(label + 2~3문장 body)로 쓰고, 전체 요약(summary)과 한 줄 강조(emphasis)를 덧붙여라.",
     // emphasis 가 summary 안에 그대로 들어 있는 예시다 — 화면이 부분 문자열로 찾는다.
-    example:
-      '{"points":[{"label":"돈이 모이는 방식","body":"한 번에 크게 벌기보다 꾸준히 쌓는 구조가 맞아요. 전문성이 깊어질수록 수입이 계단식으로 올라가는 흐름이에요."}],"summary":"투자는 단기 매매보다 긴 호흡의 적립식이 타고난 성향과 잘 맞아요.","emphasis":"긴 호흡의 적립식"}',
+    example: EXAMPLES.wealth,
     heading: { category: "재물", title: "돈이 모이는 방식과 새어나가는 지점" },
   },
 
@@ -300,7 +290,6 @@ export const SECTIONS = {
       "말투나 감정 표현을 이렇게 바꿔 보라는 조언은 쓰지 마라 — 약한 고리를 메우는 습관은 앞의 주의할 패턴 섹션이 이미 다룬다. 여기서는 이미 잘 되는 힘을 어떤 자리에 어떤 순서로 놓으면 더 크게 쓰이는지, 환경과 순서를 바꾸는 방법으로 써라.",
       "네 항목이 서로 다른 상황을 다뤄야 한다. 같은 조언의 말바꿈을 늘어놓지 마라.",
     ].join("\n"),
-    example:
-      '[{"title":"결정에는 마감 시간을 만들어두기","body":"충분히 살피는 건 강점이지만 선택지가 계속 열려 있으면 생각도 계속 길어져요. 중요한 결정일수록 언제까지 정한다는 선을 먼저 만들어두는 게 좋아요."}]',
+    example: EXAMPLES.playbook,
   },
 } as const satisfies Record<string, SectionSpec>;

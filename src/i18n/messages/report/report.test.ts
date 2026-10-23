@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PAID_SECTION_KEYS, SECTION_KEYS, paidSectionHeadings, sectionHeading } from "@/app/api/saju/_lib/sections";
 import { SECTIONS } from "@/app/api/saju/_lib/sections/registry";
+import { DECISION_AXES, WORK_AXES } from "@/app/api/saju/_lib/sections/axes";
 import { expectParity } from "../parity";
 import { messages, t } from "./index";
 
@@ -37,5 +38,18 @@ describe("report 사전", () => {
     expect(m.chart.ageRange(5, 14)).toBe("5–14세");
     expect(m.chart.tagCount("비견", 2)).toBe("비견 ×2");
     expect(m.chart.dayMasterCell).toBe("일간 · 我");
+  });
+});
+
+describe("축 라벨", () => {
+  // 라벨의 소유자는 사전 하나다 — 프롬프트(ko)와 화면(그 언어)이 같은 객체를 읽는다(스펙 §3.4).
+  it("ko 축 라벨은 레지스트리의 DECISION_AXES·WORK_AXES 와 같은 객체다", () => {
+    expect(t("ko").axes.decisions).toBe(DECISION_AXES);
+    expect(t("ko").axes.workStyle).toBe(WORK_AXES);
+  });
+  it("ja 축 라벨은 네 칸·다섯 칸이 다 있고 한글이 없다", () => {
+    expect(Object.keys(t("ja").axes.decisions)).toEqual(Object.keys(DECISION_AXES));
+    expect(Object.keys(t("ja").axes.workStyle)).toEqual(Object.keys(WORK_AXES));
+    expect(JSON.stringify(t("ja").axes)).not.toMatch(/\p{Script=Hangul}/u);
   });
 });

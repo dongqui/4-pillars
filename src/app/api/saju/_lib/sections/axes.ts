@@ -1,30 +1,25 @@
 import { z } from "zod";
+import { ko as reportKo } from "@/i18n/messages/report/ko";
 
 /**
  * 축이 고정된 섹션(선택과 결정 · 일하는 방식)의 축 정의.
  *
- * 라벨 문자열은 여기에만 있다 — 레지스트리의 프롬프트 지시문도, 화면의 행 라벨도
- * 이 맵에서 읽는다. 프롬프트와 화면이 각자 문자열을 들고 있으면 둘이 갈라진다.
+ * 라벨 문자열의 소유자는 report 사전 하나다(스펙 §3.4) — 프롬프트 지시문(axisPromptLines)은
+ * 여기 ko 를 읽고, 화면(DecisionsSection·WorkStyleSection)은 그 언어의 `t(locale).axes` 를
+ * 읽는다. 둘이 같은 객체에서 나오므로 갈라질 수 없다. 지시문이 ko 인 이유는 결정 B 다 —
+ * 지시문은 한국어 공통, 모델은 문체 블록의 언어로 쓴다.
  *
  * 축을 고정하는 이유: 사람마다 축이 달라지면 "다른 사람과 비교되는 골격" 이라는
  * 이 섹션의 강점이 사라진다.
  */
-export const DECISION_AXES = {
-  deciding: "결정을 내릴 때",
-  // 07 의 "일을 시작할 때" 와 두 섹션 건너 나란히 읽히던 자리다. 06 이 묻는 것은
-  // 착수 절차가 아니라 감수하는 위험의 크기라, 라벨도 키도 "시작" 에서 떼어 놓는다.
-  venturing: "새로운 일에 뛰어들 때",
-  unsure: "확신이 없을 때",
-  afterDeciding: "이미 결정한 뒤에는",
-} as const;
+export type DecisionAxis = "deciding" | "venturing" | "unsure" | "afterDeciding";
+export type WorkAxis = "starting" | "progressing" | "collaborating" | "troubled" | "performing";
 
-export const WORK_AXES = {
-  starting: "일을 시작할 때",
-  progressing: "일을 풀어가는 방식",
-  collaborating: "함께 일할 때",
-  troubled: "일이 꼬였을 때",
-  performing: "성과를 낼 때",
-} as const;
+// 타입을 여기 명시하는 이유: 사전(report/ko.ts)이 SectionKey 를 쓰고 SectionKey 는 레지스트리에서,
+// 레지스트리는 이 파일에서 나와 추론에 맡기면 타입이 자기 자신을 참조한다(TS7022). 키를 적어 주면
+// 고리가 끊기고 axisSchema 가 필드명을 그대로 살린다.
+export const DECISION_AXES: Record<DecisionAxis, string> = reportKo.axes.decisions;
+export const WORK_AXES: Record<WorkAxis, string> = reportKo.axes.workStyle;
 
 export type AxisMap = Record<string, string>;
 

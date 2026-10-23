@@ -16,6 +16,21 @@ export const zh: typeof ko = {
     wealth: { category: "财运", title: "钱怎么聚，又从哪里漏" },
     playbook: { category: "用好自己", title: "让自己的性格成为助力的方法" },
   },
+  axes: {
+    decisions: {
+      deciding: "做决定时",
+      venturing: "投入新事物时",
+      unsure: "没有把握时",
+      afterDeciding: "决定之后",
+    },
+    workStyle: {
+      starting: "开始一件事时",
+      progressing: "推进事情的方式",
+      collaborating: "与人合作时",
+      troubled: "事情出岔子时",
+      performing: "出成果时",
+    },
+  },
   meta: {
     birthLine: (p) =>
       `${p.calendar} ${p.date}${p.leap ? " 闰月" : ""}${p.time ? ` ${p.time}` : ""} · ${p.dayPillar}`,
