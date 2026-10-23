@@ -274,7 +274,7 @@ describe("handleCreateFlow · v2", () => {
     const relation = yearRelationOf(2026, now);
     const snapshot = normalizeFlowContext(ctx, { relation, now });
     const analysis = analyze(birth);
-    const evidence = buildFlowEvidence(analysis, 2026, storedMonths);
+    const evidence = buildFlowEvidence(analysis, 2026, storedMonths, "ko");
     const { asOf: _asOf, ...contextForHash } = snapshot;
     void _asOf;
     const expectedHash = requestHashOf({

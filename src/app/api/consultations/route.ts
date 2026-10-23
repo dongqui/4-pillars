@@ -72,7 +72,7 @@ export async function POST(request: Request): Promise<Response> {
     return apiError(locale, "needSajuFirst", 409);
   }
 
-  const facts = factsForProfile(profile);
+  const facts = factsForProfile(profile, new Date(), locale);
   if (!facts) {
     return apiError(locale, "consultBirthInvalid", 422);
   }

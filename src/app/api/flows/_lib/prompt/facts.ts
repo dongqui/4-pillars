@@ -25,6 +25,7 @@
 import {
   STEMS,
   daeunSwitchIn,
+  type Element,
   flowYearOf,
   sewunPillars,
   type SajuAnalysis,
@@ -33,12 +34,25 @@ import {
 // 배럴은 daeunSwitchIn 만 내보낸다 — birthInstant/YEAR_MS 는 currentDaeun 과
 // 정확히 같은 정밀도로 나이를 재야 해서 소스 파일에서 직접 가져온다.
 import { birthInstant, YEAR_MS } from "@/lib/saju-core/flow/switch";
+import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import {
+  elementName,
+  genderName,
+  pillarNameOf,
+  stemName,
+  strengthName,
+  tenGodGroupName,
+  yinYangName,
+} from "@/i18n/messages/saju";
 import { currentDaeun, monthScores, type MonthScore } from "../month-scores";
 import type { FlowMonth } from "../pivots";
 
 export interface YearFacts {
-  sewunKorean: string;
-  daeunKorean: string;
+  /** 올해 간지 — ctx.locale 의 표기(ko 한글, ja·zh 한자, en 한자+핀인) */
+  sewun: string;
+  /** 배경(대운) 간지 — 같은 표기 */
+  daeun: string;
   /** 이 해가 대운 10년의 어디쯤인가 */
   daeunPhase: "초반" | "중반" | "후반";
   /** 그 해에 대운이 바뀌면 전후 간지. 없으면 null */
@@ -67,6 +81,8 @@ export interface MonthFacts {
 export interface FlowContext {
   analysis: SajuAnalysis;
   flowYear: number;
+  /** 서술의 언어 — flows.locale. 간지·용어 표기와 문체·예시·스키마 배율이 따른다 */
+  locale: Locale;
   year: YearFacts;
   months: MonthFacts[];
   /** 변곡점인 달의 순번. [연간] 의 변곡점 줄이 이 값으로 조립된다 */
@@ -146,7 +162,9 @@ export function buildFlowContext(
   analysis: SajuAnalysis,
   flowYear: number,
   months: FlowMonth[],
+  locale: Locale,
 ): FlowContext {
+  const group = (g: TenGodGroup) => tenGodGroupName(locale, g);
   const scores = monthScores(analysis, flowYear);
   const period = flowYearOf(flowYear);
   const sw = daeunSwitchIn(analysis, period);
@@ -158,7 +176,7 @@ export function buildFlowContext(
     const prev = i === 0 ? null : scores[i - 1];
     const changed =
       prev && prev.tenGods.join("·") !== cur.tenGods.join("·")
-        ? `앞달의 ${prev.tenGods.join("·")}에서 바뀜`
+        ? `앞달의 ${prev.tenGods.map(group).join("·")}에서 바뀜`
         : null;
 
     return {
@@ -183,11 +201,14 @@ export function buildFlowContext(
   return {
     analysis,
     flowYear,
+    locale,
     year: {
-      sewunKorean: sewunPillars(flowYear, 1)[0].korean,
-      daeunKorean: daeun.pillar,
+      sewun: pillarNameOf(locale, sewunPillars(flowYear, 1)[0].korean),
+      daeun: pillarNameOf(locale, daeun.pillar),
       daeunPhase: daeunPhaseOf(analysis, flowYear),
-      daeunSwitch: sw ? { before: sw.before.pillar, after: sw.after.pillar } : null,
+      daeunSwitch: sw
+        ? { before: pillarNameOf(locale, sw.before.pillar), after: pillarNameOf(locale, sw.after.pillar) }
+        : null,
       support: supportLabel(mean((s) => s.support)),
       friction: frictionLabel(mean((s) => s.friction)),
       tenGods: [...yearGroups],
@@ -198,26 +219,28 @@ export function buildFlowContext(
 }
 
 export function flowFacts(ctx: FlowContext): string {
-  const { analysis, year } = ctx;
+  const { analysis, year, locale } = ctx;
+  const T = common(locale).terms;
+  const group = (g: TenGodGroup) => tenGodGroupName(locale, g);
   const dm = STEMS[analysis.chart.dayMaster];
   const el = analysis.elements;
   const elTotal = Object.values(el.counts).reduce((a, b) => a + b, 0) || 1;
 
   const lines: string[] = [
     "[연간]",
-    `일간: ${analysis.chart.dayMaster} (${dm.element}·${dm.yinYang})`,
-    `성별: ${analysis.chart.gender === "male" ? "남성" : "여성"}`,
+    `${T.dayMaster}: ${stemName(locale, analysis.chart.dayMaster)} (${elementName(locale, dm.element)}·${yinYangName(locale, dm.yinYang)})`,
+    `성별: ${genderName(locale, analysis.chart.gender)}`,
     // ⚠️ 이 줄이 F1 의 핵심이다. 앞선 구현은 숫자 필터가 이 줄을 통째로 날려
     // LLM 이 신강인지 신약인지 모른 채 모든 리포트를 썼다.
-    `신강약: ${analysis.strength.level}`,
-    `오행 분포: ${Object.entries(el.counts)
-      .map(([k, v]) => `${k} ${distributionLabel(Number(v), elTotal)}`)
+    `신강약: ${strengthName(locale, analysis.strength.level)}`,
+    `${T.fiveElements} 분포: ${(Object.keys(el.counts) as Element[])
+      .map((k) => `${elementName(locale, k)} ${distributionLabel(el.counts[k], elTotal)}`)
       .join(" · ")}`,
-    `용신: ${analysis.yongsin.yongsin} · 희신: ${analysis.yongsin.huisin}`,
-    `올해 간지: ${year.sewunKorean}`,
+    `${T.yongsin}: ${elementName(locale, analysis.yongsin.yongsin)} · ${T.huisin}: ${elementName(locale, analysis.yongsin.huisin)}`,
+    `올해 간지: ${year.sewun}`,
     `받쳐줌: ${year.support}`,
     `흔들림: ${year.friction}`,
-    `두드러지는 힘: ${year.tenGods.join(" · ")}`,
+    `두드러지는 힘: ${year.tenGods.map(group).join(" · ")}`,
   ];
 
   // 배경(대운) 위치는 보조 사실이다 — "초반" 은 대략 3년쯤 이어지는데, 이 줄을
@@ -226,7 +249,7 @@ export function flowFacts(ctx: FlowContext): string {
   // 라벨에 "참고용" 을 못박는다 — daeunPhase 값 자체는 지우지 않는다, 01 이
   // 큰 흐름 속 위치를 잡는 데 정말로 필요하기 때문이다.
   lines.push(
-    `배경(참고용 — 여러 해에 걸쳐 비슷하게 유지됨): ${year.daeunKorean} · ${year.daeunPhase}`,
+    `배경(참고용 — 여러 해에 걸쳐 비슷하게 유지됨): ${year.daeun} · ${year.daeunPhase}`,
   );
 
   // 전환은 배경 중에서도 예외다 — 이 해에 실제로 바뀌는 사실이라, 뭉개면 그
@@ -250,7 +273,7 @@ export function flowFacts(ctx: FlowContext): string {
       "",
       `[${m.index}번째 달]`,
       `받쳐줌: ${m.support} · 흔들림: ${m.friction}`,
-      `두드러지는 힘: ${m.tenGods.join(" · ")}${m.tenGodsChanged ? ` (${m.tenGodsChanged})` : ""}`,
+      `두드러지는 힘: ${m.tenGods.map(group).join(" · ")}${m.tenGodsChanged ? ` (${m.tenGodsChanged})` : ""}`,
     );
     if (m.interactions.length > 0) lines.push(`작용: ${m.interactions.join(" · ")}`);
     if (m.samhap) lines.push("결속: 새로 완성됨");

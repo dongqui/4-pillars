@@ -47,3 +47,36 @@ describe("chartFacts", () => {
     expect(facts).toContain("총 6자");
   });
 });
+
+describe("chartFacts — 언어별 용어표", () => {
+  // 스펙 §5: 간지·명리 용어는 그 언어 사전 표기로. ko 는 글자 하나 안 바뀐다.
+  it("ko 는 옵션을 줘도 기존 출력과 같다", () => {
+    expect(chartFacts(analysis, { locale: "ko" })).toBe(chartFacts(analysis));
+    expect(chartFacts(analysis, { locale: "ko", label: "나" })).toBe(chartFacts(analysis, "나"));
+  });
+
+  it("ja 는 간지가 한자고 일간·십성이 사전 표기다", () => {
+    const s = chartFacts(analysis, { locale: "ja" });
+    expect(s).toContain("日干:");
+    expect(s).toContain("[사실 · 원국]"); // 헤더 라벨은 지시문 쪽이라 한국어
+    for (const p of [analysis.chart.year, analysis.chart.month, analysis.chart.day]) {
+      expect(s).toContain(p.hanja);
+      expect(s).not.toContain(p.korean);
+    }
+    expect(s).toMatch(/比肩|劫財|食神|傷官|偏財|正財|偏官|正官|偏印|印綬/);
+    expect(s).not.toMatch(/비견|겁재|식신|상관|편재|정재|편관|정관|편인|정인/);
+  });
+
+  it("en 은 간지를 한자 + 핀인으로 적고 용어는 영문이다", () => {
+    const s = chartFacts(analysis, { locale: "en" });
+    expect(s).toMatch(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥] \([A-Z][a-z]+-[A-Z][a-z]+\)/);
+    expect(s).toContain("Day Master:");
+    expect(s).toContain("Wood");
+  });
+
+  it("zh 는 간체 표기다", () => {
+    const s = chartFacts(analysis, { locale: "zh" });
+    expect(s).toMatch(/日干:|日主:/);
+    expect(s).not.toMatch(/비견|겁재|정재/);
+  });
+});

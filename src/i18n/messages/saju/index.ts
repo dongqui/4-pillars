@@ -13,7 +13,9 @@ import type {
   TieKind,
   YinYang,
 } from "@/lib/saju-core";
+import { BRANCHES, STEMS, isBranch, isStem } from "@/lib/saju-core";
 import { ko } from "./ko";
+import { BRANCH_PINYIN, STEM_PINYIN } from "./pinyin";
 import { ja } from "./ja";
 import { en } from "./en";
 import { zh } from "./zh";
@@ -28,7 +30,9 @@ export function t(locale: Locale): SajuMessages {
 
 /**
  * 엔진 표시명 어댑터. 엔진은 한국어 키로 돌고, 화면에 닿기 직전에 여기서 이름만 바꾼다.
- * 프롬프트 쪽 호출자는 이 어댑터를 거치지 않는다 (P4).
+ *
+ * P4 부터 [사실] 블록(프롬프트)도 이 어댑터를 쓴다 — 모델이 사실 블록에서 읽는 글자,
+ * 문체 블록의 금지 목록, 화면의 글자가 언어마다 같은 한 벌이어야 한다(스펙 §5).
  */
 export const stemName = (locale: Locale, stem: Stem): string => common(locale).terms.stem[stem];
 export const branchName = (locale: Locale, branch: Branch): string =>
@@ -45,6 +49,28 @@ export const tieName = (locale: Locale, tie: TieKind): string => t(locale).tie[t
 export const ageGapName = (locale: Locale, a: AgeGap): string => t(locale).ageGap[a];
 export const yongsinTag = (locale: Locale, kind: "yongsin" | "huisin", el: Element): string =>
   t(locale).yongsinTag(kind, elementName(locale, el));
+export const genderName = (locale: Locale, g: "male" | "female"): string =>
+  common(locale).terms.gender[g];
+
+/**
+ * 간지 표기. ko 는 한글(`갑자`), ja·zh 는 한자(`甲子`), en 은 한자 + 핀인(`甲子 (Jia-Zi)`).
+ * [사실] 블록이 쓴다 — 화면의 간지는 common.terms.stem/branch 가 따로 맡는다.
+ */
+export function pillarName(locale: Locale, p: { korean: string; hanja: string }): string {
+  if (locale === "ko") return p.korean;
+  if (locale !== "en") return p.hanja;
+  const [s, b] = Array.from(p.korean);
+  const pinyin =
+    s && b && isStem(s) && isBranch(b) ? ` (${STEM_PINYIN[s]}-${BRANCH_PINYIN[b]})` : "";
+  return `${p.hanja}${pinyin}`;
+}
+
+/** 한글 두 글자 간지 문자열만 있는 호출자용(대운·세운·월운). 한자는 엔진 표에서 조립한다. */
+export function pillarNameOf(locale: Locale, korean: string): string {
+  const [s, b] = Array.from(korean);
+  if (!s || !b || !isStem(s) || !isBranch(b)) return korean;
+  return pillarName(locale, { korean, hanja: `${STEMS[s].hanja}${BRANCHES[b].hanja}` });
+}
 
 /** src/lib/saju-core/element-profile.ts 의 elementProfileCopy 와 같은 모양, 언어별. */
 export function elementProfileCopy(locale: Locale, verdict: ElementVerdict): ElementProfileCopy {

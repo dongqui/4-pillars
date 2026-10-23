@@ -8,6 +8,7 @@ const b = analyze({ year: 1993, month: 4, day: 12, hour: 10, minute: 0, gender: 
 const ctx: MatchContext = {
   subject: a, counterpart: b, synastry: analyzeSynastry(a, b),
   relation: { type: null, subjectRole: null, counterpartRole: null },
+  locale: "ko",
 };
 
 describe("PromptedMatchGenerator", () => {

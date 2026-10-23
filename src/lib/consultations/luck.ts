@@ -34,6 +34,9 @@ import {
 // **같은 자**로 재기 위해 소스에서 직접 가져온다. 두 화면이 서로 다른 회차를 고르면
 // 같은 사람에게 상담과 흐름이 다른 배경을 말한다.
 import { birthInstant, YEAR_MS } from "@/lib/saju-core/flow/switch";
+import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { branchName, pillarNameOf, stemName, tenGodName } from "@/i18n/messages/saju";
 
 /** 대운 10년 안에서의 위치. 경계 4/7 은 flows 의 daeunPhaseOf 와 같은 값을 쓴다 */
 export type DaeunPhase = "초반" | "중반" | "후반";
@@ -77,14 +80,18 @@ export function daeunAt(
  * 같은 규칙이다. 여기서만 지지 자체 음양을 쓰면 원국 블록과 흐름 블록이 같은
  * 글자를 다른 십성으로 불러, 상담사가 읽는 두 줄이 서로 어긋난다.
  */
-export function pillarTenGods(dayMaster: Stem, korean: string): string | null {
+export function pillarTenGods(dayMaster: Stem, korean: string, locale: Locale = "ko"): string | null {
   const [s, b] = Array.from(korean);
   if (!s || !b || !isStem(s) || !isBranch(b)) return null;
 
   const ey = (stem: Stem) => ({ element: STEMS[stem].element, yinYang: STEMS[stem].yinYang });
   const day = ey(dayMaster);
+  const T = common(locale).terms;
 
-  return `천간 ${s} ${tenGod(day, ey(s))} · 지지 ${b} ${tenGod(day, ey(BRANCHES[b].mainStem))}`;
+  return (
+    `${T.stems} ${stemName(locale, s)} ${tenGodName(locale, tenGod(day, ey(s)))}` +
+    ` · ${T.branches} ${branchName(locale, b)} ${tenGodName(locale, tenGod(day, ey(BRANCHES[b].mainStem)))}`
+  );
 }
 
 /**
@@ -94,8 +101,9 @@ export function pillarTenGods(dayMaster: Stem, korean: string): string | null {
  * 흐름 세 줄 때문에 상담 전체가 열리지 않으면 안 된다. 그때 상담사는 원국만 들고
  * 답하는데, 그건 이 기능이 있기 전의 상태와 같다.
  */
-export function luckFacts(analysis: SajuAnalysis, at: Date): string | null {
+export function luckFacts(analysis: SajuAnalysis, at: Date, locale: Locale = "ko"): string | null {
   try {
+    const T = common(locale).terms;
     const dayMaster = analysis.chart.dayMaster;
     const flowYear = flowYearAt(at).year;
     const { period, phase } = daeunAt(analysis, at);
@@ -107,8 +115,8 @@ export function luckFacts(analysis: SajuAnalysis, at: Date): string | null {
       terms.find((t) => at >= t.start && at < t.end) ?? terms[terms.length - 1];
 
     const line = (label: string, korean: string, tail = "") => {
-      const gods = pillarTenGods(dayMaster, korean);
-      return `${label}: ${korean}${gods ? ` — ${gods}` : ""}${tail}`;
+      const gods = pillarTenGods(dayMaster, korean, locale);
+      return `${label}: ${pillarNameOf(locale, korean)}${gods ? ` — ${gods}` : ""}${tail}`;
     };
 
     return [
@@ -121,9 +129,9 @@ export function luckFacts(analysis: SajuAnalysis, at: Date): string | null {
       // 지금 겪는 일의 원인이 아니다. 원하는 것은 "원래의 패턴과 견주면 지금은 그
       // 성향이 조금 더 두드러질 수 있는 때로 읽혀요" 정도다.
       "※ 흐름은 고민의 원인을 단정하는 근거가 아니다. 상대가 말한 지금 상태와 이어 읽을 수는 있어도, 몸·감정·행동의 변화가 이 흐름 때문에 생겼다고 말하지 마라.",
-      line("현재 대운(수년간 이어지는 배경)", period.pillar, ` (10년 중 ${phase})`),
-      line("올해 세운", sewun.korean),
-      line(`이번 달 월운(${month.name} 구간)`, month.korean),
+      line(`현재 ${T.daeun}(수년간 이어지는 배경)`, period.pillar, ` (10년 중 ${phase})`),
+      line(`올해 ${T.sewun}`, sewun.korean),
+      line(`이번 달 ${T.wolun}(${month.name} 구간)`, month.korean),
     ].join("\n");
   } catch (e) {
     console.error("[consult] luckFacts", e instanceof Error ? e.message : e);

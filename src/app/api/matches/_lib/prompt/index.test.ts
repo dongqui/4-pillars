@@ -11,7 +11,7 @@ const birth = (year: number, month: number, day: number): BirthInput => ({
 function ctx(relation: MatchContext["relation"]): MatchContext {
   const subject = analyze(birth(1990, 10, 25));
   const counterpart = analyze(birth(1993, 4, 12));
-  return { subject, counterpart, synastry: analyzeSynastry(subject, counterpart), relation };
+  return { subject, counterpart, synastry: analyzeSynastry(subject, counterpart), relation, locale: "ko" };
 }
 
 const rel = (type: MatchContext["relation"]["type"]) => ({

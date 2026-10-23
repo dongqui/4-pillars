@@ -111,3 +111,17 @@ describe("luckFacts", () => {
     ).toBeNull();
   });
 });
+
+describe("언어별 용어표", () => {
+  it("pillarTenGods 는 그 언어의 천간·지지·십성 이름으로 읽는다", () => {
+    expect(pillarTenGods("갑", "갑자", "ja")).toBe("天干 甲 比肩 · 地支 子 印綬");
+    expect(pillarTenGods("갑", "갑자", "ko")).toBe("천간 갑 비견 · 지지 자 정인");
+  });
+
+  it("ja 흐름 블록은 대운·세운 라벨과 간지가 사전 표기다", () => {
+    const b = luckFacts(analysis, AT, "ja") ?? "";
+    expect(b).toContain("현재 大運");
+    expect(b).toContain("올해 年運");
+    expect(b).not.toMatch(/: [가-힣]{2}( |\n)/);
+  });
+});

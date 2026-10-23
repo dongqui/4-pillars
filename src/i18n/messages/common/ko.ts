@@ -96,6 +96,12 @@ export const ko = {
     daeun: "대운",
     sewun: "세운",
     yongsin: "용신",
+    huisin: "희신",
+    wolun: "월운",
+    /** 지지 자리 — 궁합 [사실] 의 "일지-월지 충" 같은 줄. */
+    branchAt: { year: "년지", month: "월지", day: "일지", hour: "시지" },
+    /** [사실] 블록의 "성별:" 값. 퍼널 사전과 따로 둔다 — 프롬프트가 화면 사전을 읽지 않는다. */
+    gender: { male: "남성", female: "여성" },
     ipchun: "입춘",
     calendar: { solar: "양력", lunar: "음력", leapMonth: "윤달" },
     tie: { 육합: "육합", 충: "충" },

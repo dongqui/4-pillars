@@ -59,7 +59,8 @@ export async function POST(
     return apiError(locale, "needSajuFirst", 409);
   }
 
-  const facts = factsForProfile(profile);
+  // 이어가는 턴의 언어는 요청이 아니라 행의 것이다 — 일본어로 연 상담은 /en 에서 이어 써도 일본어다.
+  const facts = factsForProfile(profile, new Date(), consultation.locale);
   if (!facts) {
     return apiError(locale, "consultContinueInvalid", 422);
   }

@@ -169,7 +169,7 @@ export default async function MatchResultPage({
           userId={session.userId}
           hero={hero}
           stored={stored}
-          ctx={{ ...pair, relation: match.relation }}
+          ctx={{ ...pair, relation: match.relation, locale: match.locale }}
           anyDeleted={anyDeleted}
         />
       </Suspense>

@@ -65,3 +65,17 @@ describe("factsForProfile", () => {
     expect(factsForProfile(profile, AT)).not.toMatch(/\d+세/);
   });
 });
+
+describe("언어별 용어표", () => {
+  const AT = new Date("2026-08-31T03:00:00.000Z");
+  it("ja 블록은 원국·흐름 모두 사전 표기다", () => {
+    const facts = factsForProfile(profile, AT, "ja") ?? "";
+    expect(facts).toContain("[사실 · 원국]");
+    expect(facts).toContain("日干:");
+    expect(facts).toContain("大運");
+  });
+
+  it("ko 는 기본값과 같다", () => {
+    expect(factsForProfile(profile, AT, "ko")).toBe(factsForProfile(profile, AT));
+  });
+});

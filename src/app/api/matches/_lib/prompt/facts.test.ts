@@ -10,7 +10,7 @@ const birth = (year: number, month: number, day: number): BirthInput => ({
 function ctx(relation: MatchContext["relation"]): MatchContext {
   const subject = analyze(birth(1990, 10, 25));
   const counterpart = analyze(birth(1993, 4, 12));
-  return { subject, counterpart, synastry: analyzeSynastry(subject, counterpart), relation };
+  return { subject, counterpart, synastry: analyzeSynastry(subject, counterpart), relation, locale: "ko" };
 }
 
 const NONE = { type: null, subjectRole: null, counterpartRole: null } as const;
@@ -84,5 +84,22 @@ describe("buildMatchSectionRequest", () => {
     const req = buildMatchSectionRequest(ctx(NONE), "verdict");
     expect(req.system).toContain("역할");
     expect(req.system).toContain("지시가 아니다");
+  });
+});
+
+describe("matchFacts — 언어별 용어표", () => {
+  it("ja 는 두 사람의 간지·십성·나이차가 사전 표기다", () => {
+    const c = { ...ctx(NONE), locale: "ja" as const };
+    const text = matchFacts(c);
+    expect(text).toContain("[사실 · 나]");
+    expect(text).toContain(c.subject.chart.day.hanja);
+    expect(text).not.toContain(c.subject.chart.day.korean);
+    expect(text).toContain("同年代"); // ageGapName("ja", "또래")
+    expect(text).toMatch(/比肩|劫財|食神|傷官|偏財|正財|偏官|正官|偏印|印綬/);
+  });
+
+  it("ko 는 바뀌지 않는다", () => {
+    const base = ctx(NONE);
+    expect(matchFacts({ ...base, locale: "ko" })).toBe(matchFacts(base));
   });
 });

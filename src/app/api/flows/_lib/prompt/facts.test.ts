@@ -12,7 +12,7 @@ const YEARS = [2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031]
 
 function ctxOf(year = 2027) {
   const a = analyze(BIRTH);
-  return buildFlowContext(a, year, flowMonths(a, year));
+  return buildFlowContext(a, year, flowMonths(a, year), "ko");
 }
 
 /** flowFacts 출력을 달 블록 단위로 쪼갠다. blocks[i] 는 (i+1)번째 달이다. */
@@ -44,7 +44,7 @@ describe("buildFlowContext · pivotMonths 배선", () => {
     for (const y of YEARS) {
       const fm = flowMonths(a, y);
       const expected = fm.filter((m) => m.pivot).map((m) => m.index);
-      const ctx = buildFlowContext(a, y, fm);
+      const ctx = buildFlowContext(a, y, fm, "ko");
       expect(ctx.pivotMonths).toEqual(expected);
       expect(ctx.months.filter((m) => m.pivot).map((m) => m.index)).toEqual(expected);
     }
@@ -82,7 +82,7 @@ describe("flowFacts", () => {
     for (const y of YEARS) {
       const fm = flowMonths(a, y);
       const pivotIdx = new Set(fm.filter((m) => m.pivot).map((m) => m.index));
-      const ctx = buildFlowContext(a, y, fm);
+      const ctx = buildFlowContext(a, y, fm, "ko");
       const blocks = monthBlocks(flowFacts(ctx));
       expect(blocks).toHaveLength(12);
       blocks.forEach((block, i) => {
@@ -96,9 +96,29 @@ describe("flowFacts", () => {
   it("대운이 바뀌는 해면 전환을 별도 사실로 남긴다", () => {
     // 초·중·말 하나로 뭉개면 그 해의 가장 큰 배경 변화가 사실에서 사라진다
     const a = analyze(BIRTH);
-    const withSwitch = YEARS.map((y) => buildFlowContext(a, y, flowMonths(a, y))).find(
+    const withSwitch = YEARS.map((y) => buildFlowContext(a, y, flowMonths(a, y), "ko")).find(
       (c) => c.year.daeunSwitch !== null,
     );
     if (withSwitch) expect(flowFacts(withSwitch)).toContain("배경 전환:");
+  });
+});
+
+describe("언어별 용어표", () => {
+  it("ja 는 올해·배경 간지가 한자고 용어가 사전 표기다", () => {
+    const a = analyze(BIRTH);
+    const ctx = buildFlowContext(a, 2027, flowMonths(a, 2027), "ja");
+    expect(ctx.year.sewun).toMatch(/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/);
+    expect(ctx.year.daeun).toMatch(/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/);
+    const text = flowFacts(ctx);
+    expect(text).toContain("日干:");
+    expect(text).not.toMatch(/비겁|식상|재성|관성|인성/);
+    expect(text).toMatch(/比劫|食傷|財星|官星|印星/);
+  });
+
+  it("ko 는 바뀌지 않는다", () => {
+    const a = analyze(BIRTH);
+    const text = flowFacts(buildFlowContext(a, 2027, flowMonths(a, 2027), "ko"));
+    expect(text).toContain("올해 간지: ");
+    expect(text).toMatch(/올해 간지: [가-힣]{2}\n/);
   });
 });

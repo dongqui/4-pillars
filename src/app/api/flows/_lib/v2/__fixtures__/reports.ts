@@ -6,7 +6,7 @@ import type { FlowReportV2 } from "../schema";
 const BIRTH = { year: 1993, month: 4, day: 12, hour: 9, minute: 20, gender: "male", calendar: "solar" } as const;
 export function makeEvidenceFixture(year = 2027): Evidence {
   const a = analyze(BIRTH);
-  return buildFlowEvidence(a, year, flowMonths(a, year));
+  return buildFlowEvidence(a, year, flowMonths(a, year), "ko");
 }
 
 const H = "표현 속도는 빨라지지만 완성할 일을 골라야 하는 해예요"; // 15~55자

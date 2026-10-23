@@ -2,6 +2,7 @@ import { analyze } from "@/lib/saju-core";
 import { chartFacts } from "@/app/api/saju/_lib/prompt/facts";
 import { toBirthInput } from "@/lib/profiles/to-birth-input";
 import type { ProfileRow } from "@/lib/profiles/store";
+import type { Locale } from "@/i18n/locales";
 import { luckFacts } from "./luck";
 
 /**
@@ -24,11 +25,15 @@ import { luckFacts } from "./luck";
  * 일어나지 않는다. 인자로 열어 둔 것은 테스트가 오늘 날짜에 매이지 않게 하려는
  * 것이다(luck.ts 의 캐시 주석 참고).
  */
-export function factsForProfile(profile: ProfileRow, at: Date = new Date()): string | null {
+export function factsForProfile(
+  profile: ProfileRow,
+  at: Date = new Date(),
+  locale: Locale = "ko",
+): string | null {
   try {
     const analysis = analyze(toBirthInput(profile));
-    const luck = luckFacts(analysis, at);
-    const chart = chartFacts(analysis);
+    const luck = luckFacts(analysis, at, locale);
+    const chart = chartFacts(analysis, { locale });
     return luck ? `${chart}\n\n${luck}` : chart;
   } catch (e) {
     console.error("[consult] facts", e instanceof Error ? e.message : e);

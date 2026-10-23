@@ -8,6 +8,9 @@
 // 그건 SYSTEM_PROMPT 의 "상대를 부르는 호칭은 쓰지 않는다" 와 정면으로 부딪힌다.
 
 import type { SajuAnalysis, Synastry } from "@/lib/saju-core";
+import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { ageGapName, branchName, elementName, tenGodName, tieName } from "@/i18n/messages/saju";
 import { chartFacts } from "@/app/api/saju/_lib/prompt/facts";
 import {
   relationLabel,
@@ -20,6 +23,8 @@ export interface MatchContext {
   counterpart: SajuAnalysis;
   synastry: Synastry;
   relation: RelationInput;
+  /** 서술의 언어 — matches.locale. 사실 블록의 용어 표기·문체·예시·스키마 배율이 따른다 */
+  locale: Locale;
 }
 
 const ELEMENT_ORDER = ["목", "화", "토", "금", "수"] as const;
@@ -31,18 +36,17 @@ const ELEMENT_ORDER = ["목", "화", "토", "금", "수"] as const;
  * 앞의 여섯 개만 쓴다. ties 는 무거운 순으로 정렬돼 있고, 4×4 전수라 많으면
  * 스무 줄이 넘는데 그러면 프롬프트에서 중요한 것이 묻힌다.
  */
-const POSITION_LABEL = { year: "년지", month: "월지", day: "일지", hour: "시지" } as const;
-
-function tieLines(synastry: Synastry): string {
-  if (synastry.ties.length === 0) return "지지 관계: 없음";
+function tieLines(synastry: Synastry, locale: Locale): string {
+  const T = common(locale).terms;
+  if (synastry.ties.length === 0) return `${T.branches} 관계: 없음`;
   const parts = synastry.ties
     .slice(0, 6)
     .map(
       (t) =>
-        `${POSITION_LABEL[t.subjectPosition]}-${POSITION_LABEL[t.counterpartPosition]}` +
-        ` ${t.kind}(${t.subjectBranch}-${t.counterpartBranch})`,
+        `${T.branchAt[t.subjectPosition]}-${T.branchAt[t.counterpartPosition]}` +
+        ` ${tieName(locale, t.kind)}(${branchName(locale, t.subjectBranch)}-${branchName(locale, t.counterpartBranch)})`,
     );
-  return `지지 관계: ${parts.join(" · ")}`;
+  return `${T.branches} 관계: ${parts.join(" · ")}`;
 }
 
 /**
@@ -69,32 +73,36 @@ function relationBlock(relation: RelationInput): string {
 }
 
 export function matchFacts(ctx: MatchContext): string {
-  const { subject, counterpart, synastry } = ctx;
+  const { subject, counterpart, synastry, locale } = ctx;
+  const T = common(locale).terms;
+  const el = (e: (typeof ELEMENT_ORDER)[number]) => elementName(locale, e);
 
+  // 일간 관계(생아·비아…)와 일주 배지(육합·충·동일일주)는 엔진의 분류 키다 —
+  // 사전 용어가 아니라 범주값이라 한국어 그대로 둔다(스펙 §5 의 "받쳐줌·흔들림" 과 같은 결).
   const between = [
     "[사실 · 두 사람 사이]",
-    `일간 관계: 나→상대 ${synastry.relation.kind} · 상대→나 ${synastry.reverse.kind}`,
-    `일주 배지: ${synastry.relation.badges.length > 0 ? synastry.relation.badges.join(" · ") : "없음"}`,
-    `십성 교차: 상대는 나에게 ${synastry.subject.tenGodOfOther}` +
-      ` · 나는 상대에게 ${synastry.counterpart.tenGodOfOther}`,
-    tieLines(synastry),
-    `오행 보완: 내 용신 ${subject.yongsin.yongsin} — 상대 원국에 ${synastry.subject.yongsinFromOther}자` +
-      ` · 상대 용신 ${counterpart.yongsin.yongsin} — 내 원국에 ${synastry.counterpart.yongsinFromOther}자`,
+    `${T.dayMaster} 관계: 나→상대 ${synastry.relation.kind} · 상대→나 ${synastry.reverse.kind}`,
+    `${T.pillars.day} 배지: ${synastry.relation.badges.length > 0 ? synastry.relation.badges.join(" · ") : "없음"}`,
+    `${T.tenGods} 교차: 상대는 나에게 ${tenGodName(locale, synastry.subject.tenGodOfOther)}` +
+      ` · 나는 상대에게 ${tenGodName(locale, synastry.counterpart.tenGodOfOther)}`,
+    tieLines(synastry, locale),
+    `${T.fiveElements} 보완: 내 ${T.yongsin} ${el(subject.yongsin.yongsin)} — 상대 ${T.chart}에 ${synastry.subject.yongsinFromOther}자` +
+      ` · 상대 ${T.yongsin} ${el(counterpart.yongsin.yongsin)} — 내 ${T.chart}에 ${synastry.counterpart.yongsinFromOther}자`,
     // 희신도 같이 넘긴다(설계 결정 6 의 "오행 보완 (양방향)"). 용신만 보면 "채워 주는
     // 것이 없다" 로 끝나는 쌍이 실제로는 차선을 채우고 있는 경우를 서술이 놓친다 —
     // synastry 가 이미 계산해 두고 아무도 읽지 않던 값이 이것이다.
-    `희신 보완: 내 희신 ${subject.yongsin.huisin} — 상대 원국에 ${synastry.subject.huisinFromOther}자` +
-      ` · 상대 희신 ${counterpart.yongsin.huisin} — 내 원국에 ${synastry.counterpart.huisinFromOther}자`,
-    `합산 오행: ${ELEMENT_ORDER.map((el) => `${el} ${synastry.combined[el]}`).join(" · ")}`,
-    `나이차: ${synastry.ageGap}`,
+    `${T.huisin} 보완: 내 ${T.huisin} ${el(subject.yongsin.huisin)} — 상대 ${T.chart}에 ${synastry.subject.huisinFromOther}자` +
+      ` · 상대 ${T.huisin} ${el(counterpart.yongsin.huisin)} — 내 ${T.chart}에 ${synastry.counterpart.huisinFromOther}자`,
+    `합산 ${T.fiveElements}: ${ELEMENT_ORDER.map((e) => `${el(e)} ${synastry.combined[e]}`).join(" · ")}`,
+    `나이차: ${ageGapName(locale, synastry.ageGap)}`,
   ].join("\n");
 
   return [
     // chartFacts 가 자기 헤더(`[사실 · ${label}]`)를 직접 붙이므로 여기서 따로
     // "[사실 · 나]" 를 앞세우지 않는다 — 헤더를 두 곳에서 관리하면 겹치거나 어긋난다.
-    chartFacts(subject, "나"),
+    chartFacts(subject, { label: "나", locale }),
     "",
-    chartFacts(counterpart, "상대"),
+    chartFacts(counterpart, { label: "상대", locale }),
     "",
     between,
     "",
