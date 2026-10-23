@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildFlowReportUserV2, FLOW_REPORT_SYSTEM_V2 } from "./prompts";
+import { buildFlowReportUserV2, flowReportSystemV2 } from "./prompts";
+import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 import { buildFlowGenerationInput } from "./input";
 import { makeEvidenceFixture } from "./__fixtures__/reports";
 
@@ -32,7 +34,7 @@ describe("buildFlowReportUserV2", () => {
   });
 });
 it("시스템 프롬프트는 문서 첫 줄로 시작한다", () => {
-  expect(FLOW_REPORT_SYSTEM_V2.startsWith("당신은 한국어 연간 사주 풀이를 작성하는 편집자다.")).toBe(true);
+  expect(flowReportSystemV2("ko").startsWith("당신은 한국어 연간 사주 풀이를 작성하는 편집자다.")).toBe(true);
 });
 
 describe("지시문의 글자수 범위", () => {
@@ -44,5 +46,18 @@ describe("지시문의 글자수 범위", () => {
     expect(buildFlowReportUserV2(input, "ko")).toContain("15~55자");
     expect(buildFlowReportUserV2(input, "en")).toContain("6~54자"); // closing title: TITLE_SCALE
     expect(buildFlowReportUserV2(input, "ko")).not.toContain("~138자");
+  });
+});
+
+describe("flowReportSystemV2 — 언어", () => {
+  it("ko 는 바뀌지 않았다", () => {
+    expect(flowReportSystemV2("ko")).toBe(legacy.flowV2);
+  });
+  it("ja 는 です・ます 문체와 ja 용어 줄을 쓴다", () => {
+    const p = flowReportSystemV2("ja");
+    expect(p).toContain(STYLE.ja.flowRegister);
+    expect(p).not.toContain("합니다체");
+    expect(p).toContain("日干");
+    expect(p.startsWith("당신은 일본어 연간 사주 풀이를 작성하는 편집자다.")).toBe(true);
   });
 });

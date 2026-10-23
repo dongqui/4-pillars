@@ -209,7 +209,7 @@ async function persistTurn(
 
   // 측정만 한다 — 용어 수도 근거도 답을 막지 않는다(terms.ts 의 주석 참고).
   // DB 컬럼을 늘리는 대신 로그로 둔 이유는, 이 둘이 아직 실험 중인 값이라서다.
-  const usage = countTerms(result.reply.bubbles);
+  const usage = countTerms(consultation.locale, result.reply.bubbles);
   console.info(
     `[consult] ${consultation.id} 용어 ${usage.count}종(${usage.terms.join("·") || "없음"}) · 근거 ${
       result.reply.basis.map((b) => b.criterionId).join("·") || "없음"

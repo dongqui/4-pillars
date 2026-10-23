@@ -7,44 +7,11 @@
 // 이 숫자가 0 이나 2 라고 해서 용어 남발이 해결됐다는 뜻은 아니다. 세는 것은 종류
 // 수뿐이고, 그 용어가 이번 질문에 필요했는지는 사람이 본다.
 
-/**
- * 셀 용어. 종류 단위로 센다 — 한 답에 "비견"이 세 번 나와도 하나다.
- *
- * `비겁`·`식상`·`재성`·`관성`·`인성` 은 묶음 이름이라 개별 십성과 따로 센다.
- * 사주·운세·연애운 같은 서비스 분야명은 넣지 않는다(제한 대상이 아니다).
- */
-const TERMS = [
-  "일간",
-  "비견",
-  "겁재",
-  "비겁",
-  "식신",
-  "상관",
-  "식상",
-  "정재",
-  "편재",
-  "재성",
-  "정관",
-  "편관",
-  "관성",
-  "정인",
-  "편인",
-  "인성",
-  "오행",
-  "십성",
-  "천간",
-  "지지",
-  "원국",
-  "신강",
-  "신약",
-  "용신",
-  "희신",
-  "설기",
-  "대운",
-  "세운",
-  "월운",
-  "합충",
-];
+// 셀 용어는 문체 블록의 termsOf(locale) 와 같은 목록이다 — 모델에게 "쓰지 마라" 한 글자와
+// 여기서 세는 글자가 같아야 한다. 종류 단위로 센다 — 한 답에 "비견"이 세 번 나와도 하나다.
+// 사주·운세·연애운 같은 서비스 분야명은 넣지 않는다(제한 대상이 아니다).
+import type { Locale } from "@/i18n/locales";
+import { termsOf } from "@/app/api/saju/_lib/prompt/style";
 
 /**
  * 오행 한 글자는 그 자체로 흔한 말이라("금방", "수리비") 용어로 쓴 표기만 센다 —
@@ -62,11 +29,14 @@ export interface TermUsage {
   count: number;
 }
 
-export function countTerms(bubbles: string[]): TermUsage {
+export function countTerms(locale: Locale, bubbles: string[]): TermUsage {
   const text = bubbles.join("\n");
-  const found = new Set(TERMS.filter((t) => text.includes(t)));
-  for (const m of text.match(ELEMENT_PARENS_RE) ?? []) found.add(m.trim());
-  for (const m of text.match(ELEMENT_ENERGY_RE) ?? []) found.add(m.trim().replace(/^[^가-힣]+/, ""));
+  const found = new Set(termsOf(locale).filter((t) => text.includes(t)));
+  // 오행 한 글자 정규식은 한국어 전용이다 — 다른 언어의 오행 이름은 일상어와 겹쳐 세지 않는다.
+  if (locale === "ko") {
+    for (const m of text.match(ELEMENT_PARENS_RE) ?? []) found.add(m.trim());
+    for (const m of text.match(ELEMENT_ENERGY_RE) ?? []) found.add(m.trim().replace(/^[^가-힣]+/, ""));
+  }
   const terms = [...found];
   return { terms, count: terms.length };
 }

@@ -1,3 +1,5 @@
+> 2026-10-24(P4): 문체 절([문체] 1·7·10)·첫 줄의 출력 언어·문체 예시(EXAMPLES)는 코드(`src/app/api/saju/_lib/prompt/style/`, `src/app/api/flows/_lib/v2/prompts.ts`)가 소유한다. 그 부분은 이 문서가 아니라 코드를 고친다.
+
 # 한 해의 흐름 v2 — 교체용 프롬프트 전문
 
 작성일: 2026-09-14

@@ -5,7 +5,7 @@ import {
 import type { Locale } from "@/i18n/locales";
 import { modelFor } from "@/lib/llm/models";
 import type { FlowGenerationInput } from "./input";
-import { buildFlowReportUserV2, FLOW_REPORT_SYSTEM_V2, FLOW_REPORT_TOOL_NAME } from "./prompts";
+import { buildFlowReportUserV2, flowReportSystemV2, FLOW_REPORT_TOOL_NAME } from "./prompts";
 import { validateReferences } from "./references";
 import { flowReportToolSchema, flowReportV2Schema, type FlowReportV2 } from "./schema";
 
@@ -55,7 +55,7 @@ export async function generateFlowReportV2(
   let raw: unknown;
   try {
     raw = await transport.send({
-      key: "report", system: FLOW_REPORT_SYSTEM_V2, user: buildFlowReportUserV2(input, locale),
+      key: "report", system: flowReportSystemV2(locale), user: buildFlowReportUserV2(input, locale),
       toolName: FLOW_REPORT_TOOL_NAME, inputSchema: flowReportToolSchema(locale),
     });
   } catch (e) {

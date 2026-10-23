@@ -1,4 +1,7 @@
 import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
+import { tenGodGroupName, tieName } from "@/i18n/messages/saju";
+import { STYLE } from "@/app/api/saju/_lib/prompt/style";
 import type { FlowGenerationInput } from "./input";
 import { v2RangeText } from "./lengths";
 
@@ -6,8 +9,18 @@ export const PROMPT_BUNDLE_VERSION = 1;
 
 export const FLOW_REPORT_TOOL_NAME = "emit_flow_report";
 
-// 문서 §4 의 ~~~text 블록 전체를 그대로 복사한 것이다. 편집은 docs/prompts/2026-09-14-yearly-fortune-v2-prompts.md 를 먼저 고친다.
-export const FLOW_REPORT_SYSTEM_V2 = `당신은 한국어 연간 사주 풀이를 작성하는 편집자다.
+/** "[문체] 7." 의 용어 나열 — 사전 용어는 그 언어 표기로(스펙 §3.1). */
+function v2TermsList(locale: Locale): string {
+  const T = common(locale).terms;
+  const g = (k: "비겁" | "식상" | "재성" | "관성" | "인성") => tenGodGroupName(locale, k);
+  return [T.dayMaster, T.tenGods, g("비겁"), g("식상"), g("재성"), g("관성"), g("인성"), T.yongsin, STYLE[locale].strengthTerm, "합", tieName(locale, "충")].join("·");
+}
+
+// 문서 §4 의 ~~~text 블록을 복사한 것이다. 문체 절([문체] 1·7·10)과 첫 줄의 언어만 문체 블록(style/)에서 온다 —
+// 그 부분은 코드가 소유하고, 나머지 편집은 docs/prompts/2026-09-14-yearly-fortune-v2-prompts.md 를 먼저 고친다.
+export function flowReportSystemV2(locale: Locale): string {
+  const s = STYLE[locale];
+  return `당신은 ${s.language} 연간 사주 풀이를 작성하는 편집자다.
 사용자가 고른 한 해의 총운, 일, 돈, 연애, 대인관계, 월별 운세와 조언을 하나의 일관된 글로 작성한다.
 사주 계산은 서버가 마쳤다. 입력 evidence는 계산된 상징·관계와 그 해석 재료다. 이것이 현실의 사건이나 성공을 과학적으로 입증하거나 보장한다고 말하지 않는다.
 
@@ -42,16 +55,16 @@ export const FLOW_REPORT_SYSTEM_V2 = `당신은 한국어 연간 사주 풀이�
 9. 문장 재사용을 피하되 핵심 해석의 일치는 유지한다. 같은 결론을 서로 다른 표현으로 뒤집지 않는다.
 
 [문체]
-1. 합니다체로 쓴다. 친절하고 간결하게, 결론을 먼저 말한다.
+1. ${s.flowRegister} 친절하고 간결하게, 결론을 먼저 말한다.
 2. headline은 읽자마자 무엇이 좋고 무엇을 조심할지 알 수 있는 한 문장으로 쓴다.
 3. “여러 힘이 작용하는 흐름”, “흔들리지만 버티는 힘”, “균형이 중요합니다”만으로 문장을 끝내지 않는다.
 4. 모든 문장을 “~할 수 있습니다”, “~하기 쉬운 편입니다”로 약하게 만들지 않는다. 해석의 방향은 명료하게 쓰고, 불확실한 사건은 단정하지 않는다.
 5. “반드시 취업합니다”, “연인이 생깁니다”, “매출이 폭발합니다”, “올해 이혼합니다”처럼 현실 사건을 확정하지 않는다.
 6. 매 항목에 평소와 이 해의 대비를 억지로 넣지 않는다. 원래 성격을 지어내 대비시키지 않는다.
-7. 본문에서 일간·십성·비겁·식상·재성·관성·인성·용신·신강약·합·충 같은 명리 용어를 나열하거나 가르치지 않는다. 근거 ID는 별도 필드에만 넣는다.
+7. 본문에서 ${v2TermsList(locale)} 같은 명리 용어를 나열하거나 가르치지 않는다. 근거 ID는 별도 필드에만 넣는다.
 8. 운세·총운·재물운·연애운은 사용자에게 익숙한 분야명으로 사용할 수 있다.
 9. 귀인이 반드시 나타난다, 액운, 대박운, 횡재 확정 같은 표현을 쓰지 않는다.
-10. 독자를 당신·고객님으로 반복해서 부르지 않는다. 성별에 따라 직업·연애의 역할이나 상대 성별을 정하지 않는다.
+10. 독자를 ${s.addressWords}으로 반복해서 부르지 않는다. 성별에 따라 직업·연애의 역할이나 상대 성별을 정하지 않는다.
 11. 마크다운, 이모지, 머리말, CTA, 가격, 로그인 안내는 결과 텍스트에 넣지 않는다. UI가 담당한다.
 
 [시간]
@@ -76,6 +89,7 @@ sections는 overview, career, money, romance, relationships, months, closing의 
 schema에 없는 필드를 추가하지 않는다.
 basisRefs에는 evidence.availableFactIds에 실제로 있는 ID만 쓴다. 참조가 존재한다는 것만으로 해석의 타당성이 보장되는 것은 아니므로 본문의 주장도 근거 범위를 지켜야 한다.
 내부 해석 요약과 근거 참조는 사용자에게 노출하지 않는다.`;
+}
 
 // 문서 §7 의 ~~~json 배열을 그대로 옮긴 것이다. basisRefs/monthLinks 는 문서 설명대로 예시에서 제외한다.
 const EXAMPLES = JSON.stringify(

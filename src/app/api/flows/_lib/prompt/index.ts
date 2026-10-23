@@ -2,13 +2,13 @@
 
 import { FLOW_SECTIONS, flowLlmInputSchema, type FlowSectionKey } from "../sections";
 import { flowFacts, type FlowContext } from "./facts";
-import { FLOW_SYSTEM_PROMPT, SECTION_TOOL_NAME } from "./system";
+import { flowSystemPrompt, SECTION_TOOL_NAME } from "./system";
 
 // flowFacts/MonthFacts/YearFacts 는 여기서 재수출하지 않는다 — 이 파일 밖에서
 // "./facts" 를 거치지 않고 쓰는 곳이 없다(생성기·화면은 FlowContext/buildFlowContext
 // 만 필요로 한다). 쓰지 않는 이름을 배럴에 얹으면 실제 소비처 파악이 흐려진다.
 export { buildFlowContext, type FlowContext } from "./facts";
-export { FLOW_SYSTEM_PROMPT, SECTION_TOOL_NAME } from "./system";
+export { flowSystemPrompt, SECTION_TOOL_NAME } from "./system";
 
 export interface FlowSectionRequest {
   key: FlowSectionKey;
@@ -37,7 +37,7 @@ export function buildFlowSectionRequest(
 
   return {
     key,
-    system: FLOW_SYSTEM_PROMPT,
+    system: flowSystemPrompt(ctx.locale),
     user,
     toolName: SECTION_TOOL_NAME,
     inputSchema: flowLlmInputSchema(key, "ko"),

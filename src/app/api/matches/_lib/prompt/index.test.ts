@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { analyze, analyzeSynastry } from "@/lib/saju-core";
 import type { BirthInput } from "@/lib/saju-core";
 import { RELATION_COPY } from "@/lib/matches/relation-copy";
-import { buildMatchSectionRequest, MATCH_SYSTEM_PROMPT, type MatchContext } from "./index";
+import { buildMatchSectionRequest, matchSystemPrompt, type MatchContext } from "./index";
+import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 
 const birth = (year: number, month: number, day: number): BirthInput => ({
   year, month, day, hour: 10, minute: 0, gender: "male", calendar: "solar",
@@ -67,18 +69,30 @@ describe("관점 블록", () => {
   });
 });
 
-describe("MATCH_SYSTEM_PROMPT", () => {
+describe("matchSystemPrompt", () => {
   it("연애가 아닌 관계에 연애를 씌우지 말라는 규칙이 있다", () => {
-    expect(MATCH_SYSTEM_PROMPT).toContain("질투");
+    expect(matchSystemPrompt("ko")).toContain("질투");
   });
 
   it("금지 문구 목록이 있다", () => {
     for (const banned of ["천생연분", "결혼해야 한다", "사업하면 성공한다"]) {
-      expect(MATCH_SYSTEM_PROMPT, banned).toContain(banned);
+      expect(matchSystemPrompt("ko"), banned).toContain(banned);
     }
   });
 
   it("미래를 단정하는 어미를 금지한다", () => {
-    expect(MATCH_SYSTEM_PROMPT).toContain("반드시 ~하게 됩니다");
+    expect(matchSystemPrompt("ko")).toContain("반드시 ~하게 됩니다");
+  });
+});
+
+describe("matchSystemPrompt — 언어", () => {
+  it("ko 는 바뀌지 않았다", () => {
+    expect(matchSystemPrompt("ko")).toBe(legacy.match);
+  });
+  it("ja 는 ja 어미 예시를 쓰고 두 사람 규칙은 한국어 그대로다", () => {
+    const p = matchSystemPrompt("ja");
+    expect(p).toContain(STYLE.ja.matchHedging[0]);
+    expect(p).not.toContain("~하기 쉬워요");
+    expect(p).toContain("두 사람에 대한 규칙");
   });
 });

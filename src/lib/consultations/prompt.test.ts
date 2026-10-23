@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
+import { scaleMax } from "@/i18n/length";
 import {
-  COUNSELOR_SYSTEM_PROMPT,
-  CRISIS_HOTLINE,
+  counselorSystemPrompt,
   askedLastTurn,
   buildTurnMessages,
   endsWithQuestion,
@@ -25,7 +27,7 @@ function msg(over: Partial<MessageRow>): MessageRow {
   };
 }
 
-const base = { facts, history: [], utterance: "요즘 잠이 안 와요", remaining: 8, isLast: false };
+const base = { locale: "ko" as const, facts, history: [], utterance: "요즘 잠이 안 와요", remaining: 8, isLast: false };
 
 describe("buildTurnMessages", () => {
   it("시스템 → 사실 블록 → 이번 발화 순으로 세운다", () => {
@@ -233,85 +235,103 @@ describe("askedLastTurn", () => {
   });
 });
 
-describe("COUNSELOR_SYSTEM_PROMPT", () => {
+describe("counselorSystemPrompt", () => {
   it("위기 상황 안내 번호를 담는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain(CRISIS_HOTLINE);
-    expect(CRISIS_HOTLINE).toBe("109");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("119");
+    expect(counselorSystemPrompt("ko")).toContain(STYLE.ko.crisis.hotline!);
+    expect(STYLE.ko.crisis.hotline!).toBe("109");
+    expect(counselorSystemPrompt("ko")).toContain("119");
   });
 
   it("사실 블록을 계산된 명리 정보로 읽게 한다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("[사실] 블록은 서버가 계산한 명리 정보다");
+    expect(counselorSystemPrompt("ko")).toContain("[사실] 블록은 서버가 계산한 명리 정보다");
   });
 
   it("도구 이름을 상수에서 가져온다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain(`주어진 ${COUNSEL_TOOL_NAME} 도구`);
+    expect(counselorSystemPrompt("ko")).toContain(`주어진 ${COUNSEL_TOOL_NAME} 도구`);
   });
 
   // ─── 2026-09-16 개편 ───
   it("질문에 대한 답을 먼저 두라고 못박는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("첫 한두 문장 안에 질문에 대한 답을 둔다");
+    expect(counselorSystemPrompt("ko")).toContain("첫 한두 문장 안에 질문에 대한 답을 둔다");
   });
 
   it("원국과 요즘 흐름을 나눠 읽게 한다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("[사실 · 원국]");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("[사실 · 요즘 흐름]");
+    expect(counselorSystemPrompt("ko")).toContain("[사실 · 원국]");
+    expect(counselorSystemPrompt("ko")).toContain("[사실 · 요즘 흐름]");
   });
 
   it("근거 없는 회복 시점을 만들지 말라고 못박는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("날짜나 회복 약속을 만들지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("날짜나 회복 약속을 만들지 않는다");
     // 한계 고지가 매 답의 정형화된 첫 문장이 되면 안 된다.
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("고정된 첫 문장으로 사용하지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("고정된 첫 문장으로 사용하지 않는다");
   });
 
   // ─── 2026-09-16 보정: 실측에서 나온 문제들 ───
   it("모호한 짧은 답을 한쪽으로 확정하지 않고 짧게 확인만 하라고 못박는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("어느 쪽에 동의했는지 확정하지 않는다");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("두 경우의 차이를 다시 장문으로 설명하지 않는다");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("60~180자");
+    expect(counselorSystemPrompt("ko")).toContain("어느 쪽에 동의했는지 확정하지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("두 경우의 차이를 다시 장문으로 설명하지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("60~180자");
   });
 
   // "싫은 소리를 못 해요" 에 비견·겁재를 "관계가 깨질까 두려워한다" 의 근거로 붙였다.
   // 금지 문장을 쌓는 대신 [해석 기준] 블록으로 뜻을 먼저 고정하는 쪽으로 바꿨다.
   it("해석은 [해석 기준] 에서 출발하고 질문에 맞춰 뜻을 바꾸지 말라고 한다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("[해석 기준]에서 출발한다");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("질문에 맞춰 바꾸지 않는다");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("같은 기준의 뜻을 뒤집지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("[해석 기준]에서 출발한다");
+    expect(counselorSystemPrompt("ko")).toContain("질문에 맞춰 바꾸지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("같은 기준의 뜻을 뒤집지 않는다");
   });
 
   it("맞는 기준이 없으면 사주로 설명하지 말라고 한다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("맞는 기준이 없으면 사주로 설명하지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("맞는 기준이 없으면 사주로 설명하지 않는다");
   });
 
   it("기준 id 와 블록 이름을 말풍선에 쓰지 말라고 한다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("말풍선에 쓰지 않는다");
+    expect(counselorSystemPrompt("ko")).toContain("말풍선에 쓰지 않는다");
   });
 
   // 한 답에 비견·겁재·인성·상관·관성·신강·설기가 한꺼번에 나왔다.
   it("전문용어를 답 전체에서 두 개로 묶는다 — 새 용어만 세지 않는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("최대 두 개까지만");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("이전 턴에 나온 용어를 다시 사용하는 경우도");
+    expect(counselorSystemPrompt("ko")).toContain("최대 두 개까지만");
+    expect(counselorSystemPrompt("ko")).toContain("이전 턴에 나온 용어를 다시 사용하는 경우도");
   });
 
   // 개편이 뒤집은 옛 규칙이 같이 남으면 모델이 두 지시 사이에서 흔들린다.
   it("옛 규칙(용어 전면 금지 · 한 턴 한 역할 · 짧은 말풍선)을 남기지 않는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("사주 용어를 쓰지 마라");
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("지금 상대에게 필요한 것 하나를 골라라");
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("보통 한두 개면 된다");
+    expect(counselorSystemPrompt("ko")).not.toContain("사주 용어를 쓰지 마라");
+    expect(counselorSystemPrompt("ko")).not.toContain("지금 상대에게 필요한 것 하나를 골라라");
+    expect(counselorSystemPrompt("ko")).not.toContain("보통 한두 개면 된다");
   });
 
   // 추천 답변 칩은 없앴다. 프롬프트에 남아 있으면 스키마에 없는 필드를 채우려 든다.
   it("추천 답변을 언급하지 않는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("user_replies");
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("추천 답변");
+    expect(counselorSystemPrompt("ko")).not.toContain("user_replies");
+    expect(counselorSystemPrompt("ko")).not.toContain("추천 답변");
   });
 
   it("습관적 되묻기를 기본으로 두지 않는다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).not.toContain("답의 끝에서는 되묻는다");
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("매 턴 질문으로 끝낼 필요는 없다");
+    expect(counselorSystemPrompt("ko")).not.toContain("답의 끝에서는 되묻는다");
+    expect(counselorSystemPrompt("ko")).toContain("매 턴 질문으로 끝낼 필요는 없다");
   });
 
   it("asks_user 를 무엇으로 판단할지 알려준다", () => {
-    expect(COUNSELOR_SYSTEM_PROMPT).toContain("asks_user");
+    expect(counselorSystemPrompt("ko")).toContain("asks_user");
+  });
+});
+
+describe("counselorSystemPrompt — 언어", () => {
+  it("ko 는 바뀌지 않았다", () => {
+    expect(counselorSystemPrompt("ko")).toBe(legacy.counsel);
+  });
+  it("en 은 분량을 배율로 찍고 번호 없이 안내한다", () => {
+    const p = counselorSystemPrompt("en");
+    expect(p).toContain(`${scaleMax("en", 650).toLocaleString("en-US")}~${scaleMax("en", 1000).toLocaleString("en-US")}`);
+    expect(p).not.toContain("109");
+    expect(p).toContain(STYLE.en.counselRegister);
+    expect(p).toContain(STYLE.en.counselExamples[0]);
+  });
+  it("ja 는 ja 위기 안내를 쓴다", () => {
+    const p = counselorSystemPrompt("ja");
+    expect(p).toContain(STYLE.ja.crisis.note);
+    expect(p).not.toContain("자살예방상담전화 109");
   });
 });

@@ -1,4 +1,6 @@
-import { SECTION_TOOL_NAME, SYSTEM_PROMPT } from "@/app/api/saju/_lib/prompt/system";
+import { SECTION_TOOL_NAME, systemPrompt } from "@/app/api/saju/_lib/prompt/system";
+import { STYLE, quoted } from "@/app/api/saju/_lib/prompt/style";
+import type { Locale } from "@/i18n/locales";
 
 export { SECTION_TOOL_NAME };
 
@@ -15,7 +17,9 @@ export { SECTION_TOOL_NAME };
  * 똑같이 적용되는 하나의 규칙("연애 감정을 임의로 전제하지 마라")의 **조건**이 유형
  * 이름으로 쓰였을 뿐이다. 유형마다 다른 지시(문구·관점)는 여전히 relation-copy.ts 로 간다.
  */
-export const MATCH_SYSTEM_PROMPT = `${SYSTEM_PROMPT}
+export function matchSystemPrompt(locale: Locale): string {
+  const s = STYLE[locale];
+  return `${systemPrompt(locale)}
 
 ## 두 사람에 대한 규칙
 
@@ -37,5 +41,6 @@ export const MATCH_SYSTEM_PROMPT = `${SYSTEM_PROMPT}
 
 ## 단정하지 않는다
 
-- 미래는 경향으로 쓴다: "~하기 쉬워요", "~하는 방향으로 작용해요", "~가 점점 중요해질 수 있어요".
-- 다음 어미를 쓰지 않는다: "반드시 ~하게 됩니다", "결국 ~하게 됩니다".`;
+- 미래는 경향으로 쓴다: ${quoted(s.matchHedging)}.
+- 다음 어미를 쓰지 않는다: ${quoted(s.matchForbidden)}.`;
+}

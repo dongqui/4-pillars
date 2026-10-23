@@ -5,9 +5,9 @@ import type { SajuAnalysis } from "@/lib/saju-core";
 import type { Locale } from "@/i18n/locales";
 import { SECTIONS, llmInputSchema, type SectionKey } from "../sections";
 import { chartFacts } from "./facts";
-import { SECTION_TOOL_NAME, SYSTEM_PROMPT } from "./system";
+import { SECTION_TOOL_NAME, systemPrompt } from "./system";
 
-export { SECTION_TOOL_NAME, SYSTEM_PROMPT } from "./system";
+export { SECTION_TOOL_NAME, systemPrompt } from "./system";
 export { chartFacts } from "./facts";
 
 /** LLM 어댑터가 그대로 옮겨 담으면 되는 요청 한 건. */
@@ -41,7 +41,7 @@ export function buildSectionRequest(
 
   return {
     key,
-    system: SYSTEM_PROMPT,
+    system: systemPrompt(locale),
     user,
     toolName: SECTION_TOOL_NAME,
     inputSchema: llmInputSchema(key, locale),

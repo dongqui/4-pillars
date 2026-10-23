@@ -3,10 +3,10 @@
 import { relationAngleBlocks } from "@/lib/matches/relation-copy";
 import { MATCH_SECTIONS, matchLlmInputSchema, type MatchSectionKey } from "../sections";
 import { matchFacts, type MatchContext } from "./facts";
-import { MATCH_SYSTEM_PROMPT, SECTION_TOOL_NAME } from "./system";
+import { matchSystemPrompt, SECTION_TOOL_NAME } from "./system";
 
 export { matchFacts, type MatchContext } from "./facts";
-export { MATCH_SYSTEM_PROMPT, SECTION_TOOL_NAME } from "./system";
+export { matchSystemPrompt, SECTION_TOOL_NAME } from "./system";
 
 export interface MatchSectionRequest {
   key: MatchSectionKey;
@@ -38,7 +38,7 @@ export function buildMatchSectionRequest(
 
   return {
     key,
-    system: MATCH_SYSTEM_PROMPT,
+    system: matchSystemPrompt(ctx.locale),
     user,
     toolName: SECTION_TOOL_NAME,
     inputSchema: matchLlmInputSchema(key, "ko"),

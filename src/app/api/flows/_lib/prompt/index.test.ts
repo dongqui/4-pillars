@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { analyze } from "@/lib/saju-core";
 import { flowMonths } from "../pivots";
 import { buildFlowContext } from "./facts";
-import { buildFlowSectionRequest, FLOW_SYSTEM_PROMPT } from "./index";
+import { buildFlowSectionRequest, flowSystemPrompt } from "./index";
+import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import legacy from "@/app/api/saju/_lib/prompt/__fixtures__/ko-system-prompts.json";
 
 const BIRTH = {
   year: 1993, month: 4, day: 12, hour: 9, minute: 20,
@@ -14,14 +16,14 @@ function ctxOf(year = 2027) {
   return buildFlowContext(a, year, flowMonths(a, year), "ko");
 }
 
-describe("FLOW_SYSTEM_PROMPT", () => {
+describe("flowSystemPrompt", () => {
   it("시제 중립을 요구한다", () => {
-    expect(FLOW_SYSTEM_PROMPT).toContain("시제");
+    expect(flowSystemPrompt("ko")).toContain("시제");
   });
 
   it("구간 이야기를 더 이상 하지 않는다", () => {
     // 구간이 사라졌는데 프롬프트에 남아 있으면 LLM 이 없는 구간을 지어낸다
-    expect(FLOW_SYSTEM_PROMPT).not.toContain("구간 번호");
+    expect(flowSystemPrompt("ko")).not.toContain("구간 번호");
   });
 });
 
@@ -50,5 +52,17 @@ describe("buildFlowSectionRequest", () => {
       expect(req.system.length, key).toBeGreaterThan(0);
       expect(req.inputSchema, key).toBeTruthy();
     }
+  });
+});
+
+describe("flowSystemPrompt — 언어", () => {
+  it("ko 는 바뀌지 않았다", () => {
+    expect(flowSystemPrompt("ko")).toBe(legacy.flow);
+  });
+  it("ja 는 명리 용어 금지 줄을 ja 사전 용어로 적는다", () => {
+    const p = flowSystemPrompt("ja");
+    expect(p).toContain("年運, 大運, 月運");
+    expect(p).not.toContain("세운, 대운, 월운");
+    expect(p).toContain(STYLE.ja.flowHedging[0]);
   });
 });
