@@ -67,7 +67,7 @@ export async function produceSections(
   for (const key of missing) {
     const raw = generated[key];
     if (raw === undefined) continue;
-    const parsed = parseSectionContent(key, raw);
+    const parsed = parseSectionContent(key, raw, "ko");
     if (parsed === null) {
       console.warn(`[produceSections] 섹션 검증 실패, 건너뜀: ${key}`);
       continue;

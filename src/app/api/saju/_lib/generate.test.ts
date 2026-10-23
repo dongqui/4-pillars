@@ -15,7 +15,7 @@ describe("StubGenerator", () => {
   it("모든 섹션의 출력이 자기 스키마를 통과한다", async () => {
     const out = await new StubGenerator().generateSections(analysis, SECTION_KEYS);
     for (const key of SECTION_KEYS) {
-      expect(parseSectionContent(key, out[key]), key).not.toBeNull();
+      expect(parseSectionContent(key, out[key], "ko"), key).not.toBeNull();
     }
   });
 

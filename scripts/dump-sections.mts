@@ -88,7 +88,7 @@ const rows: Row[] = await Promise.all(
           ? (wrapped as { content: unknown }).content
           : undefined;
       // handleSaju 와 같은 검증을 건다. 여기서 떨어지면 실서비스에서도 떨어진다.
-      const valid = content !== undefined && parseSectionContent(key, content) !== null;
+      const valid = content !== undefined && parseSectionContent(key, content, "ko") !== null;
       console.log(`  ${valid ? "OK  " : "FAIL"} ${key} (${ms}ms)`);
       return { key, ms, raw: content, valid };
     } catch (e) {

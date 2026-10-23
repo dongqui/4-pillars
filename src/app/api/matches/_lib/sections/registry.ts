@@ -66,8 +66,8 @@ export const MATCH_SECTIONS = {
     variants: [],
     schema: z
       .object({
-        pull: z.array(TitledText).min(2).max(4),
-        friction: z.array(TitledText).min(2).max(4),
+        pull: z.array(TitledText("ko")).min(2).max(4),
+        friction: z.array(TitledText("ko")).min(2).max(4),
       })
       .strict(),
     // 한 콜에 둘을 같이 쓰게 하는 것이 요점이다. 따로 뽑으면 "잘 맞는 점" 과
@@ -85,7 +85,7 @@ export const MATCH_SECTIONS = {
   closeness: {
     version: 1,
     variants: ["closeness"],
-    schema: z.array(LabeledText).min(2).max(5),
+    schema: z.array(LabeledText("ko")).min(2).max(5),
     prompt: [
       "두 사람 사이에 신뢰와 친밀감이 만들어지는 방식을 서너 개에서 다섯 개 써라.",
       "label 은 그 계기나 국면, body 는 그때 실제로 벌어지는 일을 두세 문장으로.",
@@ -133,8 +133,8 @@ export const MATCH_SECTIONS = {
     variants: ["presence", "continuity"],
     schema: z
       .object({
-        now: z.array(LabeledText).min(2).max(5),
-        later: z.array(LabeledText).min(2).max(5),
+        now: z.array(LabeledText("ko")).min(2).max(5),
+        later: z.array(LabeledText("ko")).min(2).max(5),
       })
       .strict(),
     prompt: [
@@ -159,7 +159,7 @@ export const MATCH_SECTIONS = {
         // 통째로 날린다(옛 ungrouped moments 는 한 화면만 잃었다). 넷을 받아도 손해가
         // 없고 넷을 버려서 잃는 게 더 크므로 max 를 올려 받는다. min 은 그대로 2 —
         // 국면 하나짜리는 부족이 아니라 깨진 콘텐츠로 읽힌다.
-        triggers: z.array(LabeledText).min(2).max(4),
+        triggers: z.array(LabeledText("ko")).min(2).max(4),
         onset: z.string().min(1),
         escalation: z.string().min(1),
         recovery: z.string().min(1),
@@ -186,7 +186,7 @@ export const MATCH_SECTIONS = {
     version: 1,
     variants: ["advice"],
     schema: z
-      .object({ items: z.array(TitledText).min(2).max(4), first: z.string().min(1) })
+      .object({ items: z.array(TitledText("ko")).min(2).max(4), first: z.string().min(1) })
       .strict(),
     prompt: [
       "이 관계를 더 편하게 만드는 행동을 서너 개 써라.",

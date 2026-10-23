@@ -42,6 +42,6 @@ export function buildSectionRequest(
     system: SYSTEM_PROMPT,
     user,
     toolName: SECTION_TOOL_NAME,
-    inputSchema: llmInputSchema(key),
+    inputSchema: llmInputSchema(key, "ko"),
   };
 }

@@ -55,7 +55,7 @@ export function decodeSections(
     const key = row.section_key;
     if (!isSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== sectionVersion(key)) continue;
-    const content = parseSectionContent(key, row.content);
+    const content = parseSectionContent(key, row.content, "ko");
     if (content === null) continue;
     assign(have, key, content);
   }

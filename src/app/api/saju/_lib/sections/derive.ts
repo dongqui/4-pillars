@@ -6,7 +6,9 @@ import { SECTIONS, type SectionSpec } from "./registry";
 export type SectionKey = keyof typeof SECTIONS;
 
 /** 섹션 하나의 content 타입. registry 의 zod 스키마에서 바로 나온다. */
-export type SectionContent<K extends SectionKey> = z.infer<(typeof SECTIONS)[K]["schema"]>;
+export type SectionContent<K extends SectionKey> = z.infer<
+  ReturnType<(typeof SECTIONS)[K]["schema"]>
+>;
 
 /** 전 섹션이 다 있는 완전한 해석. 실제로는 대부분 Partial 로 다룬다. */
 export type Interpretation = { [K in SectionKey]: SectionContent<K> };
@@ -58,8 +60,8 @@ export function paidSectionHeadings(locale: Locale): SectionHeadingMeta[] {
  * LLM tool 의 input_schema. 최상위가 객체여야 하는데 배열인 섹션이 있어서
  * 전부 { content: ... } 한 겹으로 감싼다. 응답에서 .content 를 벗겨 검증한다.
  */
-export function llmInputSchema(key: SectionKey): Record<string, unknown> {
-  const content = z.toJSONSchema(spec(key).schema, { io: "output" }) as Record<string, unknown>;
+export function llmInputSchema(key: SectionKey, locale: Locale): Record<string, unknown> {
+  const content = z.toJSONSchema(spec(key).schema(locale), { io: "output" }) as Record<string, unknown>;
   // $schema 는 최상위 문서에나 의미가 있다. properties.content 밑에 얹혀 있어봤자
   // 아무도 안 읽는 죽은 값이라 지운다.
   delete content.$schema;
@@ -75,8 +77,9 @@ export function llmInputSchema(key: SectionKey): Record<string, unknown> {
 export function parseSectionContent<K extends SectionKey>(
   key: K,
   raw: unknown,
+  locale: Locale,
 ): SectionContent<K> | null {
-  const result = spec(key).schema.safeParse(raw);
+  const result = spec(key).schema(locale).safeParse(raw);
   return result.success ? (result.data as SectionContent<K>) : null;
 }
 

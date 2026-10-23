@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
 import { KeyValue, LabeledText, ShortTitledText, TitledText, TraitNote } from "./primitives";
 import { DECISION_AXES, WORK_AXES, axisCountWord, axisPromptLines, axisSchema } from "./axes";
 
@@ -14,8 +15,13 @@ export interface SectionSpec {
    */
   version: number;
   tier: SectionTier;
-  /** content 의 유일한 shape 정의. 타입·LLM 스키마·런타임 검증이 전부 여기서 나온다. */
-  schema: z.ZodType;
+  /**
+   * content 의 유일한 shape 정의. 타입·LLM 스키마·런타임 검증이 전부 여기서 나온다.
+   *
+   * locale 을 받는 팩토리인 이유: 제목 글자수 상한이 한국어 기준이라 언어 배율을
+   * 곱해야 한다(primitives.ts). 길이 제약이 없는 섹션도 같은 모양이다.
+   */
+  schema: (locale: Locale) => z.ZodType;
   /** 이 섹션만 재생성할 때 LLM 에 줄 지시문 */
   prompt: string;
   /**
@@ -52,13 +58,14 @@ export const SECTIONS = {
     tier: "free",
     // traits 하나가 히어로 키워드 칩과 01 카드 양쪽을 채운다. 두 섹션으로
     // 나뉘어 있던 시절엔 호출이 따로 나가 칩과 카드가 어긋났다.
-    schema: z
-      .object({
-        headline: z.string().min(1),
-        summary: z.string().min(1),
-        traits: z.array(TraitNote).length(4),
-      })
-      .strict(),
+    schema: (locale: Locale) =>
+      z
+        .object({
+          headline: z.string().min(1),
+          summary: z.string().min(1),
+          traits: z.array(TraitNote(locale)).length(4),
+        })
+        .strict(),
     // basis 는 사주 용어를 쓰는 유일한 자리다. 시스템 프롬프트의 "용어 금지"에
     // 대한 명시적 예외라, 이 지시문을 지우면 리포트 전체에서 용어가 사라진다.
     prompt: [
@@ -89,9 +96,8 @@ export const SECTIONS = {
   outerVsInner: {
     version: 2,
     tier: "free",
-    schema: z
-      .object({ outward: z.string().min(1), inner: z.string().min(1) })
-      .strict(),
+    schema: (_locale: Locale) =>
+      z.object({ outward: z.string().min(1), inner: z.string().min(1) }).strict(),
     prompt:
       "남에게 보이는 모습(outward)과 속마음(inner)의 차이를 각각 2~3문장으로 대비시켜 써라.",
     example:
@@ -102,7 +108,7 @@ export const SECTIONS = {
   strengths: {
     version: 2,
     tier: "free",
-    schema: z.array(TitledText).min(2).max(4),
+    schema: (locale: Locale) => z.array(TitledText(locale)).min(2).max(4),
     prompt: "강점을 2~4개, 각각 제목과 1~2문장 본문으로 써라. 제목은 서술형 문장으로.",
     example:
       "[{\"title\":\"복잡한 상황의 핵심을 빠르게 파악해요\",\"body\":\"회의가 산으로 갈 때 '그래서 결정할 건 이거죠'라고 정리하는 쪽이에요.\"}]",
@@ -112,9 +118,8 @@ export const SECTIONS = {
   cautions: {
     version: 2,
     tier: "free",
-    schema: z
-      .object({ items: shortList(2, 4), tip: z.string().min(1) })
-      .strict(),
+    schema: (_locale: Locale) =>
+      z.object({ items: shortList(2, 4), tip: z.string().min(1) }).strict(),
     prompt:
       "주의할 점을 2~4개 각각 두세 문장으로 쓰고, 이를 보완할 실천 팁(tip)을 한 문단으로 덧붙여라.",
     example:
@@ -125,7 +130,7 @@ export const SECTIONS = {
   emotion: {
     version: 2,
     tier: "paid",
-    schema: z.array(LabeledText).min(2).max(4),
+    schema: (locale: Locale) => z.array(LabeledText(locale)).min(2).max(4),
     prompt:
       "감정 패턴을 2~4개 항목으로 나눠라. label 은 상황(예: 스트레스가 쌓이는 상황), body 는 그 상황에서의 반응을 2~3문장으로.",
     example:
@@ -140,7 +145,7 @@ export const SECTIONS = {
     version: 2,
     tier: "paid",
     heading: { category: "선택과 결정", title: "중요한 순간, 나는 어떻게 움직일까" },
-    schema: axisSchema(DECISION_AXES),
+    schema: (_locale: Locale) => axisSchema(DECISION_AXES),
     // 축을 스키마로 고정한 섹션이다 — 지시문은 각 칸에 "무엇을" 쓸지만 정한다.
     prompt: [
       `중요한 순간에 어떻게 움직이는지를 ${axisCountWord(DECISION_AXES)} 국면으로 나눠 각각 2~3문장으로 써라.`,
@@ -169,7 +174,7 @@ export const SECTIONS = {
     version: 2,
     tier: "paid",
     heading: { category: "일하는 방식", title: "일할 때 드러나는 나만의 리듬" },
-    schema: axisSchema(WORK_AXES),
+    schema: (_locale: Locale) => axisSchema(WORK_AXES),
     prompt: [
       `일할 때의 리듬을 ${axisCountWord(WORK_AXES)} 국면으로 나눠 각각 2~3문장으로 써라.`,
       "",
@@ -195,16 +200,17 @@ export const SECTIONS = {
     version: 3,
     tier: "paid",
     heading: { category: "잘 맞는 환경", title: "능력이 잘 드러나는 조건" },
-    schema: z
-      .object({
-        energizing: shortList(3, 4),
-        draining: shortList(3, 4),
-        summary: z.string().min(1),
-        emphasis: z.string().min(1),
-        roles: shortList(3, 5),
-        roleNote: z.string().min(1),
-      })
-      .strict(),
+    schema: (_locale: Locale) =>
+      z
+        .object({
+          energizing: shortList(3, 4),
+          draining: shortList(3, 4),
+          summary: z.string().min(1),
+          emphasis: z.string().min(1),
+          roles: shortList(3, 5),
+          roleNote: z.string().min(1),
+        })
+        .strict(),
     prompt: [
       "능력이 잘 드러나는 조건을 두 갈래로 나눠라. energizing 은 힘이 나는 조건, draining 은 기운이 빠지는 조건을 각각 3~4개, 한 문장 이내의 짧은 구절로 쓴다.",
       "성격 묘사가 아니라 일하는 방식·조직 문화·일정처럼 밖에서 알아볼 수 있는 조건으로 써라.",
@@ -224,7 +230,7 @@ export const SECTIONS = {
   relating: {
     version: 2,
     tier: "paid",
-    schema: z.array(KeyValue).min(3).max(6),
+    schema: (locale: Locale) => z.array(KeyValue(locale)).min(3).max(6),
     prompt:
       "관계를 맺는 방식을 3~6개 항목으로 정리하라. label 은 관점, value 는 한 문장 이내의 짧은 값.",
     example:
@@ -235,7 +241,7 @@ export const SECTIONS = {
   love: {
     version: 2,
     tier: "paid",
-    schema: z.array(LabeledText).min(2).max(4),
+    schema: (locale: Locale) => z.array(LabeledText(locale)).min(2).max(4),
     prompt: "연애에서의 성향을 2~4개 항목으로. label 은 국면, body 는 2~3문장.",
     example:
       '[{"label":"관계가 시작될 때","body":"호감이 있어도 먼저 표현하지 않는 편. 상대가 다가와야 마음을 확인하고 움직여요."}]',
@@ -245,9 +251,8 @@ export const SECTIONS = {
   compatibility: {
     version: 2,
     tier: "paid",
-    schema: z
-      .object({ good: shortList(2, 4), clash: shortList(2, 4) })
-      .strict(),
+    schema: (_locale: Locale) =>
+      z.object({ good: shortList(2, 4), clash: shortList(2, 4) }).strict(),
     prompt:
       "잘 맞는 상대 유형(good)과 부딪히기 쉬운 유형(clash)을 각각 2~4개, 한 문장씩 써라.",
     example:
@@ -258,13 +263,14 @@ export const SECTIONS = {
   wealth: {
     version: 2,
     tier: "paid",
-    schema: z
-      .object({
-        points: z.array(LabeledText).min(2).max(4),
-        summary: z.string().min(1),
-        emphasis: z.string().min(1),
-      })
-      .strict(),
+    schema: (locale: Locale) =>
+      z
+        .object({
+          points: z.array(LabeledText(locale)).min(2).max(4),
+          summary: z.string().min(1),
+          emphasis: z.string().min(1),
+        })
+        .strict(),
     prompt:
       "재물 성향을 points 2~4개(label + 2~3문장 body)로 쓰고, 전체 요약(summary)과 한 줄 강조(emphasis)를 덧붙여라.",
     // emphasis 가 summary 안에 그대로 들어 있는 예시다 — 화면이 부분 문자열로 찾는다.
@@ -281,7 +287,7 @@ export const SECTIONS = {
     heading: { category: "나를 잘 쓰는 법", title: "내 성향을 내 편으로 만드는 방법" },
     // 마지막 섹션이라 카드 4장이 화면을 닫는 모양을 잡는다. length(4) 는
     // llmInputSchema 를 통해 minItems/maxItems 4 로 tool 스키마에 실린다.
-    schema: z.array(ShortTitledText).length(4),
+    schema: (locale: Locale) => z.array(ShortTitledText(locale)).length(4),
     prompt: [
       "앞의 성향을 실제로 써먹는 방법을 정확히 4개 써라.",
       "- title: 무엇을 할지 한눈에 보이는 짧은 실천 문장. '~하기' 로 끝낸다. 스무 자를 넘기지 마라.",

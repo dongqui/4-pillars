@@ -35,7 +35,7 @@ describe("키 목록", () => {
 describe("llmInputSchema", () => {
   it("최상위는 항상 객체 — tool input_schema 로 넘길 수 있어야 한다", () => {
     for (const key of SECTION_KEYS) {
-      const s = llmInputSchema(key) as { type: string; required: string[]; additionalProperties: boolean };
+      const s = llmInputSchema(key, "ko") as { type: string; required: string[]; additionalProperties: boolean };
       expect(s.type, key).toBe("object");
       expect(s.required, key).toEqual(["content"]);
       expect(s.additionalProperties, key).toBe(false);
@@ -43,12 +43,12 @@ describe("llmInputSchema", () => {
   });
 
   it("배열 섹션도 content 한 겹으로 감싸진다", () => {
-    const s = llmInputSchema("strengths") as { properties: { content: { type: string } } };
+    const s = llmInputSchema("strengths", "ko") as { properties: { content: { type: string } } };
     expect(s.properties.content.type).toBe("array");
   });
 
   it("객체 섹션은 additionalProperties: false 를 그대로 내린다", () => {
-    const s = llmInputSchema("outerVsInner") as {
+    const s = llmInputSchema("outerVsInner", "ko") as {
       properties: { content: { additionalProperties: boolean; required: string[] } };
     };
     expect(s.properties.content.additionalProperties).toBe(false);
@@ -56,7 +56,7 @@ describe("llmInputSchema", () => {
   });
 
   it("overview 의 traits 개수가 tool 스키마에 실린다", () => {
-    const s = llmInputSchema("overview") as {
+    const s = llmInputSchema("overview", "ko") as {
       properties: { content: { properties: { traits: { minItems: number; maxItems: number } } } };
     };
     expect(s.properties.content.properties.traits.minItems).toBe(4);
@@ -87,10 +87,10 @@ describe("assign", () => {
 
 describe("parseSectionContent", () => {
   it("통과하면 값을, 실패하면 null 을 준다", () => {
-    expect(parseSectionContent("outerVsInner", { outward: "겉", inner: "속" }))
+    expect(parseSectionContent("outerVsInner", { outward: "겉", inner: "속" }, "ko"))
       .toEqual({ outward: "겉", inner: "속" });
-    expect(parseSectionContent("outerVsInner", { outward: "겉" })).toBeNull();
-    expect(parseSectionContent("strengths", "문자열")).toBeNull();
+    expect(parseSectionContent("outerVsInner", { outward: "겉" }, "ko")).toBeNull();
+    expect(parseSectionContent("strengths", "문자열", "ko")).toBeNull();
   });
 });
 
