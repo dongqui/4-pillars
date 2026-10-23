@@ -52,7 +52,7 @@ describe("findOrCreateFlow", () => {
     const { client } = fakeSql([[row]]);
     const out = await findOrCreateFlow("3", {
       profileId: "11", flowYear: 2026,
-      periodStart: row.period_start, periodEnd: row.period_end, months,
+      periodStart: row.period_start, periodEnd: row.period_end, months, locale: "ko",
     }, client);
     expect(out.created).toBe(true);
     expect(out.row.id).toBe("7");
@@ -63,7 +63,7 @@ describe("findOrCreateFlow", () => {
     const { client } = fakeSql([[], [row]]);
     const out = await findOrCreateFlow("3", {
       profileId: "11", flowYear: 2026,
-      periodStart: row.period_start, periodEnd: row.period_end, months,
+      periodStart: row.period_start, periodEnd: row.period_end, months, locale: "ko",
     }, client);
     expect(out).toMatchObject({ created: false, row: { id: "7" } });
   });
@@ -73,7 +73,7 @@ describe("findOrCreateFlow", () => {
     await expect(
       findOrCreateFlow("3", {
         profileId: "11", flowYear: 2026,
-        periodStart: row.period_start, periodEnd: row.period_end, months,
+        periodStart: row.period_start, periodEnd: row.period_end, months, locale: "ko",
       }, client),
     ).rejects.toThrow(/되찾지 못했습니다/);
   });
@@ -149,5 +149,23 @@ describe("toFlowRow — months", () => {
       months: "not json", created_at: "2026-08-27T00:00:00Z",
     }]]);
     await expect(getFlow("1", "2", client)).rejects.toThrow();
+  });
+});
+
+describe("locale", () => {
+  // 흐름은 만들 때의 언어로 고정된다(스펙 §2).
+  it("만들 때 locale 을 함께 넣는다", async () => {
+    const { client, calls } = fakeSql([[{ ...row, locale: "ja" }]]);
+    const out = await findOrCreateFlow("3", {
+      profileId: "11", flowYear: 2026,
+      periodStart: row.period_start, periodEnd: row.period_end, months, locale: "ja",
+    }, client);
+    expect(calls[0].values).toContain("ja");
+    expect(out.row.locale).toBe("ja");
+  });
+
+  it("행의 모르는 locale 은 ko 로 물러선다", async () => {
+    const { client } = fakeSql([[{ ...row, locale: "xx" }]]);
+    expect((await findFlow("11", 2026, client))?.locale).toBe("ko");
   });
 });

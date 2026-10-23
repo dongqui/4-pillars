@@ -165,11 +165,11 @@ describe("createConsultation", () => {
   it("만든 행을 돌려준다", async () => {
     const { client, calls } = fakeClient([dbConsultation]);
     const row = await createConsultation(
-      { userId: "3", profileId: "12", turnLimit: 10 },
+      { userId: "3", profileId: "12", turnLimit: 10, locale: "ko" },
       client,
     );
     expect(row.id).toBe("7");
-    expect(calls[0].values).toEqual(["3", "12", 10]);
+    expect(calls[0].values).toEqual(["3", "12", 10, "ko"]);
   });
 });
 
@@ -281,5 +281,23 @@ describe("commitTurn", () => {
     );
     expect(row).toBeNull();
     expect(calls[0].sql).toContain("turns_used =");
+  });
+});
+
+describe("locale", () => {
+  // 상담은 대화 한 건이 한 언어로 시작해 끝난다(스펙 §2).
+  it("만들 때 locale 을 함께 넣는다", async () => {
+    const { client, calls } = fakeClient([{ ...dbConsultation, locale: "ja" }]);
+    const row = await createConsultation(
+      { userId: "3", profileId: "12", turnLimit: 10, locale: "ja" },
+      client,
+    );
+    expect(calls[0].values).toContain("ja");
+    expect(row.locale).toBe("ja");
+  });
+
+  it("행의 모르는 locale 은 ko 로 물러선다", () => {
+    expect(toConsultationRow({ ...dbConsultation, locale: "xx" }).locale).toBe("ko");
+    expect(toConsultationRow(dbConsultation).locale).toBe("ko");
   });
 });

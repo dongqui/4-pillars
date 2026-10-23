@@ -20,6 +20,7 @@ const consultation: ConsultationRow = {
   turnLimit: 10,
   title: null,
   ticketSpent: true,
+  locale: "ko",
   createdAt: "2026-08-17T00:00:00.000Z",
   closedAt: null,
 };

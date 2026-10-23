@@ -1,4 +1,5 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { localeOrDefault, type Locale } from "@/i18n/locales";
 import {
   RELATION_TYPES,
   type RelationInput,
@@ -15,6 +16,8 @@ export interface MatchRow {
   subjectProfileId: string;
   counterpartProfileId: string;
   relation: RelationInput;
+  /** 서술의 언어. 만들 때의 요청 언어로 고정되고, 열 때는 이 값으로 생성·표시한다 */
+  locale: Locale;
   createdAt: string;
 }
 
@@ -49,6 +52,7 @@ export function toMatchRow(r: Record<string, unknown>): MatchRow {
     subjectProfileId: String(r.subject_profile_id),
     counterpartProfileId: String(r.counterpart_profile_id),
     relation: toRelation(r),
+    locale: localeOrDefault(r.locale),
     createdAt: String(r.created_at),
   };
 }
@@ -106,6 +110,8 @@ export interface CreateMatchInput {
   subjectProfileId: string;
   counterpartProfileId: string;
   relation: RelationInput;
+  /** 요청의 언어. 같은 쌍·같은 관계가 이미 있으면 첫 언어로 수렴한다(유니크 키에 없다) */
+  locale: Locale;
 }
 
 /**
@@ -130,10 +136,10 @@ export async function findOrCreateMatch(
   const inserted = await client`
     INSERT INTO matches (
       user_id, subject_profile_id, counterpart_profile_id,
-      relation_type, subject_role, counterpart_role
+      relation_type, subject_role, counterpart_role, locale
     ) VALUES (
       ${userId}::bigint, ${input.subjectProfileId}::bigint, ${input.counterpartProfileId}::bigint,
-      ${type}, ${subjectRole}, ${counterpartRole}
+      ${type}, ${subjectRole}, ${counterpartRole}, ${input.locale}
     )
     ON CONFLICT (subject_profile_id, counterpart_profile_id, relation_type, subject_role, counterpart_role)
     DO NOTHING

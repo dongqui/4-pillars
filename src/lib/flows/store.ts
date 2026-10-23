@@ -1,4 +1,5 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { localeOrDefault, type Locale } from "@/i18n/locales";
 import type { FlowMonth } from "@/app/api/flows/_lib/pivots";
 
 const sql = neonSql as unknown as SqlClient;
@@ -14,6 +15,8 @@ export interface FlowRow {
   periodEnd: Date;
   /** 발행 시점에 박제한 12개월 + 변곡점 플래그. 읽을 때 다시 계산하지 않는다 */
   months: FlowMonth[];
+  /** 서술의 언어. 만들 때의 요청 언어로 고정된다 — 한 flow 는 한 언어다 */
+  locale: Locale;
   createdAt: Date;
 }
 
@@ -23,6 +26,7 @@ export interface CreateFlowInput {
   periodStart: Date;
   periodEnd: Date;
   months: FlowMonth[];
+  locale: Locale;
 }
 
 /**
@@ -61,6 +65,7 @@ function toFlowRow(raw: Record<string, unknown>): FlowRow {
     periodStart: new Date(raw.period_start as string),
     periodEnd: new Date(raw.period_end as string),
     months: toMonths(raw.months, raw.id),
+    locale: localeOrDefault(raw.locale),
     createdAt: new Date(raw.created_at as string),
   };
 }
@@ -93,12 +98,13 @@ export async function findOrCreateFlow(
   client: SqlClient = sql,
 ): Promise<{ row: FlowRow; created: boolean }> {
   const inserted = await client`
-    INSERT INTO flows (user_id, profile_id, flow_year, period_start, period_end, months)
+    INSERT INTO flows (user_id, profile_id, flow_year, period_start, period_end, months, locale)
     VALUES (
       ${userId}::bigint, ${input.profileId}::bigint, ${input.flowYear},
       ${input.periodStart.toISOString()}::timestamptz,
       ${input.periodEnd.toISOString()}::timestamptz,
-      ${JSON.stringify(input.months)}::jsonb
+      ${JSON.stringify(input.months)}::jsonb,
+      ${input.locale}
     )
     ON CONFLICT (profile_id, flow_year) DO NOTHING
     RETURNING *

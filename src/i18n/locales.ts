@@ -22,3 +22,11 @@ export const LOCALE_HEADER = "x-locale";
 export function isLocale(v: unknown): v is Locale {
   return typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 }
+
+/**
+ * DB 행의 locale 컬럼을 좁힌다. 모르는 값은 ko 다 — 지원 목록에서 빠진 언어의 옛 행
+ * 하나 때문에 화면이 깨지게 두지 않는다(matches.toRelationType 과 같은 판단).
+ */
+export function localeOrDefault(v: unknown): Locale {
+  return isLocale(v) ? v : DEFAULT_LOCALE;
+}

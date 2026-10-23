@@ -1,4 +1,5 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { localeOrDefault, type Locale } from "@/i18n/locales";
 
 // 재수출 — 테스트가 가짜 클라이언트를 만들 때 쓴다.
 export type { SqlClient };
@@ -16,6 +17,8 @@ export interface ConsultationRow {
   title: string | null;
   /** 이 상담에 이용권이 실제로 쓰였는지. 행의 존재만으로는 결제됐다는 뜻이 아니다 */
   ticketSpent: boolean;
+  /** 대화의 언어. 열 때 고정되고 이어가는 턴은 요청 언어가 아니라 이 값을 쓴다 */
+  locale: Locale;
   createdAt: string;
   closedAt: string | null;
 }
@@ -75,6 +78,7 @@ export function toConsultationRow(r: Record<string, unknown>): ConsultationRow {
     turnLimit: Number(r.turn_limit),
     title: typeof r.title === "string" ? r.title : null,
     ticketSpent: r.ticket_spent === true,
+    locale: localeOrDefault(r.locale),
     createdAt: String(r.created_at),
     closedAt: r.closed_at === null || r.closed_at === undefined ? null : String(r.closed_at),
   };
@@ -101,6 +105,7 @@ export interface CreateConsultationInput {
   userId: string;
   profileId: string | null;
   turnLimit: number;
+  locale: Locale;
 }
 
 export async function createConsultation(
@@ -108,8 +113,8 @@ export async function createConsultation(
   client: SqlClient = sql,
 ): Promise<ConsultationRow> {
   const rows = await client`
-    INSERT INTO consultations (user_id, profile_id, turn_limit)
-    VALUES (${input.userId}::bigint, ${input.profileId}::bigint, ${input.turnLimit})
+    INSERT INTO consultations (user_id, profile_id, turn_limit, locale)
+    VALUES (${input.userId}::bigint, ${input.profileId}::bigint, ${input.turnLimit}, ${input.locale})
     RETURNING *
   `;
   return toConsultationRow(rows[0]);

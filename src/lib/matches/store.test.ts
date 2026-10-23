@@ -52,7 +52,7 @@ describe("findOrCreateMatch", () => {
   it("새로 만들면 created 가 true 다", async () => {
     const { client } = recorder([[{ id: 42 }]]);
     const result = await findOrCreateMatch("1", {
-      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE,
+      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE, locale: "ko",
     }, client);
     expect(result).toEqual({ id: "42", created: true });
   });
@@ -60,7 +60,7 @@ describe("findOrCreateMatch", () => {
   it("이미 있으면 INSERT 가 아무것도 못 돌려주고, SELECT 로 같은 행에 수렴한다", async () => {
     const { client, queries } = recorder([[], [{ id: 42 }]]);
     const result = await findOrCreateMatch("1", {
-      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE,
+      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE, locale: "ko",
     }, client);
     expect(result).toEqual({ id: "42", created: false });
     expect(queries[0]).toContain("ON CONFLICT");
@@ -70,7 +70,7 @@ describe("findOrCreateMatch", () => {
   it("null 역할은 '' 로 내려간다 — 유니크 인덱스가 NULL 을 서로 다르게 본다", async () => {
     const { client, params } = recorder([[{ id: 1 }]]);
     await findOrCreateMatch("1", {
-      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE,
+      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE, locale: "ko",
     }, client);
     expect(params[0]).toContain("");
     expect(params[0]).not.toContain(null);
@@ -79,7 +79,7 @@ describe("findOrCreateMatch", () => {
   it("경쟁에서 져 SELECT 도 비면 던진다 — 조용히 null 을 흘리지 않는다", async () => {
     const { client } = recorder([[], []]);
     await expect(
-      findOrCreateMatch("1", { subjectProfileId: "2", counterpartProfileId: "3", relation: NONE }, client),
+      findOrCreateMatch("1", { subjectProfileId: "2", counterpartProfileId: "3", relation: NONE, locale: "ko" }, client),
     ).rejects.toThrow();
   });
 });
@@ -152,5 +152,26 @@ describe("listMatches", () => {
     ]);
     const rows = await listMatches("1", client);
     expect(rows[0].relation.type).toBeNull();
+  });
+});
+
+describe("locale", () => {
+  // 궁합은 만들 때의 언어로 고정된다(스펙 §2). 열 때는 행의 값을 읽는다.
+  it("만들 때 locale 을 함께 넣는다", async () => {
+    const { client, params } = recorder([[{ id: 42 }]]);
+    await findOrCreateMatch("1", {
+      subjectProfileId: "2", counterpartProfileId: "3", relation: NONE, locale: "ja",
+    }, client);
+    expect(params[0]).toContain("ja");
+  });
+
+  it("행의 locale 을 읽고, 모르는 값은 ko 로 물러선다", () => {
+    const base = {
+      id: 7, user_id: 1, subject_profile_id: 2, counterpart_profile_id: 3,
+      relation_type: "", subject_role: "", counterpart_role: "", created_at: "2026-08-17",
+    };
+    expect(toMatchRow({ ...base, locale: "ja" }).locale).toBe("ja");
+    expect(toMatchRow({ ...base, locale: "xx" }).locale).toBe("ko");
+    expect(toMatchRow(base).locale).toBe("ko");
   });
 });

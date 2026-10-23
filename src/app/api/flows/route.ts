@@ -26,6 +26,7 @@ export async function POST(request: Request) {
   try {
     const result = await handleCreateFlow(raw, {
       userId: session?.userId ?? null,
+      locale,
       now: new Date(),
       checkAccess: canCreateFlow,
       // @/lib/profiles/store 의 getProfile 은 ProfileRow(이름·달력·시각 앎 여부 등

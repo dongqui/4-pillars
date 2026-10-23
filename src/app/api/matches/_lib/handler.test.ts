@@ -13,6 +13,7 @@ const newCounterpart = {
 function deps(over: Partial<Parameters<typeof handleCreateMatch>[1]> = {}) {
   return {
     userId: "1",
+    locale: "ko" as const,
     checkAccess: async () => ({ ok: true }) as const,
     getProfile: async (_u: string, id: string) => ({ id }),
     createProfile: async () => ({ id: "99" }),
@@ -186,5 +187,22 @@ describe("handleCreateMatch", () => {
       deps(),
     );
     expect(r).toEqual({ status: 200, body: { matchId: "7" } });
+  });
+});
+
+describe("locale", () => {
+  it("요청의 언어를 행 생성 입력에 싣는다", async () => {
+    let got: { locale?: string } | null = null;
+    await handleCreateMatch(
+      { subjectProfileId: "2", counterpartProfileId: "3", relation: NONE },
+      deps({
+        locale: "ja",
+        findOrCreate: async (_u, input) => {
+          got = input;
+          return { id: "7", created: true };
+        },
+      }),
+    );
+    expect(got!.locale).toBe("ja");
   });
 });

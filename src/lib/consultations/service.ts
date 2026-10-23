@@ -71,6 +71,7 @@ export async function openConsultation(
     userId: input.userId,
     profileId: input.profileId,
     turnLimit: DEFAULT_TURN_LIMIT,
+    locale: "ko",
   });
 
   await deps.tickets.spend(input.userId, consultation.id);

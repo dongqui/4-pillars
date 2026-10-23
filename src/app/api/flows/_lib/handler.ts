@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { ApiErrorBody } from "@/app/api/_lib/respond";
 import { z } from "zod";
 import { analyze, flowYearAt, flowYearOf, type SajuAnalysis } from "@/lib/saju-core";
@@ -44,6 +45,8 @@ export interface FlowProfile {
 
 export interface CreateFlowDeps {
   userId: string | null;
+  /** 요청의 언어 — 행에 고정된다 */
+  locale: Locale;
   /** 현재 시각을 주입한다 — 서버 시계를 읽으면 연도 범위를 테스트로 못 박을 수 없다 */
   now: Date;
   /** 새 진입만 가린다 — v2-flag.ts 참고. 발행본 읽기·pending 완료·재시도는 이 값을 안 본다 */
@@ -128,6 +131,7 @@ export async function handleCreateFlow(
     periodStart: period.start,
     periodEnd: period.end,
     months,
+    locale: deps.locale,
   });
 
   const status = created ? 201 : 200;

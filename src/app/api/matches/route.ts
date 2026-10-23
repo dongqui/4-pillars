@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   try {
     const result = await handleCreateMatch(raw, {
       userId: session?.userId ?? null,
+      locale,
       checkAccess: canCreateMatch,
       getProfile,
       createProfile,

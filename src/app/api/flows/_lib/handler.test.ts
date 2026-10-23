@@ -27,6 +27,7 @@ function flowRowFixture(overrides: Partial<FlowRow> = {}): FlowRow {
     periodStart: new Date("2026-02-04T00:00:00Z"),
     periodEnd: new Date("2027-02-04T00:00:00Z"),
     months: flowMonths(analyze(birth), 2026),
+    locale: "ko",
     createdAt: new Date("2026-01-01T00:00:00Z"),
     ...overrides,
   };
@@ -34,6 +35,7 @@ function flowRowFixture(overrides: Partial<FlowRow> = {}): FlowRow {
 
 const baseDeps: CreateFlowDeps = {
   userId: "3",
+  locale: "ko",
   now,
   checkAccess: async () => ({ ok: true }) as const,
   getProfile: async () => ({ id: "11", birth }),
@@ -315,5 +317,19 @@ describe("handleCreateFlow 의 반환 타입", () => {
     // @ts-expect-error — 키가 아닌 문구
     const bad: Body = { error: "로그인이 필요합니다" };
     expect(bad).toBeDefined();
+  });
+});
+
+describe("locale", () => {
+  it("요청의 언어를 행 생성 입력에 싣는다", async () => {
+    let got: { locale?: string } | null = null;
+    await handleCreateFlow({ profileId: "11", year: 2026 }, deps({
+      locale: "ja",
+      findOrCreate: async (_u, input) => {
+        got = input as never;
+        return { row: flowRowFixture(), created: true };
+      },
+    }));
+    expect(got!.locale).toBe("ja");
   });
 });

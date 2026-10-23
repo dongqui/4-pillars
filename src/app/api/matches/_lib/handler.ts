@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from "@/app/api/_lib/respond";
+import type { Locale } from "@/i18n/locales";
 import { z } from "zod";
 import { createProfileSchema } from "@/lib/profiles/input";
 import { relationInputSchema } from "@/lib/matches/relation-types";
@@ -27,6 +28,8 @@ const bodySchema = z.object({
 
 export interface CreateMatchDeps {
   userId: string | null;
+  /** 요청의 언어 — 행에 고정된다 */
+  locale: Locale;
   checkAccess(userId: string | null): Promise<MatchAccess>;
   getProfile(userId: string, id: string): Promise<{ id: string } | null>;
   createProfile(userId: string, input: CreateProfileInput): Promise<{ id: string }>;
@@ -114,6 +117,7 @@ export async function handleCreateMatch(
     subjectProfileId: subject.id,
     counterpartProfileId: counterpartId,
     relation,
+    locale: d.locale,
   });
 
   return { status: 200, body: { matchId: match.id } };
