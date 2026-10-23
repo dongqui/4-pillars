@@ -3,6 +3,7 @@ import { createGenerator } from "./_lib/generator";
 import { getCached, putCached } from "./_lib/store";
 import { FREE_SECTION_KEYS } from "./_lib/sections";
 import type { InterpretationGenerator } from "./_lib/types";
+import type { Locale } from "@/i18n/locales";
 import { localeFromHeaders } from "@/i18n/server";
 import { apiError, localizeBody } from "@/app/api/_lib/respond";
 
@@ -13,8 +14,10 @@ import { apiError, localizeBody } from "@/app/api/_lib/respond";
 export const maxDuration = 60;
 
 // 첫 요청에서 만든다. 모듈 로드 시점에 만들면 키가 없는 빌드 환경에서 빌드가 깨진다.
-let cached: InterpretationGenerator | undefined;
-const generator = (): InterpretationGenerator => (cached ??= createGenerator());
+// 언어마다 모델이 다를 수 있어 언어별로 하나씩 둔다.
+const cached: Partial<Record<Locale, InterpretationGenerator>> = {};
+const generator = (locale: Locale): InterpretationGenerator =>
+  (cached[locale] ??= createGenerator(process.env, locale));
 
 export async function POST(request: Request): Promise<Response> {
   const locale = localeFromHeaders(request.headers);
@@ -29,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     const result = await handleSaju(
       raw,
       {
-        generator: generator(),
+        generator: generator(locale),
         getCached,
         putCached,
         // 결제 연동 전까지는 무료 범위만. 유료 키를 언제 넓힐지는 별도 작업이다.

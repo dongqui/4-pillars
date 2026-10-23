@@ -1,5 +1,5 @@
 import { createDeepSeekChatTransport } from "./chat-transport";
-import { CONSULT_MODEL } from "./model";
+import { modelFor } from "@/lib/llm/models";
 import { InsufficientTicketsError, type TicketPort } from "./ticket-port";
 import {
   appendMessage,
@@ -81,7 +81,8 @@ export function consultationDeps(): ServiceDeps {
     },
     tickets: liveTicketPort,
     transport: createDeepSeekChatTransport({ apiKey }),
-    model: CONSULT_MODEL,
+    // 임시 — Task 12 에서 턴 단위로 상담 행의 언어를 읽어 표에서 고른다.
+    model: modelFor("consult", "ko"),
   };
   return cached;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CONSULT_MODEL } from "./model";
+import { modelFor } from "@/lib/llm/models";
 import { DEEPSEEK_URL, createDeepSeekChatTransport } from "./chat-transport";
 
 /** doFetch 로 보내는 요청 본문에서 테스트가 실제로 읽는 필드만. */
@@ -11,7 +11,7 @@ interface DeepSeekRequestBody {
 }
 
 const req = {
-  model: CONSULT_MODEL,
+  model: modelFor("consult", "ko"),
   messages: [
     { role: "system" as const, content: "규칙" },
     { role: "user" as const, content: "안녕" },
@@ -119,8 +119,8 @@ describe("createDeepSeekChatTransport", () => {
   });
 });
 
-describe("CONSULT_MODEL", () => {
-  it("리포트와 따로 움직일 수 있도록 상수로 분리돼 있다", () => {
-    expect(CONSULT_MODEL).toBe("deepseek-v4-pro");
+describe("상담 모델", () => {
+  it("리포트와 따로 움직일 수 있도록 표의 다른 칸이다", () => {
+    expect(modelFor("consult", "ko")).toBe("deepseek-v4-pro");
   });
 });

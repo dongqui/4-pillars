@@ -226,7 +226,7 @@ async function MatchSections({
     ({ interpretation } = await produceMatchSections(matchId, ctx, {
       generator: matchGenerationFor(anyDeleted, () =>
         gateMatchGeneration(
-          spendOnMatchGeneration(createMatchGenerator(), { userId, matchId }),
+          spendOnMatchGeneration(createMatchGenerator("ko"), { userId, matchId }),
           userId,
         ),
       ),

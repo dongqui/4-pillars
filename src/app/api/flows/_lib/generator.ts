@@ -1,7 +1,8 @@
 // 흐름 생성기. 프롬프트 조립은 prompt/ 에서 끝나고 여기서는 transport 로 옮기기만 한다.
 
 import { createDeepSeekTransport } from "@/app/api/saju/_lib/deepseek";
-import { MODEL } from "@/app/api/saju/_lib/generator";
+import type { Locale } from "@/i18n/locales";
+import { modelFor } from "@/lib/llm/models";
 import { assignFlow, type FlowInterpretation, type FlowSectionKey } from "./sections";
 import { buildFlowSectionRequest, type FlowContext, type FlowSectionRequest } from "./prompt";
 
@@ -89,10 +90,12 @@ export class PromptedFlowGenerator implements FlowGenerator {
 }
 
 export function createFlowGenerator(
+  locale: Locale,
   env: Record<string, string | undefined> = process.env,
 ): FlowGenerator {
   const apiKey = env.DEEP_SEEK_API_KEY;
   // stub 으로 조용히 물러서지 않는다 — 자리표시자 문구가 그대로 사용자에게 나간다.
   if (!apiKey) throw new Error("DEEP_SEEK_API_KEY 가 없습니다");
-  return new PromptedFlowGenerator(MODEL, createDeepSeekTransport({ apiKey, model: MODEL }));
+  const model = modelFor("flow", locale);
+  return new PromptedFlowGenerator(model, createDeepSeekTransport({ apiKey, model }));
 }

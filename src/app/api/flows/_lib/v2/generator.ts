@@ -2,8 +2,8 @@
 import {
   createDeepSeekTransport, DeepSeekHttpError, DeepSeekTimeoutError, type DeepSeekTransport,
 } from "@/app/api/saju/_lib/deepseek";
-import { MODEL } from "@/app/api/saju/_lib/generator";
 import type { Locale } from "@/i18n/locales";
+import { modelFor } from "@/lib/llm/models";
 import type { FlowGenerationInput } from "./input";
 import { buildFlowReportUserV2, FLOW_REPORT_SYSTEM_V2, FLOW_REPORT_TOOL_NAME } from "./prompts";
 import { validateReferences } from "./references";
@@ -30,12 +30,14 @@ function timeoutMsOf(env: Record<string, string | undefined>): number {
   return Number.isFinite(n) && n > 0 ? n : FLOW_REPORT_TIMEOUT_MS;
 }
 
-export function createFlowReportTransport(env: Record<string, string | undefined> = process.env): FlowReportTransport {
+export function createFlowReportTransport(
+  locale: Locale, env: Record<string, string | undefined> = process.env,
+): FlowReportTransport {
   const apiKey = env.DEEP_SEEK_API_KEY;
   if (!apiKey) throw new Error("DEEP_SEEK_API_KEY 가 없습니다");
   let last: unknown = null;
   const send = createDeepSeekTransport({
-    apiKey, model: MODEL, retries: 0, timeoutMs: timeoutMsOf(env), onUsage: (_k, u) => { last = u; },
+    apiKey, model: modelFor("flow", locale), retries: 0, timeoutMs: timeoutMsOf(env), onUsage: (_k, u) => { last = u; },
   });
   return { send, takeUsage: () => last };
 }

@@ -28,7 +28,7 @@ import { createFlowReportTransport, generateFlowReportV2 } from "@/app/api/flows
 import { toPublicFlowReportV2 } from "@/app/api/flows/_lib/v2/presentation";
 import { flowReportV2Schema } from "@/app/api/flows/_lib/v2/schema";
 import type { FlowGenerationInput } from "@/app/api/flows/_lib/v2/input";
-import { MODEL } from "@/app/api/saju/_lib/generator";
+import { modelFor } from "@/lib/llm/models";
 import { careerTitle } from "@/lib/flows/context";
 import { checkFlowLimit } from "@/lib/flows/rate-limit";
 import {
@@ -271,7 +271,7 @@ async function FlowV2Generate({
   let out: Awaited<ReturnType<typeof runFlowReportV2>> | null = null;
   let failed = false;
   try {
-    const transport = createFlowReportTransport();
+    const transport = createFlowReportTransport("ko");
     out = await runFlowReportV2(userId, flow.id, pendingId, {
       checkLimit: checkFlowLimit,
       spend: spendTicket,
@@ -280,7 +280,7 @@ async function FlowV2Generate({
       publish: publishRevision,
       fail: failRevision,
       getActive: getActiveRevision,
-      model: MODEL,
+      model: modelFor("flow", "ko"),
     });
   } catch (e) {
     // message 에는 모델 응답·요청 본문이 실릴 수 있다 — 이름만 남긴다.
@@ -383,7 +383,7 @@ async function FlowSections({
     // 섹션이 남아 있어도 지워진 사람으로 이용권이 나가지 않는다.
     ({ interpretation } = await produceFlowSections(flow.id, ctx, {
       generator: flowGenerationFor(profileDeleted, () =>
-        gateFlowGeneration(chargeFlowGeneration(createFlowGenerator(), userId, flow.id), userId),
+        gateFlowGeneration(chargeFlowGeneration(createFlowGenerator("ko"), userId, flow.id), userId),
       ),
       putStored: putFlowSections,
       sectionKeys: FLOW_SECTION_KEYS,

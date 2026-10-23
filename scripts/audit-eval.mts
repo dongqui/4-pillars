@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { runAudit } from "@/lib/consultations/audit";
 import { TEST_CHART_CRITERIA, renderCriteria } from "@/lib/consultations/criteria";
 import { createDeepSeekChatTransport } from "@/lib/consultations/chat-transport";
-import { CONSULT_MODEL } from "@/lib/consultations/model";
+import { modelFor } from "@/lib/llm/models";
 
 interface Fixture {
   id: string;
@@ -39,7 +39,7 @@ const picked = cases.filter((c) => pick === "all" || c.set === pick);
 const criteria = renderCriteria(TEST_CHART_CRITERIA);
 const deps = {
   transport: createDeepSeekChatTransport({ apiKey: process.env.DEEP_SEEK_API_KEY! }),
-  model: CONSULT_MODEL,
+  model: modelFor("consult", "ko"),
 };
 
 const rows = await Promise.all(

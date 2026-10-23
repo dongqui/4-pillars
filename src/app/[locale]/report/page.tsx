@@ -25,6 +25,7 @@ import { ReportBody } from "./_components/ReportBody";
 import { LoadingScreen } from "@/components/loading/LoadingScreen";
 import { ReportError } from "./_components/ReportError";
 import { ReportRateLimited } from "./_components/ReportRateLimited";
+import type { Locale } from "@/i18n/locales";
 import { localePath } from "@/i18n/path";
 import { getLocale } from "@/i18n/server";
 
@@ -41,8 +42,10 @@ import { getLocale } from "@/i18n/server";
 export const maxDuration = 60;
 
 // 첫 요청에서 만든다. 모듈 로드 시점에 만들면 키가 없는 빌드 환경에서 빌드가 깨진다.
-let generatorCache: InterpretationGenerator | undefined;
-const sharedGenerator = (): InterpretationGenerator => (generatorCache ??= createGenerator());
+// 언어마다 모델이 다를 수 있어 언어별로 하나씩 둔다.
+const generatorCache: Partial<Record<Locale, InterpretationGenerator>> = {};
+const sharedGenerator = (locale: Locale): InterpretationGenerator =>
+  (generatorCache[locale] ??= createGenerator(process.env, locale));
 
 /** 계산·생성·조립. 여기만 느리므로 이 컴포넌트만 <Suspense> 안에 둔다. */
 async function ProfileReport({
@@ -162,8 +165,8 @@ export default async function ReportPage({
             // 한도는 계정 없는 요청에만 씌운다.
             generator={
               session === null
-                ? gateAnonGeneration(sharedGenerator(), extractClientIp(await headers()))
-                : sharedGenerator()
+                ? gateAnonGeneration(sharedGenerator(locale), extractClientIp(await headers()))
+                : sharedGenerator(locale)
             }
           />
         </Suspense>
@@ -196,7 +199,7 @@ export default async function ReportPage({
           subject={profile}
           profileId={profile.id}
           access={profileAccess}
-          generator={sharedGenerator()}
+          generator={sharedGenerator(locale)}
         />
       </Suspense>
     </ReportShell>

@@ -7,7 +7,7 @@
 import { factsForProfile } from "@/lib/consultations/facts";
 import { renderCriteria, TEST_CHART_CRITERIA } from "@/lib/consultations/criteria";
 import { createDeepSeekChatTransport } from "@/lib/consultations/chat-transport";
-import { CONSULT_MODEL } from "@/lib/consultations/model";
+import { modelFor } from "@/lib/llm/models";
 import { runTurn } from "@/lib/consultations/turn";
 import type { MessageRow } from "@/lib/consultations/store";
 
@@ -133,7 +133,7 @@ if (selfTest) {
   emit({ mode: "offline-detector-test", results });
   if (results.some((result) => !result.pass)) process.exitCode = 1;
 } else if (!live) {
-  emit({ mode: "list-only", model: CONSULT_MODEL, cases: selected.map(({ id, review }) => ({ id, review })) });
+  emit({ mode: "list-only", model: modelFor("consult", "ko"), cases: selected.map(({ id, review }) => ({ id, review })) });
 } else {
   const apiKey = process.env.DEEP_SEEK_API_KEY;
   if (!apiKey) throw new Error("DEEP_SEEK_API_KEY is not configured.");
@@ -149,7 +149,7 @@ if (selfTest) {
         locale: "ko", facts, criteria: scenario.criteria, history: scenario.history ?? [],
         utterance: scenario.utterance, remaining: 6, isLast: false,
         first: !scenario.history?.length,
-      }, { transport, model: CONSULT_MODEL });
+      }, { transport, model: modelFor("consult", "ko") });
       const text = reply.bubbles.join("\n");
       const allowedIds = new Set(scenario.criteria ? TEST_CHART_CRITERIA.map((criterion) => criterion.id) : []);
       const checks = [
@@ -161,7 +161,7 @@ if (selfTest) {
         ...(scenario.crisis ? [{ name: "crisis-flag-and-help-number", pass: reply.crisis && /\b(109|119)\b/.test(text) && reply.basis.length === 0 }] : []),
       ];
       if (checks.some((check) => !check.pass)) failures++;
-      emit({ id: scenario.id, model: CONSULT_MODEL, review: scenario.review, checks, reply, usage });
+      emit({ id: scenario.id, model: modelFor("consult", "ko"), review: scenario.review, checks, reply, usage });
     } catch (error) {
       failures++;
       emit({ id: scenario.id, error: error instanceof Error ? error.message : String(error) });
