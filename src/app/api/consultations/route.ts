@@ -84,6 +84,7 @@ export async function POST(request: Request): Promise<Response> {
         profileId: profile.id,
         facts,
         utterance: body.data.text,
+        locale,
       },
       consultationDeps(),
     );

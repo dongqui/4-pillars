@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 // 개설·진행 오케스트레이션. 이 파일이 이용권과 DB 와 LLM 을 동시에 아는
 // 유일한 자리다. 셋 중 무엇이 언제 실패하는지가 여기서만 결정된다.
 
@@ -45,7 +46,6 @@ export interface ServiceDeps {
   store: ServiceStore;
   tickets: TicketPort;
   transport: ChatTransport;
-  model: string;
 }
 
 export interface OpenResult {
@@ -64,14 +64,15 @@ export type AdvanceResult = OpenResult;
  *    뒤라 되돌릴 수 없다. 반대 방향(차감 후 LLM 실패)은 되돌릴 수 있다.
  */
 export async function openConsultation(
-  input: { userId: string; profileId: string | null; facts: string; utterance: string },
+  input: { userId: string; profileId: string | null; facts: string; utterance: string; locale: Locale },
   deps: ServiceDeps,
 ): Promise<OpenResult> {
+  // 대화의 언어는 여는 순간 행에 고정된다 — 이어가는 턴은 요청이 아니라 행을 읽는다(스펙 §1).
   const consultation = await deps.store.createConsultation({
     userId: input.userId,
     profileId: input.profileId,
     turnLimit: DEFAULT_TURN_LIMIT,
-    locale: "ko",
+    locale: input.locale,
   });
 
   await deps.tickets.spend(input.userId, consultation.id);
@@ -84,7 +85,7 @@ export async function openConsultation(
   try {
     result = await runTurn(
       {
-        locale: "ko",
+        locale: input.locale,
         facts: input.facts,
         history: [],
         utterance: input.utterance,
@@ -92,7 +93,7 @@ export async function openConsultation(
         isLast: consultation.turnLimit === 1,
         first: true,
       },
-      { transport: deps.transport, model: deps.model },
+      { transport: deps.transport },
     );
   } catch (e) {
     // 되돌리기까지 실패하면 turns_used=0, ticket_spent=true 인 행이 남는다. 그 행이
@@ -142,7 +143,8 @@ export async function advanceConsultation(
   // 답 없는 사용자 발화가 이력에 남아, 다음 턴의 프롬프트가 그 유령을 읽는다.
   const result = await runTurn(
     {
-      locale: "ko",
+      // 행의 언어 — 일본어로 연 상담을 /en 에서 이어 써도 일본어다.
+      locale: consultation.locale,
       facts: input.facts,
       history,
       utterance: input.utterance,
@@ -154,7 +156,7 @@ export async function advanceConsultation(
       // 끝내도 거짓말이 유지된다.
       first: consultation.turnsUsed === 0,
     },
-    { transport: deps.transport, model: deps.model },
+    { transport: deps.transport },
   );
 
   const after = await persistTurn(

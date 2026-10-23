@@ -149,7 +149,7 @@ if (selfTest) {
         locale: "ko", facts, criteria: scenario.criteria, history: scenario.history ?? [],
         utterance: scenario.utterance, remaining: 6, isLast: false,
         first: !scenario.history?.length,
-      }, { transport, model: modelFor("consult", "ko") });
+      }, { transport });
       const text = reply.bubbles.join("\n");
       const allowedIds = new Set(scenario.criteria ? TEST_CHART_CRITERIA.map((criterion) => criterion.id) : []);
       const checks = [

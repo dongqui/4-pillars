@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { modelFor } from "@/lib/llm/models";
 import { runTurn } from "./turn";
 import { COUNSEL_TOOL_NAME, MAX_REPLY_TOKENS } from "./schema";
 import type { ChatRequest, ChatTransport } from "./chat-transport";
@@ -36,61 +37,61 @@ const base = {
 describe("runTurn", () => {
   it("파싱된 답과 사용량을 함께 돌려준다", async () => {
     const { transport } = fakeTransport();
-    const r = await runTurn(base, { transport, model: "m" });
+    const r = await runTurn(base, { transport });
     expect(r.reply.bubbles).toEqual(["첫 마디예요", "둘째 마디예요"]);
     expect(r.usage).toEqual({ promptTokens: 1200, completionTokens: 300 });
   });
 
   it("tool 이름과 출력 상한을 실어 보낸다", async () => {
     const { transport, seen } = fakeTransport();
-    await runTurn(base, { transport, model: "m" });
+    await runTurn(base, { transport });
     expect(seen[0].toolName).toBe(COUNSEL_TOOL_NAME);
     expect(seen[0].maxTokens).toBe(MAX_REPLY_TOKENS);
-    expect(seen[0].model).toBe("m");
+    expect(seen[0].model).toBe(modelFor("consult", "ko"));
   });
 
   it("마지막 턴이면 되묻지 않는 스키마를 보낸다", async () => {
     const { transport, seen } = fakeTransport(reply);
-    await runTurn({ ...base, isLast: true, remaining: 1 }, { transport, model: "m" });
+    await runTurn({ ...base, isLast: true, remaining: 1 }, { transport });
     const props = seen[0].inputSchema.properties as ReplyToolProperties;
     expect(props.asks_user.enum).toEqual([false]);
   });
 
   it("첫 턴이면 제목을 요구하고 받아온다", async () => {
     const { transport, seen } = fakeTransport({ ...reply, title: "잠 못 드는 밤" });
-    const r = await runTurn({ ...base, first: true }, { transport, model: "m" });
+    const r = await runTurn({ ...base, first: true }, { transport });
     expect((seen[0].inputSchema.properties as ReplyToolProperties).title).toBeDefined();
     expect(r.reply.title).toBe("잠 못 드는 밤");
   });
 
   it("첫 턴에 제목이 안 오면 발화에서 메운다 — 목록이 '아직 시작하지 않은 상담'으로 거짓말하면 안 된다", async () => {
     const { transport } = fakeTransport(reply);
-    const r = await runTurn({ ...base, first: true }, { transport, model: "m" });
+    const r = await runTurn({ ...base, first: true }, { transport });
     expect(r.reply.title).toBe("요즘 잠이 안 와요");
   });
 
   it("이후 턴에는 제목을 메우지 않는다 — 기존 제목을 덮어쓰면 안 된다", async () => {
     const { transport } = fakeTransport(reply);
-    const r = await runTurn({ ...base, first: false }, { transport, model: "m" });
+    const r = await runTurn({ ...base, first: false }, { transport });
     expect(r.reply.title).toBeUndefined();
   });
 
   // 말풍선 하나짜리는 이제 정상이다(대화 설계 §20.1) — 깨진 것은 말풍선이 아예 없는 응답이다.
   it("깨진 응답이면 던진다 — 차감 없이 실패해야 한다", async () => {
     const { transport } = fakeTransport({ bubbles: [] });
-    await expect(runTurn(base, { transport, model: "m" })).rejects.toThrow();
+    await expect(runTurn(base, { transport })).rejects.toThrow();
   });
 
   it("transport 가 던지면 그대로 올려보낸다", async () => {
     const transport: ChatTransport = async () => {
       throw new Error("DeepSeek 500");
     };
-    await expect(runTurn(base, { transport, model: "m" })).rejects.toThrow(/DeepSeek/);
+    await expect(runTurn(base, { transport })).rejects.toThrow(/DeepSeek/);
   });
 
   it("위기 응답의 crisis 를 그대로 전한다", async () => {
     const { transport } = fakeTransport({ ...reply, crisis: true });
-    const r = await runTurn(base, { transport, model: "m" });
+    const r = await runTurn(base, { transport });
     expect(r.reply.crisis).toBe(true);
   });
 });

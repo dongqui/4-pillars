@@ -10,6 +10,8 @@ import {
 import { InsufficientTicketsError, type TicketPort } from "./ticket-port";
 import type { ConsultationRow, MessageRow } from "./store";
 import type { ChatRequest, ChatTransport } from "./chat-transport";
+import { counselorSystemPrompt } from "./prompt";
+import { modelFor } from "@/lib/llm/models";
 
 const consultation: ConsultationRow = {
   id: "7",
@@ -63,12 +65,11 @@ function deps(over: Partial<ServiceDeps> = {}): ServiceDeps {
     store: fakeStore(),
     tickets: fakeTickets(),
     transport: fakeTransport(),
-    model: "m",
     ...over,
   };
 }
 
-const openInput = { userId: "3", profileId: "12", facts: "일간: 갑목", utterance: "잠이 안 와요" };
+const openInput = { userId: "3", profileId: "12", facts: "일간: 갑목", utterance: "잠이 안 와요", locale: "ko" as const };
 
 describe("openConsultation", () => {
   it("행을 먼저 만들고 그 id 로 차감한다 — 멱등키가 있어야 두 번 안 빠진다", async () => {
@@ -298,5 +299,43 @@ describe("advanceConsultation", () => {
     });
     await expect(advanceConsultation(advInput, d)).rejects.toThrow(ConsultationRaceError);
     expect(d.store.appendMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe("언어", () => {
+  function capturing(): { transport: ChatTransport; seen: () => ChatRequest } {
+    let last: ChatRequest | null = null;
+    return {
+      transport: async (req) => {
+        last = req;
+        return { args: reply, usage: { promptTokens: 1, completionTokens: 1 } };
+      },
+      seen: () => last!,
+    };
+  }
+
+  it("연 언어가 ja 면 행에 ja 가 남고 첫 턴의 시스템 프롬프트·모델이 ja 다", async () => {
+    const cap = capturing();
+    const d = deps({ transport: cap.transport });
+    await openConsultation({ ...openInput, locale: "ja" }, d);
+    expect(d.store.createConsultation).toHaveBeenCalledWith(expect.objectContaining({ locale: "ja" }));
+    expect(cap.seen().messages[0].content).toBe(counselorSystemPrompt("ja"));
+    expect(cap.seen().model).toBe(modelFor("consult", "ja"));
+  });
+
+  // 일본어로 연 상담을 /en 에서 이어 써도 답은 일본어여야 한다 — 행의 언어가 이긴다(스펙 §1).
+  it("이어가기는 요청 언어가 아니라 행의 언어를 쓴다", async () => {
+    const cap = capturing();
+    const d = deps({
+      transport: cap.transport,
+      store: fakeStore({
+        getConsultation: vi.fn(async () => ({ ...consultation, locale: "ja" as const, turnsUsed: 1 })),
+      }),
+    });
+    await advanceConsultation(
+      { userId: "3", id: "7", facts: "일간: 갑목", utterance: "그래서 고민이에요" },
+      d,
+    );
+    expect(cap.seen().messages[0].content).toBe(counselorSystemPrompt("ja"));
   });
 });

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/locales";
+import { modelFor } from "@/lib/llm/models";
 // 한 턴: 프롬프트 조립 → LLM 호출 → 응답 파싱. DB 도 이용권도 모른다 —
 // 그 둘은 service.ts 가 감싼다.
 
@@ -35,7 +36,6 @@ export interface TurnResult {
 
 export interface TurnDeps {
   transport: ChatTransport;
-  model: string;
 }
 
 /**
@@ -46,7 +46,8 @@ export async function runTurn(input: RunTurnInput, deps: TurnDeps): Promise<Turn
   const opts = { first: input.first, last: input.isLast };
 
   const { args, usage } = await deps.transport({
-    model: deps.model,
+    // 모델은 파이프라인 × 언어 표에서 — 상담 행의 언어로 고른다(스펙 §6).
+    model: modelFor("consult", input.locale),
     messages: buildTurnMessages(input),
     toolName: COUNSEL_TOOL_NAME,
     inputSchema: replyToolSchema(opts, input.locale),
