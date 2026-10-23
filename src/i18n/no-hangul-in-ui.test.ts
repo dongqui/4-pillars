@@ -26,6 +26,8 @@ const PERMANENT: readonly string[] = [
   "src/lib/matches/relation-types.ts",
   // P5: 통화·상품명.
   "src/lib/payments/",
+  // 평가 스크립트(scripts/locale-sample-eval.mts)의 진단 문구 — 운영자용, 화면에 안 나간다.
+  "src/lib/llm/script-check.ts",
   // 서버 전용 — throw new Error 의 개발자 메시지. body.error 로 흘리는 곳은 C 가 오류 키로 바꾼다.
   "src/lib/db.ts",
   "src/lib/redis.ts",

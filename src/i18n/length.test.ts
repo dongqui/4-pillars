@@ -26,7 +26,7 @@ describe("언어별 글자수 배율", () => {
   });
 
   it("제목 배율은 따로다", () => {
-    expect(scaleTitle("en", 20)).toBe(36);
+    expect(scaleTitle("en", 20)).toBe(44);
     expect(scaleTitle("zh", 20)).toBe(14);
     expect(scaleTitle("ja", 20)).toBe(20);
   });

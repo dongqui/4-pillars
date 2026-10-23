@@ -6,6 +6,7 @@
 // 사용량을 상담 행에 누적해야 해서 반환값으로 받아야 한다. 기존 어댑터를
 // 일반화하면 리포트 경로를 건드리게 되고, 얻는 것 없이 위험만 진다.
 
+import { closeOpenBrackets } from "@/app/api/saju/_lib/deepseek";
 import type { ChatMessage } from "./prompt";
 
 export const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
@@ -87,6 +88,16 @@ export function createDeepSeekChatTransport(opts: {
     try {
       return { args: JSON.parse(args), usage };
     } catch {
+      // 꼬리의 닫는 괄호가 빠진 응답을 한 번 더 살려 본다 — 리포트 어댑터와 같은 복구
+      // (deepseek.ts 의 closeOpenBrackets 주석 참고). 첫 턴이 이걸로 죽으면 상담이 안 열린다.
+      const repaired = closeOpenBrackets(args);
+      if (repaired !== args) {
+        try {
+          return { args: JSON.parse(repaired), usage };
+        } catch {
+          // 그래도 아니면 원래 실패로 간다.
+        }
+      }
       throw new Error(`DeepSeek tool arguments 가 JSON 이 아니다: ${args}`);
     }
   };

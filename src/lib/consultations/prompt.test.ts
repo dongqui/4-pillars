@@ -335,3 +335,16 @@ describe("counselorSystemPrompt — 언어", () => {
     expect(p).not.toContain("자살예방상담전화 109");
   });
 });
+
+describe("buildTurnMessages — 출력 언어", () => {
+  // 평가(2026-10-24)에서 ja 첫 턴이 한국어로 나왔다. 시스템 프롬프트의 선언만으로는 [사실]·규칙이
+  // 전부 한국어인 상황에서 모델이 끌려간다 — 변하는 값이 모이는 마지막 user 메시지 꼬리에
+  // 한 번 더 못박는다(앞쪽 메시지는 안 바뀌므로 prefix 캐시도 그대로다).
+  it("ja 는 마지막 메시지 꼬리에 [출력 언어] 블록이 있고 ko 는 없다", () => {
+    const ja = buildTurnMessages({ ...base, locale: "ja" });
+    expect(ja[ja.length - 1].content).toContain("[출력 언어]");
+    expect(ja[0].content).toBe(counselorSystemPrompt("ja"));
+    const ko = buildTurnMessages(base);
+    expect(ko[ko.length - 1].content).not.toContain("[출력 언어]");
+  });
+});

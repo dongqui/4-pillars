@@ -69,10 +69,34 @@ export function termsPhrase(locale: Locale): string {
   ].join("·");
 }
 
+/**
+ * 출력 언어를 한 번 더 못박는 문장. ko 는 빈 문자열 — ko 프롬프트는 바뀌지 않는다.
+ *
+ * 평가(docs/superpowers/outputs/2026-10-24-llm-locale-samples.md)에서 en 리포트 overview 와
+ * ja 흐름 v2 가 **한국어로** 나왔다. [사실]·[요청]·지시문이 전부 한국어라 시스템 프롬프트 첫 줄의
+ * 언어 선언만으로는 모델이 한국어로 끌려간다. 그래서 문체 절 첫 줄과 요청 끝(outputLanguageBlock)
+ * 두 곳에서 다시 말한다.
+ */
+export function outputLanguageRule(locale: Locale): string {
+  if (locale === "ko") return "";
+  const lang = STYLE[locale].language;
+  const extra = { ja: " 한자는 일본어 표기의 일부라 써도 된다.", zh: " 간체 한자로 쓴다.", en: " 한자·가나도 쓰지 않는다 — 로마자로만 쓴다." }[locale];
+  return `모든 필드 값을 ${lang}로만 쓴다. [사실]·[요청] 블록과 지시문이 한국어로 적혀 있어도 답은 ${lang}다. 한글을 한 글자도 섞지 않는다.${extra}`;
+}
+
+/** 요청(user) 끝에 붙는 블록. ko 는 빈 문자열이라 호출자가 붙이지 않는다. */
+export function outputLanguageBlock(locale: Locale): string {
+  const rule = outputLanguageRule(locale);
+  return rule ? `[출력 언어]
+${rule}` : "";
+}
+
 /** 리포트·궁합·흐름 v1 시스템 프롬프트의 "## 문체" 절 본문(제목 제외). ko 는 기존 문자열과 글자 단위로 같다. */
 export function styleBlock(locale: Locale): string {
   const s = STYLE[locale];
+  const rule = outputLanguageRule(locale);
   return [
+    ...(rule ? [`- ${rule}`] : []),
     `- ${s.register}`,
     `- ${s.address}`,
     "- 추상적인 덕담 대신 알아볼 수 있는 생활 장면으로 쓴다.",

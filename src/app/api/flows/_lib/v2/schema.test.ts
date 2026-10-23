@@ -62,10 +62,10 @@ describe("언어 배율", () => {
     expect(flowReportV2Schema("en").safeParse(r).success).toBe(true);
     expect(flowReportV2Schema("ko").safeParse(r).success).toBe(false);
   });
-  it("closing 제목은 제목 배율(en 1.8)이다 — 54자 통과, 55자 거부", () => {
-    const r = ok(); r.sections.closing.items[0].title = "a".repeat(54);
+  it("closing 제목은 제목 배율(en 2.2)이다 — 66자 통과, 67자 거부", () => {
+    const r = ok(); r.sections.closing.items[0].title = "a".repeat(66);
     expect(flowReportV2Schema("en").safeParse(r).success).toBe(true);
-    r.sections.closing.items[0].title = "a".repeat(55);
+    r.sections.closing.items[0].title = "a".repeat(67);
     expect(flowReportV2Schema("en").safeParse(r).success).toBe(false);
   });
 });

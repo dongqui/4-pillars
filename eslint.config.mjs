@@ -11,6 +11,9 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/i18n/Link.tsx"],
     rules: {
+      // 밑줄로 시작하는 인자는 "일부러 안 쓴다" 는 표시다 — 언어 배율 때문에 모든 섹션 스키마가
+      // (locale) 팩토리 모양을 맞추는데(P4), 길이 제약이 없는 섹션은 그 인자를 안 읽는다.
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "no-restricted-imports": [
         "error",
         { paths: [{ name: "next/link", message: "@/i18n/Link 를 쓴다 — 언어 접두사를 붙인다." }] },

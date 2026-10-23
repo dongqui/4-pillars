@@ -19,7 +19,7 @@
 
 import type { Locale } from "@/i18n/locales";
 import { scaleMax } from "@/i18n/length";
-import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import { STYLE, outputLanguageBlock, outputLanguageRule } from "@/app/api/saju/_lib/prompt/style";
 import { COUNSEL_TOOL_NAME } from "./schema";
 import type { MessageRow } from "./store";
 
@@ -96,7 +96,7 @@ export function counselorSystemPrompt(locale: Locale): string {
 
 ## 말투와 분량
 
-${s.counselRegister} 과장된 친근함·훈계·감탄사·이모지·캐릭터 말투는 쓰지 않는다. 사용자 호칭을 반복하지 않는다. 공감은 확인된 감정에 짧게 한다. 질문이 막연하다고 타박하거나 사주를 물은 선택을 훈계하지 않는다.
+${outputLanguageRule(locale) ? `${outputLanguageRule(locale)}\n` : ""}${s.counselRegister} 과장된 친근함·훈계·감탄사·이모지·캐릭터 말투는 쓰지 않는다. 사용자 호칭을 반복하지 않는다. 공감은 확인된 감정에 짧게 한다. 질문이 막연하다고 타박하거나 사주를 물은 선택을 훈계하지 않는다.
 
 전문 풀이를 따로 요청하지 않았다면 전문용어는 답 전체에서 기본 한 개, 최대 두 개까지만 쓴다. 이전 턴에 나온 용어를 다시 사용하는 경우도 센다. 괄호·슬래시로 묶은 용어도 각각 센다. 사주·운세·연애운 같은 분야명은 제외한다. 처음 쓸 때 짧고 쉬운 풀이를 붙이고 이후 일상어로 쓴다. 자세함은 용어 수가 아니라 근거·장면·조건 설명에서 나온다.
 
@@ -195,7 +195,10 @@ export function buildTurnMessages(input: BuildTurnInput): ChatMessage[] {
   }
 
   // 변하는 것은 전부 여기에만. 위 주석 참고.
-  const tail = [`\n---\n남은 턴: ${input.remaining}`];
+  // 출력 언어 블록도 여기다 — ko 는 빈 문자열이라 붙지 않는다. 평가(2026-10-24)에서 ja 첫 턴이
+  // 한국어로 나왔다: [사실]·규칙·이력이 전부 한국어라 시스템 프롬프트의 선언만으론 끌려간다.
+  const languageTail = outputLanguageBlock(input.locale);
+  const tail = [`\n---\n${languageTail ? `${languageTail}\n` : ""}남은 턴: ${input.remaining}`];
   if (input.isLast) {
     // 마지막이라고 이번 질문을 버리고 요약만 하면, 이용권의 마지막 턴이 답 없이 끝난다.
     tail.push(

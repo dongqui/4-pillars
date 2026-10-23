@@ -159,9 +159,12 @@ const replyShape = (locale: Locale) => z.object({
   bubbles: z.array(z.string().trim().min(1)).min(MIN_BUBBLES),
   // 상한을 넘겨도 버리지 않는다 — 말풍선과 같은 이유로, 근거 한 줄 때문에 턴을
   // 날리지 않는다. 넘친 것은 잘라서 기록한다.
+  // 빈 항목(criterion_id 나 claim 이 "")도 같은 이유로 **걸러 내고** 턴은 살린다 — 평가에서
+  // zh 첫 턴이 빈 basis 하나 때문에 통째로 버려져 상담이 안 열렸다(2026-10-24).
   basis: z
-    .array(z.object({ criterion_id: z.string().trim().min(1), claim: z.string().trim().min(1) }))
-    .default([]),
+    .array(z.object({ criterion_id: z.string().trim(), claim: z.string().trim() }))
+    .default([])
+    .transform((xs) => xs.filter((b) => b.criterion_id.length > 0 && b.claim.length > 0)),
   title: z.string().trim().min(1).max(scaleTitle(locale, TITLE_MAX_CHARS)).optional(),
   // 빠지면 false. 없다고 무료 턴을 주면 미차감 한도를 우회하는 길이 된다.
   crisis: z.boolean().default(false),

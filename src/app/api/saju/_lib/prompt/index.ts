@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/locales";
 import { SECTIONS, llmInputSchema, type SectionKey } from "../sections";
 import { chartFacts } from "./facts";
 import { SECTION_TOOL_NAME, systemPrompt } from "./system";
+import { outputLanguageBlock } from "./style";
 
 export { SECTION_TOOL_NAME, systemPrompt } from "./system";
 export { chartFacts } from "./facts";
@@ -37,6 +38,8 @@ export function buildSectionRequest(
     "[문체 예시] 아래는 톤과 길이를 보여주는 예시일 뿐이다. 내용을 가져다 쓰지 말고,",
     "위 [사실] 블록에서 나온 이야기로 새로 써라.",
     spec.example[locale],
+    // ko 는 빈 문자열이라 붙지 않는다 — ko 요청은 글자 하나 안 바뀐다.
+    ...(outputLanguageBlock(locale) ? ["", outputLanguageBlock(locale)] : []),
   ].join("\n");
 
   return {

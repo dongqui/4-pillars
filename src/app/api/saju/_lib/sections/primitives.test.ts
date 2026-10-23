@@ -56,8 +56,8 @@ describe("primitives", () => {
 describe("언어 배율", () => {
   // 영어는 같은 제목이 글자수로 두 배 가까이라, 한국어 스무 자 상한을 그대로 걸면
   // 정상 출력이 통째로 버려진다(스펙 §4). 제목은 TITLE_SCALE(en 1.8) 을 쓴다.
-  it("제목 상한은 언어 배율을 따른다 — en 36자 통과, ko 21자 거부, zh 15자 거부", () => {
-    const long = "a".repeat(36);
+  it("제목 상한은 언어 배율을 따른다 — en 44자 통과, ko 21자 거부, zh 15자 거부", () => {
+    const long = "a".repeat(44);
     expect(TraitNote("en").safeParse({ title: long, body: "b", basis: "c" }).success).toBe(true);
     expect(TraitNote("en").safeParse({ title: `${long}a`, body: "b", basis: "c" }).success).toBe(false);
     expect(TraitNote("ko").safeParse({ title: "가".repeat(21), body: "b", basis: "c" }).success).toBe(false);

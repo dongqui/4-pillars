@@ -124,3 +124,19 @@ describe("상담 모델", () => {
     expect(modelFor("consult", "ko")).toBe("deepseek-v4-pro");
   });
 });
+
+describe("닫는 괄호가 모자란 tool arguments", () => {
+  // 2026-10-24 평가에서 zh 첫 턴이 꼬리의 `}` 하나가 빠져 "JSON 이 아니다" 로 죽었다 — 첫 턴이면
+  // 이용권이 되돌려지고 상담이 안 열린다. 리포트 어댑터(deepseek.ts)와 같은 복구를 건다.
+  it("문자열 밖에서 열린 괄호를 닫아 주면 파싱된다", async () => {
+    const res = new Response(
+      JSON.stringify({
+        choices: [{ message: { tool_calls: [{ function: { arguments: '{"bubbles": ["x}y"], "crisis": false' } }] } }],
+        usage: { prompt_tokens: 1, completion_tokens: 1 },
+      }),
+      { status: 200 },
+    );
+    const transport = createDeepSeekChatTransport({ apiKey: "k", fetch: async () => res });
+    await expect(transport(req)).resolves.toMatchObject({ args: { bubbles: ["x}y"], crisis: false } });
+  });
+});

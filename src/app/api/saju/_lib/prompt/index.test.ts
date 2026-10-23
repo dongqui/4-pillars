@@ -3,6 +3,7 @@ import { analyze } from "@/lib/saju-core";
 import { SECTION_KEYS } from "../sections";
 import { buildSectionRequest, SECTION_TOOL_NAME, systemPrompt } from "./index";
 import { SECTIONS } from "../sections/registry";
+import { outputLanguageBlock, outputLanguageRule } from "./style";
 import legacy from "./__fixtures__/ko-system-prompts.json";
 
 const analysis = analyze({ year: 1990, month: 5, day: 15, hour: 10, gender: "male" });
@@ -46,5 +47,20 @@ describe("buildSectionRequest — 언어", () => {
     const r = buildSectionRequest(analysis, "overview", "ko");
     expect(r.system).toBe(legacy.report);
     expect(r.user).toContain(SECTIONS.overview.example.ko);
+  });
+});
+
+describe("출력 언어 못박기", () => {
+  // 평가(2026-10-24)에서 en overview·ja 흐름 v2 가 한국어로 나왔다 — 지시문·[사실]이 한국어라
+  // 시스템 프롬프트 첫 줄의 언어 선언만으로는 모델이 끌려간다. 요청 끝에 한 번 더 못박는다.
+  it("ja·en·zh 요청은 끝에 [출력 언어] 블록을 싣고 ko 는 싣지 않는다", () => {
+    for (const l of ["ja", "en", "zh"] as const) {
+      const r = buildSectionRequest(analysis, "overview", l);
+      expect(r.user.trimEnd().endsWith(outputLanguageBlock(l).trimEnd()), l).toBe(true);
+      expect(r.system).toContain(outputLanguageRule(l));
+    }
+    expect(buildSectionRequest(analysis, "overview", "ko").user).not.toContain("[출력 언어]");
+    expect(outputLanguageBlock("ko")).toBe("");
+    expect(outputLanguageRule("ko")).toBe("");
   });
 });

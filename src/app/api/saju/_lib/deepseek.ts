@@ -99,6 +99,38 @@ interface ChatCompletion {
   usage?: unknown;
 }
 
+/**
+ * 문자열 밖에서 열린 `{`·`[` 를 세어 모자란 닫는 괄호를 꼬리에 붙인다. 그 밖에는 손대지 않는다.
+ *
+ * 2026-10-24 평가에서 en·zh 흐름 v2(출력 4천 토큰대)가 매번 "JSON 이 아니다" 로 죽었는데,
+ * 원인은 마지막 `}` 하나가 빠진 것뿐이었고 본문은 온전했다(finish_reason 도 tool_calls —
+ * 끊긴 것이 아니라 모델이 셈을 틀린 것이다). 그 한 글자 때문에 이용권을 쓴 리포트를 통째로
+ * 버리느니 닫아 주고 스키마 검증에 맡긴다 — 검증은 어차피 저장 직전 한 곳에서 걸린다.
+ * 이스케이프와 문자열 안의 괄호는 건너뛴다. 괄호가 어긋난(`[}`) 응답은 고치지 않는다 —
+ * 그건 셈이 아니라 구조가 틀린 것이다.
+ */
+export function closeOpenBrackets(text: string): string {
+  const stack: string[] = [];
+  let inString = false;
+  let escaped = false;
+  for (const ch of text) {
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") stack.push("}");
+    else if (ch === "[") stack.push("]");
+    else if (ch === "}" || ch === "]") {
+      if (stack.pop() !== ch) return text;
+    }
+  }
+  if (inString || stack.length === 0) return text;
+  return text + stack.reverse().join("");
+}
+
 export function createDeepSeekTransport(opts: DeepSeekOptions): DeepSeekTransport {
   const doFetch = opts.fetch ?? fetch;
   const thinking = opts.thinking ?? false;
@@ -162,6 +194,15 @@ export function createDeepSeekTransport(opts: DeepSeekOptions): DeepSeekTranspor
     try {
       return JSON.parse(args);
     } catch {
+      // 꼬리에서 닫는 괄호를 빠뜨린 응답을 한 번 더 살려 본다(아래 closeOpenBrackets).
+      const repaired = closeOpenBrackets(args);
+      if (repaired !== args) {
+        try {
+          return JSON.parse(repaired);
+        } catch {
+          // 그래도 아니면 원래 실패로 간다.
+        }
+      }
       throw new Error(`DeepSeek tool arguments 가 JSON 이 아니다 (${req.key}): ${args}`);
     }
   };

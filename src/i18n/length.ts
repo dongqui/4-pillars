@@ -15,9 +15,10 @@ export const LENGTH_SCALE: Record<Locale, number> = { ko: 1, ja: 1, zh: 0.7, en:
  * 제목 전용 배율. 히어로의 둥근 칩, 마지막 카드 넉 장, 상담 목록 한 줄처럼
  * **화면 폭이 상한을 정한** 필드에 쓴다 — 본문 배율대로 영어 50자를 허용하면 칩이
  * 문장이 된다. 영어 36자("Careful observer who acts late" 가 30자)면 칩에 들어간다는
- * 추정이고, 넘치면 화면이 아니라 이 값을 내린다.
+ * 추정이었는데, 평가(2026-10-24)에서 en 핵심 성향 제목이 37자로 1.8배(36자)에 걸려 섹션이 버려졌다 —
+ * 2.2배(44자)로 올렸다. 넘치면 화면이 아니라 이 값을 내린다.
  */
-export const TITLE_SCALE: Record<Locale, number> = { ko: 1, ja: 1, zh: 0.7, en: 1.8 };
+export const TITLE_SCALE: Record<Locale, number> = { ko: 1, ja: 1, zh: 0.7, en: 2.2 };
 
 const scaled = (n: number, factor: number): number => Math.max(1, Math.round(n * factor));
 

@@ -256,3 +256,26 @@ describe("재시도", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 });
+
+describe("닫는 괄호가 모자란 tool arguments", () => {
+  // 2026-10-24 평가: en·zh 흐름 v2(출력 4천 토큰대)가 매번 "JSON 이 아니다" 로 죽었다. 원인은
+  // 꼬리에서 닫는 중괄호 하나가 빠진 것뿐이었고 본문은 온전했다(finish_reason 도 tool_calls).
+  // 끊긴 것이 아니라 셈을 틀린 것이라, 문자열 밖의 열린 괄호만 세어 닫아 주면 살아난다.
+  const rawReply = (args: string) =>
+    new Response(
+      JSON.stringify({ choices: [{ message: { tool_calls: [{ function: { name: "emit_section", arguments: args } }] } }] }),
+      { status: 200 },
+    );
+
+  it("문자열 밖에서 열린 괄호를 닫아 주면 파싱된다", async () => {
+    const fetchImpl = vi.fn(async () => rawReply('{"content": {"a": [1, 2], "b": "x}y]"'));
+    const t = transportWith(fetchImpl as unknown as typeof fetch);
+    await expect(t(req)).resolves.toEqual({ content: { a: [1, 2], b: "x}y]" } });
+  });
+
+  it("괄호를 닫아도 JSON 이 아니면 여전히 던진다", async () => {
+    const fetchImpl = vi.fn(async () => rawReply('{"content": tru'));
+    const t = createDeepSeekTransport({ apiKey: "sk-test", model: "m", fetch: fetchImpl as unknown as typeof fetch, retries: 0 });
+    await expect(t(req)).rejects.toThrow(/JSON 이 아니다/);
+  });
+});

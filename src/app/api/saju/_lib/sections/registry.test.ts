@@ -150,9 +150,9 @@ describe("스키마 팩토리", () => {
     expectTypeOf<SectionContent<"strengths">>().items.toHaveProperty("title");
   });
 
-  it("playbook 제목 상한은 en 에서 36자다", () => {
-    const ok = { title: "a".repeat(36), body: "b" };
-    const tooLong = { title: "a".repeat(37), body: "b" };
+  it("playbook 제목 상한은 en 에서 44자다", () => {
+    const ok = { title: "a".repeat(44), body: "b" };
+    const tooLong = { title: "a".repeat(45), body: "b" };
     expect(SECTIONS.playbook.schema("en").safeParse([ok, ok, ok, ok]).success).toBe(true);
     expect(SECTIONS.playbook.schema("en").safeParse([tooLong, ok, ok, ok]).success).toBe(false);
   });

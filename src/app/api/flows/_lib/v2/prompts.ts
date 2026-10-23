@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/locales";
 import { t as common } from "@/i18n/messages/common";
 import { tenGodGroupName, tieName } from "@/i18n/messages/saju";
-import { STYLE } from "@/app/api/saju/_lib/prompt/style";
+import { STYLE, outputLanguageBlock, outputLanguageRule } from "@/app/api/saju/_lib/prompt/style";
 import type { FlowGenerationInput } from "./input";
 import { v2RangeText } from "./lengths";
 
@@ -55,7 +55,7 @@ export function flowReportSystemV2(locale: Locale): string {
 9. 문장 재사용을 피하되 핵심 해석의 일치는 유지한다. 같은 결론을 서로 다른 표현으로 뒤집지 않는다.
 
 [문체]
-1. ${s.flowRegister} 친절하고 간결하게, 결론을 먼저 말한다.
+${outputLanguageRule(locale) ? `0. ${outputLanguageRule(locale)}\n` : ""}1. ${s.flowRegister} 친절하고 간결하게, 결론을 먼저 말한다.
 2. headline은 읽자마자 무엇이 좋고 무엇을 조심할지 알 수 있는 한 문장으로 쓴다.
 3. “여러 힘이 작용하는 흐름”, “흔들리지만 버티는 힘”, “균형이 중요합니다”만으로 문장을 끝내지 않는다.
 4. 모든 문장을 “~할 수 있습니다”, “~하기 쉬운 편입니다”로 약하게 만들지 않는다. 해석의 방향은 명료하게 쓰고, 불확실한 사건은 단정하지 않는다.
@@ -341,6 +341,6 @@ relationshipSituation 적용:
 불리한 방향을 모든 사람에게 복사하지 않는다. 반드시 이번 evidence에 맞는 결론으로 새로 쓴다.
 [예시]
 ${EXAMPLES[locale]}
-[출력 형식 — 반드시 지켜라]
+${outputLanguageBlock(locale) ? `${outputLanguageBlock(locale)}\n` : ""}[출력 형식 — 반드시 지켜라]
 도구 emit_flow_report 를 정확히 한 번 호출하고, 그 인자에 interpretation 과 sections(overview·career·money·romance·relationships·months·closing 전부)를 한꺼번에 담아라. interpretation 만 보내고 멈추면 실패다. 인자는 스키마의 required 필드를 모두 채운 완전한 JSON 이어야 한다.`;
 }

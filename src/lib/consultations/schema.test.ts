@@ -211,20 +211,34 @@ describe("fallbackTitle", () => {
 });
 
 describe("언어 배율", () => {
-  it("en 제목은 36자까지 받고 37자는 거부한다", () => {
+  it("en 제목은 44자까지 받고 45자는 거부한다", () => {
     const base = { bubbles: ["x"], crisis: false };
     const opts = { first: true, last: false };
-    expect(parseReply({ ...base, title: "t".repeat(36) }, opts, "en").title).toHaveLength(36);
-    expect(() => parseReply({ ...base, title: "t".repeat(37) }, opts, "en")).toThrow();
+    expect(parseReply({ ...base, title: "t".repeat(44) }, opts, "en").title).toHaveLength(44);
+    expect(() => parseReply({ ...base, title: "t".repeat(45) }, opts, "en")).toThrow();
     expect(() => parseReply({ ...base, title: "t".repeat(21) }, opts, "ko")).toThrow();
   });
   it("tool 스키마의 말풍선·제목 상한도 배율을 따른다", () => {
     const p = replyToolSchema({ first: true, last: false }, "en").properties as Record<string, { maxLength?: number; items?: { maxLength?: number } }>;
     expect(p.bubbles.items?.maxLength).toBe(1500);
-    expect(p.title.maxLength).toBe(36);
+    expect(p.title.maxLength).toBe(44);
   });
   it("fallbackTitle 은 그 언어의 제목 상한으로 자른다", () => {
-    expect(fallbackTitle("w".repeat(50), "en")).toHaveLength(36);
+    expect(fallbackTitle("w".repeat(50), "en")).toHaveLength(44);
     expect(fallbackTitle("w".repeat(50), "en").endsWith("…")).toBe(true);
+  });
+});
+
+describe("basis 관용", () => {
+  // 평가(2026-10-24)에서 zh 첫 턴이 criterion_id 가 빈 basis 항목 하나 때문에 통째로 버려졌다 —
+  // 첫 턴이면 이용권이 되돌려지고 상담이 안 열린다. 근거 한 줄 때문에 치를 대가가 아니다
+  // (MAX_BASIS 초과를 자르지 않는 것과 같은 결). 빈 항목만 걸러 내고 턴은 살린다.
+  it("criterion_id 나 claim 이 빈 basis 항목은 버리고 턴은 살린다", () => {
+    const r = parseReply(
+      { bubbles: ["x"], crisis: false, basis: [{ criterion_id: "", claim: "" }, { criterion_id: "a", claim: "b" }] },
+      { first: false, last: false },
+      "zh",
+    );
+    expect(r.basis).toEqual([{ criterionId: "a", claim: "b" }]);
   });
 });

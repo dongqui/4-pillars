@@ -45,7 +45,7 @@ describe("지시문의 글자수 범위", () => {
     expect(buildFlowReportUserV2(input, "zh")).toContain("11~39자");
     expect(buildFlowReportUserV2(input, "en")).toContain("15~138자");
     expect(buildFlowReportUserV2(input, "ko")).toContain("15~55자");
-    expect(buildFlowReportUserV2(input, "en")).toContain("6~54자"); // closing title: TITLE_SCALE
+    expect(buildFlowReportUserV2(input, "en")).toContain("6~66자"); // closing title: TITLE_SCALE
     expect(buildFlowReportUserV2(input, "ko")).not.toContain("~138자");
   });
 });
