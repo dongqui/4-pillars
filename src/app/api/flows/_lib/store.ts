@@ -56,7 +56,7 @@ export function decodeFlowSections(
     const key = row.section_key;
     if (!isFlowSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== flowSectionVersion(key)) continue;
-    const parsed = safeParseFlowSectionContent(key, parseJsonbContent(row.content));
+    const parsed = safeParseFlowSectionContent(key, parseJsonbContent(row.content), "ko");
     if (!parsed.ok) {
       // 버전이 맞는데 검증에 걸린 행이다 — 버전 불일치는 바로 위에서 이미 걸러졌다.
       // 정상적으로는 나올 수 없는 상태(jsonb 손상 등)이고, 조용히 넘기면 매 열람마다

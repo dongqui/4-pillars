@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
 import { LabeledText, TitledText } from "@/app/api/saju/_lib/sections/primitives";
 import type { VariantSectionKey } from "@/lib/matches/relation-copy";
 
@@ -20,7 +21,8 @@ export interface MatchSectionSpec {
    * 넣지 않는다 (기획안 §17 의 "영향을 적게 받는 섹션").
    */
   variants: readonly VariantSectionKey[];
-  schema: z.ZodType;
+  /** locale 팩토리 — 리포트와 같은 모양(길이 배율). 궁합 잎 스키마엔 길이 제약이 없다. */
+  schema: (locale: Locale) => z.ZodType;
   prompt: string;
   /**
    * 문체를 잡아주는 짧은 예시.
@@ -49,7 +51,7 @@ export const MATCH_SECTIONS = {
   verdict: {
     version: 2,
     variants: [],
-    schema: z.object({ headline: z.string().min(1), summary: z.string().min(1) }).strict(),
+    schema: (_locale: Locale) => z.object({ headline: z.string().min(1), summary: z.string().min(1) }).strict(),
     prompt: [
       "두 사람이 만났을 때 생기는 성질을 한 줄 헤드라인(headline)과 서너 문장 요약(summary)으로 정리하라.",
       "관계의 가장 큰 특징, 서로에게 도움이 되는 부분, 대표적인 긴장이나 차이를 담아라.",
@@ -64,10 +66,10 @@ export const MATCH_SECTIONS = {
   chemistry: {
     version: 2,
     variants: [],
-    schema: z
+    schema: (locale: Locale) => z
       .object({
-        pull: z.array(TitledText("ko")).min(2).max(4),
-        friction: z.array(TitledText("ko")).min(2).max(4),
+        pull: z.array(TitledText(locale)).min(2).max(4),
+        friction: z.array(TitledText(locale)).min(2).max(4),
       })
       .strict(),
     // 한 콜에 둘을 같이 쓰게 하는 것이 요점이다. 따로 뽑으면 "잘 맞는 점" 과
@@ -85,7 +87,7 @@ export const MATCH_SECTIONS = {
   closeness: {
     version: 1,
     variants: ["closeness"],
-    schema: z.array(LabeledText("ko")).min(2).max(5),
+    schema: (locale: Locale) => z.array(LabeledText(locale)).min(2).max(5),
     prompt: [
       "두 사람 사이에 신뢰와 친밀감이 만들어지는 방식을 서너 개에서 다섯 개 써라.",
       "label 은 그 계기나 국면, body 는 그때 실제로 벌어지는 일을 두세 문장으로.",
@@ -99,7 +101,7 @@ export const MATCH_SECTIONS = {
   bond: {
     version: 1,
     variants: [],
-    schema: z
+    schema: (_locale: Locale) => z
       .object({
         toMe: z.string().min(1),
         toYou: z.string().min(1),
@@ -131,10 +133,10 @@ export const MATCH_SECTIONS = {
     // 순서가 뜻을 가진다 — prompt 의 "앞의 것이 now, 뒤의 것이 later" 가 이 배열
     // 순서로 만들어지는 관점 블록 순서를 가리킨다. 임의로 바꾸면 안 된다.
     variants: ["presence", "continuity"],
-    schema: z
+    schema: (locale: Locale) => z
       .object({
-        now: z.array(LabeledText("ko")).min(2).max(5),
-        later: z.array(LabeledText("ko")).min(2).max(5),
+        now: z.array(LabeledText(locale)).min(2).max(5),
+        later: z.array(LabeledText(locale)).min(2).max(5),
       })
       .strict(),
     prompt: [
@@ -153,13 +155,13 @@ export const MATCH_SECTIONS = {
   conflict: {
     version: 1,
     variants: ["recovery"],
-    schema: z
+    schema: (locale: Locale) => z
       .object({
         // conflict 는 08·09 를 함께 담은 묶음 콜이라 triggers 검증 실패가 두 화면을
         // 통째로 날린다(옛 ungrouped moments 는 한 화면만 잃었다). 넷을 받아도 손해가
         // 없고 넷을 버려서 잃는 게 더 크므로 max 를 올려 받는다. min 은 그대로 2 —
         // 국면 하나짜리는 부족이 아니라 깨진 콘텐츠로 읽힌다.
-        triggers: z.array(LabeledText("ko")).min(2).max(4),
+        triggers: z.array(LabeledText(locale)).min(2).max(4),
         onset: z.string().min(1),
         escalation: z.string().min(1),
         recovery: z.string().min(1),
@@ -185,8 +187,8 @@ export const MATCH_SECTIONS = {
   advice: {
     version: 1,
     variants: ["advice"],
-    schema: z
-      .object({ items: z.array(TitledText("ko")).min(2).max(4), first: z.string().min(1) })
+    schema: (locale: Locale) => z
+      .object({ items: z.array(TitledText(locale)).min(2).max(4), first: z.string().min(1) })
       .strict(),
     prompt: [
       "이 관계를 더 편하게 만드는 행동을 서너 개 써라.",

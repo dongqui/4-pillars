@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
 import {
   FLOW_SECTIONS,
   type ClosingContent,
@@ -43,8 +44,8 @@ export function flowSectionVersion(key: FlowSectionKey): number {
  * LLM tool 의 input_schema. 최상위가 객체여야 하는데 배열인 섹션이 있을 수 있어
  * 전부 { content: ... } 한 겹으로 감싼다 — 리포트·궁합과 같은 계약이다.
  */
-export function flowLlmInputSchema(key: FlowSectionKey): Record<string, unknown> {
-  const content = z.toJSONSchema(spec(key).schema) as Record<string, unknown>;
+export function flowLlmInputSchema(key: FlowSectionKey, locale: Locale): Record<string, unknown> {
+  const content = z.toJSONSchema(spec(key).schema(locale)) as Record<string, unknown>;
   delete content.$schema;
   return {
     type: "object",
@@ -105,8 +106,9 @@ export type FlowParseResult<K extends FlowSectionKey> =
 export function safeParseFlowSectionContent<K extends FlowSectionKey>(
   key: K,
   raw: unknown,
+  locale: Locale,
 ): FlowParseResult<K> {
-  const result = spec(key).schema.safeParse(raw);
+  const result = spec(key).schema(locale).safeParse(raw);
   if (result.success) return { ok: true, content: result.data as FlowInterpretation[K] };
   return { ok: false, reason: explainIssues(result.error.issues) };
 }
@@ -119,8 +121,9 @@ export function safeParseFlowSectionContent<K extends FlowSectionKey>(
 export function parseFlowSectionContent<K extends FlowSectionKey>(
   key: K,
   raw: unknown,
+  locale: Locale,
 ): FlowInterpretation[K] | null {
-  const result = safeParseFlowSectionContent(key, raw);
+  const result = safeParseFlowSectionContent(key, raw, locale);
   return result.ok ? result.content : null;
 }
 

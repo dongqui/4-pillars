@@ -41,6 +41,6 @@ export function buildMatchSectionRequest(
     system: MATCH_SYSTEM_PROMPT,
     user,
     toolName: SECTION_TOOL_NAME,
-    inputSchema: matchLlmInputSchema(key),
+    inputSchema: matchLlmInputSchema(key, "ko"),
   };
 }

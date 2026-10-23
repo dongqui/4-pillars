@@ -61,7 +61,7 @@ export async function produceMatchSections(
   const clean: Partial<MatchInterpretation> = {};
   for (const [key, raw] of Object.entries(generated)) {
     if (!isMatchSectionKey(key)) continue;
-    const content = parseMatchSectionContent(key, raw);
+    const content = parseMatchSectionContent(key, raw, "ko");
     if (content === null) {
       console.warn(`[produceMatchSections] 스키마 검증 실패, 버림: ${key}`);
       continue;

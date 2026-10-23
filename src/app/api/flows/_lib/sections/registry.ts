@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
 
 export interface FlowItem {
   title: string;
@@ -61,7 +62,8 @@ export interface FlowSectionSpec {
    * 돌아왔다. 정의역이 런타임 값에 묶이는 섹션을 다시 만들 거면 그 복잡성
    * (스키마·예시·검증 세 자리가 같은 컨텍스트를 봐야 한다)을 먼저 계산할 것.
    */
-  schema: z.ZodType;
+  /** locale 팩토리 — 리포트·궁합과 같은 모양. 한때 팩토리였다가 상수가 됐는데(아래 주석), 언어 배율 때문에 다시 팩토리다. */
+  schema: (locale: Locale) => z.ZodType;
   /** 이 섹션만 재생성할 때 LLM 에 줄 지시문 */
   prompt: string;
   /**
@@ -158,7 +160,7 @@ export const FLOW_SECTIONS = {
     // 프롬프트 의미가 바뀐 것이라 올린다. system.ts 최상단 주석에 왜 이 세
     // 섹션만 올렸는지 적어 뒀다.
     version: 2,
-    schema: overview,
+    schema: (_locale: Locale) => overview,
     prompt: [
       "01 한 해의 흐름. 이 해 전체를 관통하는 주제를 정한다.",
       "title 은 이 해를 한마디로 압축한 대표 문장이다. 예: '넓히기보다 내 것을 분명하게 만드는 해'.",
@@ -174,7 +176,7 @@ export const FLOW_SECTIONS = {
 
   rising: {
     version: 1,
-    schema: withItems,
+    schema: (_locale: Locale) => withItems,
     prompt: [
       "02 힘이 실리는 것. 이 해에 평소보다 자연스럽게 쓰기 쉬워지는 힘 3가지.",
       "타고난 강점을 다시 설명하지 마라 — '원래 잘하는 것' 이 아니라 '이 해에 평소보다 사용하기 쉬워지는 힘' 이다.",
@@ -188,7 +190,7 @@ export const FLOW_SECTIONS = {
 
   straining: {
     version: 1,
-    schema: withItems,
+    schema: (_locale: Locale) => withItems,
     prompt: [
       "03 부담되는 것. 이 해에 평소보다 에너지를 많이 쓰게 되는 지점 3가지.",
       "'조심하세요' 같은 경고가 아니다. 사용자가 '그래서 이 시기가 유독 힘들었구나' 라고 이해하게 만드는 것이 목적이다.",
@@ -202,7 +204,7 @@ export const FLOW_SECTIONS = {
 
   work: {
     version: 1,
-    schema: prose,
+    schema: (_locale: Locale) => prose,
     prompt: [
       "04 일과 선택. 일·사업·프로젝트·공부·진로·개인 목표 등 무언가를 해내고 고르는 과정 전체를 다룬다.",
       "직장인만 전제하지 마라. 퇴사·창업·이직을 권하거나 결과를 예언하지 마라.",
@@ -217,7 +219,7 @@ export const FLOW_SECTIONS = {
 
   relating: {
     version: 1,
-    schema: prose,
+    schema: (_locale: Locale) => prose,
     prompt: [
       "05 관계. 연애만이 아니라 인간관계 전반을 다룬다.",
       "특정 인물이 나타난다고 예측하지 마라. 관계의 지속·이별·결혼을 예언하지 마라.",
@@ -232,7 +234,7 @@ export const FLOW_SECTIONS = {
 
   money: {
     version: 1,
-    schema: prose,
+    schema: (_locale: Locale) => prose,
     prompt: [
       "06 돈과 현실. 돈이 들어올지 나갈지를 예측하지 말고, 돈·수입·소비·성과·안정·현실적 책임을 대하는 **태도**가 어떻게 달라지기 쉬운지 쓴다.",
       "금지: 투자 종목 추천, 투자 시점 예측, 수익 보장, 부동산 매수/매도 지시, 큰돈이 들어온다는 단정, 횡재, 복권·도박.",
@@ -251,7 +253,7 @@ export const FLOW_SECTIONS = {
     // 08 의 질문을 절반 겹쳐 시켰다). 쓰는 손이 하나면 중복은 구조적으로 없다.
     // v2 는 §R5 의 07/08 짝 예시였다 — 그 짝 설계 자체가 폐기됐다.
     version: 3,
-    schema: months,
+    schema: (_locale: Locale) => months,
     prompt: [
       "07 월별 흐름. 이 해의 12개 달을 **모두** 쓴다. monthIndex 1부터 12까지 하나씩, 빠짐없이.",
       "각 달은 title(그 달을 한 줄로) + body(2~4문장). 장문의 독립 리포트로 만들지 마라.",
@@ -268,7 +270,7 @@ export const FLOW_SECTIONS = {
 
   closing: {
     version: 1,
-    schema: closing,
+    schema: (_locale: Locale) => closing,
     prompt: [
       "08 이 해의 포인트. 앞의 내용을 요약하지 말고, 이 흐름에서 가져갈 태도와 행동 3가지를 준다.",
       "각 item 의 body 에 실제로 해볼 수 있는 것 하나를 포함한다.",

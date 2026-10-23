@@ -6,6 +6,7 @@ import {
   flowSectionVersion,
   isFlowSectionKey,
 } from "./derive";
+import { FLOW_SECTIONS } from "./registry";
 
 describe("isFlowSectionKey / flowSectionVersion", () => {
   it("8개 키를 모두 인식한다", () => {
@@ -28,7 +29,7 @@ describe("isFlowSectionKey / flowSectionVersion", () => {
 
 describe("flowLlmInputSchema", () => {
   it("최상위를 content 로 한 겹 감싼다 — 리포트·궁합과 같은 계약", () => {
-    const schema = flowLlmInputSchema("overview");
+    const schema = flowLlmInputSchema("overview", "ko");
     expect(schema.type).toBe("object");
     expect(schema.properties).toHaveProperty("content");
     expect(schema.required).toEqual(["content"]);
@@ -36,7 +37,7 @@ describe("flowLlmInputSchema", () => {
   });
 
   it("07 의 정의역(1~12)이 JSON Schema 에 실린다 — LLM 이 13월을 못 우긴다", () => {
-    const s = JSON.stringify(flowLlmInputSchema("months"));
+    const s = JSON.stringify(flowLlmInputSchema("months", "ko"));
     expect(s).toContain('"const":1');
     expect(s).toContain('"const":12');
     expect(s).not.toContain('"const":13');
@@ -47,7 +48,7 @@ describe("flowLlmInputSchema", () => {
   it("z.toJSONSchema 는 superRefine 이 있어도 던지지 않는다 — 중복 금지는 런타임 몫", () => {
     // monthList 는 .superRefine 으로 중복을 막는데, 그건 JSON Schema로 표현할 수
     // 없다. toJSONSchema 가 여기서 터지면 flowLlmInputSchema 자체가 죽는다.
-    expect(() => flowLlmInputSchema("months")).not.toThrow();
+    expect(() => flowLlmInputSchema("months", "ko")).not.toThrow();
   });
 });
 
@@ -57,5 +58,15 @@ describe("assignFlow", () => {
     assignFlow(target, "a", 1);
     assignFlow(target, "b", "x");
     expect(target).toEqual({ a: 1, b: "x" });
+  });
+});
+
+describe("스키마 팩토리", () => {
+  // 흐름 v1 은 길이 제약이 없어 배율로 달라지는 동작은 없다 — 리포트·궁합과 같은
+  // 모양(locale 팩토리)만 못 박는다.
+  it("schema 는 locale 을 받는 팩토리고 flowLlmInputSchema 도 locale 을 받는다", () => {
+    expect(typeof FLOW_SECTIONS.overview.schema).toBe("function");
+    expect(FLOW_SECTIONS.overview.schema("ja")).toBeDefined();
+    expect(flowLlmInputSchema("overview", "en").required).toEqual(["content"]);
   });
 });

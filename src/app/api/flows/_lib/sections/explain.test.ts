@@ -14,7 +14,7 @@ describe("safeParseFlowSectionContent · 실패 이유", () => {
     const r = safeParseFlowSectionContent("rising", {
       lead: "가",
       items: [three, three, three, three],
-    });
+    }, "ko");
 
     expect(r.ok).toBe(false);
     if (r.ok) return;
@@ -28,7 +28,7 @@ describe("safeParseFlowSectionContent · 실패 이유", () => {
       body: `b${i}`,
     }));
     months[0].monthIndex = 13;
-    const r = safeParseFlowSectionContent("months", { lead: "가", months });
+    const r = safeParseFlowSectionContent("months", { lead: "가", months }, "ko");
 
     expect(r.ok).toBe(false);
     if (r.ok) return;
@@ -39,7 +39,7 @@ describe("safeParseFlowSectionContent · 실패 이유", () => {
 
   it("통과하면 content 를 그대로 돌려준다", () => {
     const content = { lead: "가", body: "나" };
-    const r = safeParseFlowSectionContent("work", content);
+    const r = safeParseFlowSectionContent("work", content, "ko");
 
     expect(r.ok).toBe(true);
     if (!r.ok) return;

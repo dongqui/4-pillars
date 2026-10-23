@@ -32,7 +32,7 @@ export function decodeMatchSections(
     const key = row.section_key;
     if (!isMatchSectionKey(key) || !wanted.has(key)) continue;
     if (row.schema_version !== matchSectionVersion(key)) continue;
-    const content = parseMatchSectionContent(key, row.content);
+    const content = parseMatchSectionContent(key, row.content, "ko");
     if (content === null) continue;
     assignMatch(have, key, content);
   }

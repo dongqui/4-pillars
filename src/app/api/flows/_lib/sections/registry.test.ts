@@ -20,7 +20,7 @@ describe("FLOW_SECTIONS", () => {
     // 어겼고 모델이 예시를 따라갔다.
     for (const key of FLOW_SECTION_KEYS) {
       const parsed = JSON.parse(FLOW_SECTIONS[key].example);
-      expect(parseFlowSectionContent(key, parsed), key).not.toBeNull();
+      expect(parseFlowSectionContent(key, parsed, "ko"), key).not.toBeNull();
     }
   });
 
@@ -42,25 +42,25 @@ describe("months 스키마", () => {
   });
 
   it("12개가 정확히 다 있으면 통과한다", () => {
-    expect(parseFlowSectionContent("months", twelve())).not.toBeNull();
+    expect(parseFlowSectionContent("months", twelve(), "ko")).not.toBeNull();
   });
 
   it("11개면 거부한다", () => {
     const c = twelve();
     c.months.pop();
-    expect(parseFlowSectionContent("months", c)).toBeNull();
+    expect(parseFlowSectionContent("months", c, "ko")).toBeNull();
   });
 
   it("한 칸이 두 번이면 거부한다 — 개수만 맞고 한 달이 비는 경우", () => {
     const c = twelve();
     c.months[5].monthIndex = 1;
-    expect(parseFlowSectionContent("months", c)).toBeNull();
+    expect(parseFlowSectionContent("months", c, "ko")).toBeNull();
   });
 
   it("13월은 거부한다", () => {
     const c = twelve();
     c.months[0].monthIndex = 13;
-    expect(parseFlowSectionContent("months", c)).toBeNull();
+    expect(parseFlowSectionContent("months", c, "ko")).toBeNull();
   });
 });
 
@@ -70,16 +70,16 @@ describe("items 스키마", () => {
       lead: "l",
       items: Array.from({ length: n }, (_, i) => ({ title: `t${i}`, body: `b${i}` })),
     });
-    expect(parseFlowSectionContent("rising", make(3))).not.toBeNull();
-    expect(parseFlowSectionContent("rising", make(2))).toBeNull();
-    expect(parseFlowSectionContent("rising", make(4))).toBeNull();
+    expect(parseFlowSectionContent("rising", make(3), "ko")).not.toBeNull();
+    expect(parseFlowSectionContent("rising", make(2), "ko")).toBeNull();
+    expect(parseFlowSectionContent("rising", make(4), "ko")).toBeNull();
   });
 });
 
 describe("overview 스키마", () => {
   it("키워드는 4개다", () => {
     const base = { title: "t", body: "b" };
-    expect(parseFlowSectionContent("overview", { ...base, keywords: ["가","나","다","라"] })).not.toBeNull();
-    expect(parseFlowSectionContent("overview", { ...base, keywords: ["가","나","다"] })).toBeNull();
+    expect(parseFlowSectionContent("overview", { ...base, keywords: ["가","나","다","라"] }, "ko")).not.toBeNull();
+    expect(parseFlowSectionContent("overview", { ...base, keywords: ["가","나","다"] }, "ko")).toBeNull();
   });
 });

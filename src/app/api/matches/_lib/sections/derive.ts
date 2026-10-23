@@ -1,10 +1,11 @@
 import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
 import { MATCH_SECTIONS, type MatchSectionSpec } from "./registry";
 
 export type MatchSectionKey = keyof typeof MATCH_SECTIONS;
 
 export type MatchSectionContent<K extends MatchSectionKey> = z.infer<
-  (typeof MATCH_SECTIONS)[K]["schema"]
+  ReturnType<(typeof MATCH_SECTIONS)[K]["schema"]>
 >;
 
 export type MatchInterpretation = {
@@ -28,8 +29,8 @@ export function matchSectionVersion(key: MatchSectionKey): number {
  * LLM tool 의 input_schema. 최상위가 객체여야 하는데 배열인 섹션(closeness)이 있어서
  * 전부 { content: ... } 한 겹으로 감싼다 — 리포트와 같은 계약이다.
  */
-export function matchLlmInputSchema(key: MatchSectionKey): Record<string, unknown> {
-  const content = z.toJSONSchema(spec(key).schema, { io: "output" }) as Record<string, unknown>;
+export function matchLlmInputSchema(key: MatchSectionKey, locale: Locale): Record<string, unknown> {
+  const content = z.toJSONSchema(spec(key).schema(locale), { io: "output" }) as Record<string, unknown>;
   delete content.$schema;
   return {
     type: "object",
@@ -43,8 +44,9 @@ export function matchLlmInputSchema(key: MatchSectionKey): Record<string, unknow
 export function parseMatchSectionContent<K extends MatchSectionKey>(
   key: K,
   raw: unknown,
+  locale: Locale,
 ): MatchSectionContent<K> | null {
-  const result = spec(key).schema.safeParse(raw);
+  const result = spec(key).schema(locale).safeParse(raw);
   return result.success ? (result.data as MatchSectionContent<K>) : null;
 }
 

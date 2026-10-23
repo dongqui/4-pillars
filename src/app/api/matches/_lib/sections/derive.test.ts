@@ -66,15 +66,26 @@ describe("파생", () => {
   });
 
   it("llm 스키마는 { content } 한 겹으로 감싼다 — 최상위가 배열인 섹션이 있다", () => {
-    const schema = matchLlmInputSchema("closeness");
+    const schema = matchLlmInputSchema("closeness", "ko");
     expect(schema.type).toBe("object");
     expect(Object.keys(schema.properties as object)).toEqual(["content"]);
     expect(schema.required).toEqual(["content"]);
   });
 
   it("검증에 실패하면 null 이다 — 호출자는 '없는 섹션' 으로 다룬다", () => {
-    expect(parseMatchSectionContent("verdict", { headline: "" })).toBeNull();
-    expect(parseMatchSectionContent("verdict", { headline: "가", summary: "나" }))
+    expect(parseMatchSectionContent("verdict", { headline: "" }, "ko")).toBeNull();
+    expect(parseMatchSectionContent("verdict", { headline: "가", summary: "나" }, "ko"))
+      .toEqual({ headline: "가", summary: "나" });
+  });
+});
+
+describe("스키마 팩토리", () => {
+  // 궁합은 길이 제약이 있는 잎 스키마를 쓰지 않아 배율로 달라지는 동작은 없다 —
+  // 리포트·흐름과 같은 모양(locale 팩토리)만 못 박는다. 호출부가 갈리지 않게.
+  it("schema 는 locale 을 받는 팩토리다", () => {
+    expect(typeof MATCH_SECTIONS.verdict.schema).toBe("function");
+    expect(MATCH_SECTIONS.verdict.schema("ja").safeParse({ headline: "が", summary: "な" }).success).toBe(true);
+    expect(parseMatchSectionContent("verdict", { headline: "가", summary: "나" }, "en"))
       .toEqual({ headline: "가", summary: "나" });
   });
 });
