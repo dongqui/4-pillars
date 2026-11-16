@@ -1,4 +1,5 @@
 import type { Branch, Element, Stem, TenGod, TenGodGroup, YinYang } from "@/lib/saju-core";
+import { formatDigits, formatMoney, type Currency } from "@/lib/payments/currency";
 
 /**
  * common 네임스페이스의 기준 사전. 두 라우트 이상이 같이 쓰는 문구만 여기 둔다.
@@ -34,6 +35,13 @@ export const ko = {
   /** 로고의 글자 마크. */
   brandMark: "사주",
   tickets: (n: number) => `이용권 ${n}장`,
+  /**
+   * 금액을 말로 적는 표기 — 랜딩·홈·환불 탭이 쓴다. amount 는 통화 최소 단위다.
+   * 자기 시장의 통화만 단위를 뒤에 붙이고("1,000원"), 남의 통화는 기호로 적는다("$4.50").
+   * 결제 화면은 이걸 쓰지 않고 어느 언어에서나 기호 표기(formatMoney)다.
+   */
+  price: (amount: number, currency: Currency): string =>
+    currency === "KRW" ? `${formatDigits(amount, currency)}원` : formatMoney(amount, currency),
   unknownTime: "시간 모름",
   /** 목록 메타: 오늘 / 어제 / M월 D일 — 문의·상담·궁합이 같이 쓴다. */
   date: { today: "오늘", yesterday: "어제", monthDay: (m: number, d: number) => `${m}월 ${d}일` },

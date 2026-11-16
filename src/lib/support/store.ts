@@ -1,8 +1,7 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
 import {
   TICKET_PACKAGE_IDS,
-  creditedTickets,
-  getPackage,
+  packageTickets,
   type TicketPackageId,
 } from "@/lib/payments/pricing";
 import { isRefundable, refundAmount, refundWindowStart } from "@/lib/payments/refund";
@@ -131,7 +130,7 @@ function isPackageId(v: string): v is TicketPackageId {
 export function toPurchaseOption(r: Record<string, unknown>): PurchaseOption {
   const product = String(r.product);
   const tickets =
-    r.tickets != null ? Number(r.tickets) : isPackageId(product) ? creditedTickets(getPackage(product)) : null;
+    r.tickets != null ? Number(r.tickets) : isPackageId(product) ? packageTickets(product) : null;
   const remaining = r.remaining == null ? 0 : Number(r.remaining);
   return {
     purchaseId: String(r.id),

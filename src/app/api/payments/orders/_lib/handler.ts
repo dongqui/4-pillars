@@ -9,12 +9,12 @@ import {
   TICKET_PACKAGE_IDS,
   creditedTickets,
   getPackage,
-  packageOrderName,
 } from "@/lib/payments/pricing";
 import type { OrderResponse } from "@/lib/payments/order";
 import { resolveDisplayName } from "@/lib/auth/display-name";
 import { safeNextPath } from "@/lib/nav/next-param";
 import type { Locale } from "@/i18n/locales";
+import { t as common } from "@/i18n/messages/common";
 
 // 타입은 src/lib/payments/order.ts 가 소유한다 — 여기서는 재수출만 해서
 // 기존 import 경로(`_lib/handler`)를 깨지 않는다.
@@ -76,7 +76,7 @@ export async function handleCreateOrder(
 
   if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
 
-  const pkg = getPackage(parsed.data.packageId);
+  const pkg = getPackage(parsed.data.packageId, "KRW");
   const storeId = d.getStoreId();
   const channel = d.getChannel(parsed.data.method);
   const origin = d.getAppOrigin();
@@ -120,7 +120,9 @@ export async function handleCreateOrder(
       // 채널키와 판별자를 한 덩이로 넘긴다 — 따로 옮기면 payMethod 와
       // easyPayProvider 가 어긋난 조합을 만들 수 있다.
       ...channel,
-      orderName: packageOrderName(pkg),
+      // 결제창·카드 명세서·포트원 콘솔에 뜨는 상품명. KCP 결제창이 한국어라 ko 고정이다.
+      // 프로필 이름을 넣지 않는다 — 명세서에 타인의 이름이 남을 이유가 없다.
+      orderName: common("ko").tickets(creditedTickets(pkg)),
       totalAmount: pkg.amount,
       currency: "CURRENCY_KRW",
       // 모바일은 결제창이 페이지를 떠난다. 돌아올 자리를 여기서 정한다.

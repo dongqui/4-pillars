@@ -5,7 +5,7 @@ import { paymentMethods, type PaymentMethodId } from "../_lib/methods";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
 import { t as common } from "@/i18n/messages/common";
-import type { TicketPackage, TicketPackageId } from "../_lib/pricing";
+import { formatPrice, type TicketPackage, type TicketPackageId } from "../_lib/pricing";
 import { usePayment } from "../_hooks/use-payment";
 import { PaymentMethodList } from "./PaymentMethodList";
 import { PackagePicker } from "./PackagePicker";
@@ -107,7 +107,7 @@ export function CheckoutView({
         </p>
       )}
       <StickyPayBar
-        amount={pkg.amount}
+        total={formatPrice(pkg)}
         agreed={agreed && ready}
         pending={pending}
         onPay={() => pay(packageId, method)}

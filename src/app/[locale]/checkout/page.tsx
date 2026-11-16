@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { availableMethods } from "@/lib/payments/config";
+import { currencyFor } from "@/lib/payments/market";
 import { listPackages } from "@/lib/payments/pricing";
 import { safeNextPath } from "@/lib/nav/next-param";
 import { first, type SearchParams } from "@/lib/profiles/param";
@@ -39,7 +40,7 @@ export default async function CheckoutPage({
       <CheckoutView
         next={next}
         balance={balance}
-        packages={listPackages()}
+        packages={listPackages(currencyFor(locale))}
         available={availableMethods()}
       />
     </div>

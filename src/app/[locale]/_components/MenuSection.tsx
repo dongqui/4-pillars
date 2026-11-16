@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/Link";
 import type { Locale } from "@/i18n/locales";
 import { t } from "@/i18n/messages/landing";
-import { TICKET_PRICE_LABEL, catalog, type MenuItem } from "../_lib/catalog";
+import { ticketPriceLabel, catalog, type MenuItem } from "../_lib/catalog";
 
 const CARD =
   "flex items-start justify-between gap-4 rounded-[18px] border border-slate-100 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,.04)] transition-[transform,box-shadow] duration-200";
@@ -35,7 +35,7 @@ export function MenuSection({ locale }: { locale: Locale }) {
     <section id="menu" className="mx-auto max-w-[1120px] px-5 py-[clamp(56px,8vw,88px)] md:px-8">
       <div className="text-center">
         <h2 className="mb-3.5 text-[clamp(28px,4vw,46px)] font-bold tracking-[-0.035em] [text-wrap:balance]">
-          {m.title(TICKET_PRICE_LABEL)}
+          {m.title(ticketPriceLabel(locale))}
         </h2>
         <p className="mb-[46px] text-[clamp(16px,2vw,18px)] text-slate-400 [text-wrap:pretty]">
           {m.lead}

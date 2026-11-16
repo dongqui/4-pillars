@@ -20,7 +20,7 @@ test("리포트·관계 지도만 빼고 전부 이용권 한 장 값이 붙는�
   const html = renderToStaticMarkup(
     <ExploreGrid reportHref="/report" consultHref="/consult" />,
   );
-  const paid = featurePriceLabel("consultation");
+  const paid = featurePriceLabel("ko", "consultation");
   expect(paid).toBe("1,000원");
 
   expect(card(html, m.flow.title)).toContain(`>${paid}<`);
@@ -33,7 +33,7 @@ test("리포트는 일부 무료, 관계 지도는 무료로 적는다", () => {
     <ExploreGrid reportHref="/report" consultHref="/consult" />,
   );
   expect(card(html, m.report.title)).toContain(
-    `>${m.partlyFree(featurePriceLabel("full_report"))}<`,
+    `>${m.partlyFree(featurePriceLabel("ko", "full_report"))}<`,
   );
   expect(card(html, m.map.title)).toContain(`>${m.free}<`);
   expect(card(html, m.map.title)).not.toContain("원");

@@ -1,4 +1,5 @@
 import type { ko } from "./ko";
+import { formatMoney } from "@/lib/payments/currency";
 
 export const en: typeof ko = {
   serviceName: "Project Saju",
@@ -21,6 +22,7 @@ export const en: typeof ko = {
   member: "Member",
   brandMark: "Saju",
   tickets: (n: number) => (n === 1 ? "1 ticket" : `${n} tickets`),
+  price: (amount, currency) => formatMoney(amount, currency),
   unknownTime: "Time unknown",
   date: {
     today: "Today",

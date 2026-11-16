@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/Link";
 import type { Locale } from "@/i18n/locales";
 import { t } from "@/i18n/messages/landing";
-import { TICKET_PRICE_LABEL } from "../_lib/catalog";
+import { ticketPriceLabel } from "../_lib/catalog";
 import { ReportPreview } from "./ReportPreview";
 
 interface HeroProps {
@@ -33,7 +33,7 @@ export function Hero({ locale, displayName }: HeroProps) {
         <strong className="whitespace-nowrap font-semibold text-slate-600">{m.pricing.free}</strong>
         {m.pricing.middle}
         <strong className="whitespace-nowrap font-semibold text-slate-600">
-          {m.perTicket(TICKET_PRICE_LABEL)}
+          {m.perTicket(ticketPriceLabel(locale))}
         </strong>
         {m.pricing.after}
       </p>

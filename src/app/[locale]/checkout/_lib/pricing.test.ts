@@ -1,27 +1,32 @@
 import { describe, it, expect } from "vitest";
-import { formatKrw, formatPerTicket } from "./pricing";
+import { getPackage } from "@/lib/payments/pricing";
+import { formatPerTicket, formatPrice } from "./pricing";
 import { t } from "@/i18n/messages/checkout";
 
-describe("formatKrw", () => {
-  it.each([
-    [0, "₩0"],
-    [900, "₩900"],
-    [9900, "₩9,900"],
-    [19900, "₩19,900"],
-    [1234567, "₩1,234,567"],
-  ])("%i → %s", (won, expected) => {
-    expect(formatKrw(won)).toBe(expected);
+describe("formatPrice", () => {
+  it("패키지의 통화로 청구 금액을 찍는다", () => {
+    expect(formatPrice(getPackage("t5", "KRW"))).toBe("₩5,000");
+    expect(formatPrice(getPackage("t5", "JPY"))).toBe("¥700");
+    expect(formatPrice(getPackage("t5", "USD"))).toBe("$4.50");
   });
 });
 
 describe("formatPerTicket", () => {
-  it("장당 단가를 반올림해 보여준다", () => {
-    expect(formatPerTicket("ko", 10000, 13)).toBe("장당 ₩769");
-    expect(formatPerTicket("ko", 1000, 1)).toBe("장당 ₩1,000");
+  it("장당 단가를 적립 장수로 나눠 반올림한다", () => {
+    expect(formatPerTicket("ko", getPackage("t10", "KRW"))).toBe("장당 ₩769");
+    expect(formatPerTicket("ko", getPackage("t1", "KRW"))).toBe("장당 ₩1,000");
   });
 
-  it("문구는 그 언어의 사전에서, 통화 표기는 그대로", () => {
-    expect(formatPerTicket("en", 1000, 1)).toBe(t("en").packages.perTicket("₩1,000"));
-    expect(formatPerTicket("en", 1000, 1)).not.toMatch(/\p{Script=Hangul}/u);
+  it("달러는 센트에서 반올림한다 — $4.50 ÷ 6장 = $0.75", () => {
+    expect(formatPerTicket("en", getPackage("t5", "USD"))).toBe(
+      t("en").packages.perTicket("$0.75"),
+    );
+    expect(formatPerTicket("ja", getPackage("t5", "JPY"))).toBe(
+      t("ja").packages.perTicket("¥117"),
+    );
+  });
+
+  it("문구는 그 언어의 사전에서 온다", () => {
+    expect(formatPerTicket("en", getPackage("t1", "USD"))).not.toMatch(/\p{Script=Hangul}/u);
   });
 });

@@ -4,8 +4,8 @@ import { t } from "@/i18n/messages/checkout";
 import { t as common } from "@/i18n/messages/common";
 import {
   creditedTickets,
-  formatKrw,
   formatPerTicket,
+  formatPrice,
   type TicketPackage,
   type TicketPackageId,
 } from "../_lib/pricing";
@@ -65,11 +65,11 @@ export function PackagePicker({
                   )}
                 </span>
                 <span className="mt-0.5 block text-[13px] text-slate-400">
-                  {formatPerTicket(locale, p.amount, total)}
+                  {formatPerTicket(locale, p)}
                 </span>
               </span>
               <span className="flex-none text-[15px] font-bold">
-                {formatKrw(p.amount)}
+                {formatPrice(p)}
               </span>
             </label>
           );

@@ -34,6 +34,15 @@ describe("common 용어표와 공용 낱말", () => {
     expect(t("en").tickets(2)).toBe("2 tickets");
   });
 
+  it("금액은 자기 시장의 통화만 단위를 뒤에 붙이고, 남의 통화는 기호로 적는다", () => {
+    expect(t("ko").price(1000, "KRW")).toBe("1,000원");
+    expect(t("ko").price(450, "USD")).toBe("$4.50");
+    expect(t("ja").price(150, "JPY")).toBe("150円");
+    expect(t("ja").price(5000, "KRW")).toBe("₩5,000");
+    expect(t("en").price(450, "USD")).toBe("$4.50");
+    expect(t("zh").price(850, "USD")).toBe("$8.50");
+  });
+
   it("생년월일 라벨은 시각이 없으면 '시간 모름' 을 붙인다", () => {
     expect(t("ko").birthLabel("1990년 4월 5일", null)).toBe("1990년 4월 5일 · 시간 모름");
     expect(t("ko").birthLabel("1990년 4월 5일", "오전 7:20")).toBe("1990년 4월 5일 · 오전 7:20");

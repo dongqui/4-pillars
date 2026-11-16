@@ -34,8 +34,9 @@ const CTA = "mt-auto whitespace-nowrap text-sm font-bold text-accent";
  * 계산한다. 리포트만 예외로 "일부 무료" 를 덧붙인다(캐릭터·개요는 무료 구간).
  */
 export function ExploreGrid({ reportHref, consultHref }: Props) {
-  const m = t(useLocale()).explore;
-  const report = m.partlyFree(featurePriceLabel("full_report"));
+  const locale = useLocale();
+  const m = t(locale).explore;
+  const report = m.partlyFree(featurePriceLabel(locale, "full_report"));
   return (
     <section className="mx-auto max-w-[780px] px-5 pb-9 pt-5 md:px-8 md:pb-[52px] md:pt-[26px]">
       <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2">
@@ -52,7 +53,7 @@ export function ExploreGrid({ reportHref, consultHref }: Props) {
         <Link href="/flow" className={CARD}>
           <div className={HEAD}>
             <span className={EYEBROW}>{m.flow.eyebrow}</span>
-            <span className={BADGE_PAID}>{featurePriceLabel("yearly_flow")}</span>
+            <span className={BADGE_PAID}>{featurePriceLabel(locale, "yearly_flow")}</span>
           </div>
           <div className={TITLE}>{m.flow.title}</div>
           <p className={DESC}>{m.flow.desc}</p>
@@ -62,7 +63,7 @@ export function ExploreGrid({ reportHref, consultHref }: Props) {
         <Link href={consultHref} className={CARD}>
           <div className={HEAD}>
             <span className={EYEBROW}>{m.consult.eyebrow}</span>
-            <span className={BADGE_PAID}>{featurePriceLabel("consultation")}</span>
+            <span className={BADGE_PAID}>{featurePriceLabel(locale, "consultation")}</span>
           </div>
           <div className={TITLE}>{m.consult.title}</div>
           <p className={DESC}>{m.consult.desc}</p>
@@ -82,7 +83,7 @@ export function ExploreGrid({ reportHref, consultHref }: Props) {
         <Link href="/match" className={CARD}>
           <div className={HEAD}>
             <span className={EYEBROW}>{m.match.eyebrow}</span>
-            <span className={BADGE_PAID}>{featurePriceLabel("compatibility")}</span>
+            <span className={BADGE_PAID}>{featurePriceLabel(locale, "compatibility")}</span>
           </div>
           <div className={TITLE}>{m.match.title}</div>
           <p className={DESC}>{m.match.desc}</p>

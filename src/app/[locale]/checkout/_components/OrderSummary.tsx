@@ -3,7 +3,7 @@ import { Link } from "@/i18n/Link";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
 import { t as common } from "@/i18n/messages/common";
-import { creditedTickets, formatKrw, type TicketPackage } from "../_lib/pricing";
+import { creditedTickets, formatPrice, type TicketPackage } from "../_lib/pricing";
 import { LockGlyph } from "./LockGlyph";
 import { PayButton } from "./PayButton";
 
@@ -39,7 +39,7 @@ export function OrderSummary({
         <div className="flex flex-col gap-2.5 border-b border-slate-100 pb-[18px]">
           <div className="flex justify-between text-sm">
             <span className="text-slate-500">{common(locale).tickets(pkg.tickets)}</span>
-            <span className="font-semibold">{formatKrw(pkg.amount)}</span>
+            <span className="font-semibold">{formatPrice(pkg)}</span>
           </div>
           {pkg.bonus > 0 && (
             <div className="flex justify-between text-sm">
@@ -55,7 +55,7 @@ export function OrderSummary({
 
         <div className="flex items-baseline justify-between pt-[18px]">
           <span className="text-[15px] font-bold">{m.total}</span>
-          <span className="text-2xl font-bold tracking-[-0.03em]">{formatKrw(pkg.amount)}</span>
+          <span className="text-2xl font-bold tracking-[-0.03em]">{formatPrice(pkg)}</span>
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export function OrderSummary({
           agreed={canPay}
           pending={pending}
           onPay={onPay}
-          label={m.payAmount(formatKrw(pkg.amount))}
+          label={m.payAmount(formatPrice(pkg))}
           className="hidden w-full shadow-[0_12px_24px_-12px_rgba(37,99,235,.7)] disabled:shadow-none sm:block"
         />
 
