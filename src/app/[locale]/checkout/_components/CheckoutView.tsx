@@ -89,7 +89,7 @@ export function CheckoutView({
               canPay={agreed && ready}
               pending={pending}
               onToggleAgree={() => setAgreed((v) => !v)}
-              onPay={() => pay(packageId, method)}
+              onPay={() => pay(pkg, method)}
             />
             <p className="mt-3.5 mr-1 ml-1 text-[12.5px] leading-[1.6] text-slate-300 [text-wrap:pretty]">
               {m.refundNote}
@@ -110,7 +110,7 @@ export function CheckoutView({
         total={formatPrice(pkg)}
         agreed={agreed && ready}
         pending={pending}
-        onPay={() => pay(packageId, method)}
+        onPay={() => pay(pkg, method)}
       />
     </>
   );

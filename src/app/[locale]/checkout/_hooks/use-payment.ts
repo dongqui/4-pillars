@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as PortOne from "@portone/browser-sdk/v2";
 import type { PaymentMethodId } from "../_lib/methods";
-import type { TicketPackageId } from "../_lib/pricing";
+import type { TicketPackage } from "../_lib/pricing";
 import type { OrderResponse } from "@/lib/payments/order";
 import { isUserCancel } from "@/lib/payments/cancel";
 import { useLocale } from "@/i18n/client";
@@ -45,15 +45,18 @@ export function usePayment(next: string) {
   const [error, setError] = useState<string | null>(null);
 
   const pay = useCallback(
-    async (packageId: TicketPackageId, method: PaymentMethodId) => {
+    async (pkg: Pick<TicketPackage, "id" | "currency">, method: PaymentMethodId) => {
       setStatus("pending");
       setError(null);
       try {
         const order = (await postJson(
           "/api/payments/orders",
-          { packageId, method, next },
+          // 통화는 화면이 보여 준 값을 그대로 싣는다 — 서버가 그 통화의 금액을 표에서 읽는다.
+          { packageId: pkg.id, currency: pkg.currency, method, next },
           failed,
         )) as OrderResponse;
+
+        if (order.provider !== "portone") throw new Error(failed);
 
         // 공통 값과 판별자를 나눈다 — 우리 OrderResponse 가 payMethod 로 갈라지는
         // 판별 유니온이라 이걸 좁혀서 쓴다. SDK 의 PaymentRequest 타입은
