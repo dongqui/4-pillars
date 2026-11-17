@@ -52,4 +52,12 @@ P4(언어별 LLM 파이프라인)가 `saju_interpretation_sections` 에 `locale`
 `ON CONFLICT (chart_key, section_key)` 를 깨뜨리는 문장이라 P4 머지 직전에 파일을 만들어 적용했다.
 `schema_migrations` 는 파일명으로 추적하므로 번호가 사이에 끼어도 적용된다(0033 과 같은 성질).
 
-**다음 번호는 0066 부터다.**
+### 0066~0068 은 P5 머지 직전에 적용한다
+
+P5(Paddle 결제)가 `purchases` 의 `currency`·`provider` 에 허용값 CHECK 와 NOT NULL 을 더한다
+(0066 통화 · 0067 제공자 · 0068 제공자 NOT NULL). 셋 다 추가형이다 — 운영 DB 의 기존 행과
+지금 main 의 코드가 쓰는 값(`KRW`·`portone`)이 전부 통과하고, 새 코드는 이 제약 없이도 동작한다.
+그래도 파일만 두고 적용은 머지 직전으로 미뤘다: 개발 DB 가 운영 DB 라 제약을 먼저 걸어 둘 이유가
+없고, 운영 순서("마이그레이션 → 푸시")에서 한 번에 지나가면 된다.
+
+**다음 번호는 0069 부터다.**
