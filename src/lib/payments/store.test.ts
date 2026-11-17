@@ -141,6 +141,13 @@ describe("markPurchaseFailed", () => {
     expect(calls[0].sql).toContain("status = 'failed'");
     expect(calls[0].sql).toContain("status = 'pending'");
   });
+
+  it("이번 호출이 행을 내렸는지 돌려준다 — 확정이 처음 한 번만 운영자에게 알리는 근거다", async () => {
+    const first = fakeClient([{ id: 9 }]);
+    expect(await markPurchaseFailed("saju-abc", first.client)).toBe(true);
+    const again = fakeClient([]);
+    expect(await markPurchaseFailed("saju-abc", again.client)).toBe(false);
+  });
 });
 
 describe("findReceiptByPaymentId", () => {

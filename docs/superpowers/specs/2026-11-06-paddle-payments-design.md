@@ -48,12 +48,15 @@ en, zh                  USD                        paddle
 ### 주문 생성 `POST /api/payments/orders`
 
 요청: `{ packageId, currency, method?, next? }`. `method` 는 포트원일 때만 필요하다.
+`currency` 가 빠지고 `method` 만 있으면 원화로 본다 — 배포 전에 열어 둔 탭은 통화를 보내지 않는데,
+그 화면은 어느 언어든 원화와 결제수단 목록을 보여 주고 있었다. 둘 다 없으면 400.
 
 - **KRW(포트원)**: 지금과 같다. 응답에 `provider: "portone"` 판별자만 더한다.
 - **JPY·USD(Paddle)**:
   1. Paddle `POST /transactions` 로 거래를 만든다 — `currency_code` 고정, 품목 하나(수량 1),
-     카탈로그 없는 가격(`product_id` = env 의 상품, `unit_price`, `tax_mode: "internal"`, `name` = 그 언어의
-     `이용권 N장`), `custom_data: { userId }`.
+     카탈로그 없는 가격(`product_id` = env 의 상품, `unit_price`, `tax_mode: "internal"`,
+     `quantity: { minimum: 1, maximum: 1 }`, `name` = 그 언어의 `이용권 N장`), `custom_data: { userId }`.
+     수량을 1 로 묶는 이유: 기본 범위가 1~100 이라 결제창에서 수량을 올리면 금액이 주문과 달라진다.
   2. 응답의 거래 ID(`txn_…`)를 **`purchases.payment_id` 로 쓴다.** 대기 행 삽입은 지금처럼 한 문장이고
      `provider='paddle'`, `currency`, `amount`, `tickets` 를 박는다.
   3. 응답: `{ provider: "paddle", paymentId, clientToken, environment }`.
@@ -66,12 +69,15 @@ en, zh                  USD                        paddle
 ### 결제창
 
 - `@paddle/paddle-js` 로 Paddle.js 를 올리고 `Checkout.open({ transactionId, settings: { displayMode: "overlay", locale } })`.
+  합계를 바꿀 수 있는 입력은 닫는다(`showAddDiscounts: false`, `showAddTaxId: false`) — 쿠폰도 B2B 도 팔지 않는다.
 - 클라이언트 토큰과 환경은 주문 응답이 실어 보낸다. `NEXT_PUBLIC_` 을 쓰지 않는 판단(config.ts 주석)을 잇는다.
 - 모바일도 오버레이라 페이지를 떠나지 않는다. `/api/payments/return` 은 포트원 전용으로 그대로다.
 - 이벤트: `checkout.completed` → 완료 API → 완료 화면. `checkout.closed` → 문구 없이 버튼만 되살린다
   (포트원의 사용자 취소와 같은 판단).
-- 완료 API 가 `not_paid`(아직 캡처 전 — 위챗페이처럼 늦게 잡히는 수단)면 2초 간격으로 몇 번 더 묻고,
-  그래도 아니면 "결제를 확인하는 중" 문구를 띄운다. 웹훅이 뒤이어 적립한다.
+- 결제창이 완료를 알린 뒤에는 **모르는 것을 실패로 띄우지 않는다.** 완료 API 가 `not_paid`(아직 캡처 전)든
+  5xx·401·네트워크 오류든 2초 간격으로 다섯 번까지 다시 묻고, 그래도 확정을 못 보면 "결제를 확인하는 중"
+  문구를 띄운다. 웹훅이 뒤이어 적립한다. 실패로 보는 것은 서버가 분명히 판정한
+  `amount_mismatch`·`currency_mismatch`·`not_found` 뿐이다.
 - 화면: Paddle 시장에서는 결제수단 목록 대신 "다음 단계의 Paddle 결제창에서 고른다" 는 안내 한 칸을 둔다.
   주문 내역 아래에 "Paddle 이 판매자" 고지를 둔다(Paddle 의 MoR 고지 요건).
 
@@ -88,6 +94,9 @@ en, zh                  USD                        paddle
   웹훅 본문의 금액은 읽지 않는다 — 포트원과 같이 **항상 제공자 API 로 다시 조회**한다.
 - 적립은 기존 `confirmPurchaseAndCredit` CTE 그대로다. `WHERE payment_id = $1 AND status = 'pending'` 이
   웹훅과 완료 API 의 경합을 가른다 — 이긴 쪽만 적립한다. **이벤트 ID 테이블을 만들지 않는다.**
+- **불일치 경보**: 결제는 됐는데 금액·통화가 주문과 다르면 행을 내리고 운영 메일(`[결제 불일치]`)을 보낸다.
+  돈은 잡혔는데 이용권은 없는 유일한 자리라 로그에만 두지 않는다. `markPurchaseFailed` 가 "이번에 내렸는가" 를
+  돌려주므로, 같은 결제의 웹훅이 다시 와도 메일은 한 번이다. 포트원 결제에도 같이 적용된다. 자동 환불은 하지 않는다.
 - `provider_txn_id` 에는 Paddle 도 거래 ID 를 다시 적는다(같은 값). 열의 뜻("제공자 콘솔에서 되짚는 ID")이 유지된다.
 
 ### Paddle 웹훅 `POST /api/payments/paddle/webhook`
@@ -113,7 +122,7 @@ en, zh                  USD                        paddle
 |---|---|---|
 | 제공자 호출 | `POST /payments/{id}/cancel` | `POST /adjustments` (`action: "refund"`) |
 | 전액 | `amount` 생략 | `type: "full"` |
-| 부분 | `amount` | `type: "partial"`, `items: [{ item_id, type: "partial", amount }]` — `item_id` 는 거래 조회의 `items[0].id` |
+| 부분 | `amount` | `type: "partial"`, `items: [{ item_id, type: "partial", amount }]` — `item_id` 는 거래 조회의 `details.line_items[0].id`(최상위 `items[]` 에는 ID 가 없다) |
 | 성공의 뜻 | 취소 끝 | 접수(`pending_approval`). 샌드박스는 10분마다 자동 승인 |
 | 사용자 화면 | "환불이 완료됐어요" | "환불을 접수했어요"(`pending: true`) |
 | 호출 실패 | `refund_failed_at` + 열린 티켓 + 메일 | 같다 |
@@ -122,6 +131,7 @@ en, zh                  USD                        paddle
   기존 실패 경로로 간다 — 운영자가 대시보드에서 마저 한다. 이 틈을 위한 재시도는 만들지 않는다.
 - **거절 웹훅**: `markRefundRejected(paymentId)` 가 `refund_failed_at IS NULL` 인 refunded 행에만 시각을 찍고
   그 행을 돌려준다. 행이 나왔을 때만 열린 티켓과 운영 메일을 만든다 — 웹훅이 다시 와도 티켓은 하나다.
+  티켓의 사유는 `기타` 로 채운다(`support_tickets` 는 환불 티켓의 사유가 NOT NULL 이다 — 0050).
   이용권은 되돌리지 않는다(운영자 판단).
 - 환불 설정 확인(`configured`)은 그 결제의 제공자 것을 본다.
 - 응답과 목록(`PurchaseOption`)에 `currency` 를 싣는다. 환불 탭은 금액을 **그 결제의 통화**로 찍는다.
@@ -137,8 +147,9 @@ en, zh                  USD                        paddle
 - `0067_purchases_provider_check.sql` — `CHECK (provider IN ('tosspayments','portone','paddle'))`
 - `0068_purchases_provider_not_null.sql` — `ALTER COLUMN provider SET NOT NULL`
 
-`tosspayments` 는 옛 행을 보존하려고 허용값에 남긴다. 앱의 `Provider` 타입에는 없다 — 그 행은 확정·환불
-경로에서 "모르는 제공자" 로 막다른 쪽에 접힌다(pending 은 failed 로 읽고, 환불 후보에서 빠진다).
+`tosspayments` 는 옛 행을 보존하려고 허용값에 남긴다. 앱의 `Provider` 타입에는 없다 — 그 행은 `provider: null`
+로 읽혀 확정·환불 경로에서 막다른 쪽에 접힌다(확정은 조회 없이 `not_paid` 로 물러나고 행은 그대로 두며,
+환불 후보에서 빠진다).
 
 적용은 **머지 직전**, 운영 순서는 "마이그레이션 → 푸시". 새 코드는 이 제약 없이도 동작한다.
 
@@ -194,6 +205,17 @@ en, zh                  USD                        paddle
   개발 DB 가 운영 DB 라 샌드박스 구매 행이 심사용 계정에 남는다 — 검증 뒤 환불로 닫는다.
 - `/ko/checkout` 은 서버 렌더 HTML 이 변경 전과 같은 문구·금액을 내는지 본다.
 
+### 샌드박스에서 꼭 확인할 것 (문서만 보고 쓴 부분)
+
+키 없이 구현해 Paddle API 를 실제로 부른 적이 없다. 2026-11-17 독립 리뷰가 짚은 미검증 지점이다.
+
+- `POST /transactions` 가 카탈로그 없는 가격의 `tax_mode`·`quantity` 를 받는지.
+- 거래 조회의 `details.totals.total` 이 세금 포함가(우리 `amount`)와 같은지 — 다르면 전부 불일치 경보로 간다.
+- 대시보드의 자동 통화 변환이 켜져 있어도 `currency_code` 를 못 박은 거래가 그 통화로 청구되는지.
+- 부분 환불의 `details.line_items[0].id`·`tax_mode: internal` 을 `POST /adjustments` 가 받는지.
+- 잘못된 토큰·미승인 도메인에서 Paddle.js 가 `checkout.closed` 없이 멈추는지(결제 버튼이 갇힌다).
+- 리다이렉트형 결제수단이 기본 결제 링크(`?_ptxn=`)로 돌아오는지 — 온다면 그 페이지에서 Paddle.js 를 올려야 한다.
+
 ## 10. 하지 않는 것
 
 - 알리페이·CNY 가격, 구독, 쿠폰.
@@ -201,3 +223,5 @@ en, zh                  USD                        paddle
 - 금액 불일치 결제의 자동 취소(기존 백로그 그대로).
 - 약관·환불정책 페이지의 다국어화(Paddle 운영 심사에 필요할 수 있다 — 후속).
 - 구매자 이메일을 Paddle 결제창에 미리 채우기.
+- 주문 생성의 속도 제한(주문마다 Paddle 초안 거래가 하나 생긴다 — 후속).
+- 환불 탭 정책 줄의 "장당 얼마" 를 결제 통화별로 가르기(지금은 화면 언어의 시장 통화 — 줄마다의 금액은 결제 통화로 맞다).

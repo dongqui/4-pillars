@@ -129,13 +129,21 @@ export async function findReceiptByPaymentId(
   };
 }
 
-/** 금액·통화가 어긋났거나 제공자가 실패로 끝낸 주문을 내린다. */
+/**
+ * 금액·통화가 어긋났거나 제공자가 실패로 끝낸 주문을 내린다.
+ *
+ * 이번 호출이 행을 내렸으면 true. 이미 내려가 있었으면(또는 pending 이 아니면) false 다 —
+ * 확정은 이 값으로 "처음 발견했을 때만" 운영자에게 알린다. 같은 결제의 웹훅이 여러 번 와도
+ * 알림이 한 번인 이유가 이 `status = 'pending'` 조건이다.
+ */
 export async function markPurchaseFailed(
   paymentId: string,
   client: SqlClient = sql,
-): Promise<void> {
-  await client`
+): Promise<boolean> {
+  const rows = await client`
     UPDATE purchases SET status = 'failed'
      WHERE payment_id = ${paymentId} AND status = 'pending'
+    RETURNING id
   `;
+  return rows.length > 0;
 }

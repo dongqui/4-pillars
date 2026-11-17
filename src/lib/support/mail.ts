@@ -91,3 +91,38 @@ export function composeSupportMail(i: SupportMailInput): SupportMail {
 
   return { subject, text: lines.join("\n"), replyTo: i.email };
 }
+
+export interface MismatchMailInput {
+  kind: "amount_mismatch" | "currency_mismatch";
+  paymentId: string;
+  userId: string;
+  provider: Provider;
+  /** 통화 표기까지 끝난 문자열. 주문이 기대한 값과 제공자가 말한 값. */
+  expected: string;
+  actual: string;
+}
+
+const PROVIDER_NAME: Record<Provider, string> = { portone: "포트원", paddle: "Paddle" };
+
+/**
+ * 결제는 됐는데 주문과 금액·통화가 맞지 않을 때의 운영 메일. 문의 티켓이 아니라 경보다 —
+ * 돈은 제공자에게 잡혀 있고 이용권은 적립되지 않았으며, 사용자는 화면에서 "결제 실패" 를 봤다.
+ */
+export function composeMismatchMail(i: MismatchMailInput): SupportMail {
+  const what = i.kind === "currency_mismatch" ? "통화" : "금액";
+  const name = PROVIDER_NAME[i.provider];
+  return {
+    subject: `[결제 불일치] ${what} — ${i.paymentId}`,
+    text: [
+      `결제는 완료됐는데 주문과 ${what}이(가) 다릅니다. 이용권은 적립하지 않았고 행은 failed 로 내렸습니다.`,
+      "",
+      `결제 ID: ${i.paymentId} (${name})`,
+      `사용자 ${i.userId}`,
+      `주문: ${i.expected}`,
+      `결제: ${i.actual}`,
+      "",
+      `⚠️ 돈은 ${name}에 잡혀 있다. 콘솔에서 환불하거나, 맞는 결제라면 수기로 적립할 것.`,
+    ].join("\n"),
+    replyTo: null,
+  };
+}

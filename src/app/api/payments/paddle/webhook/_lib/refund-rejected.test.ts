@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RejectedRefund } from "@/lib/payments/refund-store";
+import { REFUND_REASONS } from "@/lib/support/types";
 import { handleRefundRejected, type RefundRejectedDeps } from "./refund-rejected";
 
 const NOW = new Date("2026-11-17T09:00:00.000Z");
@@ -66,6 +67,12 @@ describe("handleRefundRejected", () => {
         status: "open",
       }),
     );
+    // support_tickets 의 CHECK: kind='refund' 면 purchase_id 와 refund_reason 이 둘 다 NOT NULL 이다.
+    // 사유를 비우면 INSERT 가 던져 티켓이 영영 안 생긴다(가짜 insertTicket 은 그걸 모른다).
+    const inserted = vi.mocked(d.insertTicket).mock.calls[0][0];
+    expect(inserted.purchaseId).not.toBeNull();
+    expect(inserted.refundReason).not.toBeNull();
+    expect(REFUND_REASONS).toContain(inserted.refundReason);
     const ticket = vi.mocked(d.insertTicket).mock.calls[0][0];
     expect(ticket.adminNote).toContain("adj_01");
     expect(ticket.adminNote).toContain("Paddle 환불 거절");

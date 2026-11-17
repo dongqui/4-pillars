@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeSupportMail, type SupportMailInput } from "./mail";
+import { composeMismatchMail, composeSupportMail, type SupportMailInput } from "./mail";
 
 const base: SupportMailInput = {
   ticketId: "42",
@@ -97,5 +97,39 @@ describe("composeSupportMail", () => {
     expect(text).toContain("Paddle");
     expect(text).toContain("대시보드");
     expect(text).not.toContain("포트원");
+  });
+});
+
+describe("composeMismatchMail", () => {
+  const input = {
+    kind: "amount_mismatch" as const,
+    paymentId: "txn_01abc",
+    userId: "7",
+    provider: "paddle" as const,
+    expected: "$4.50",
+    actual: "$9.00",
+  };
+
+  it("제목에 무엇이 어긋났는지와 결제 ID 를 적는다", () => {
+    expect(composeMismatchMail(input).subject).toBe("[결제 불일치] 금액 — txn_01abc");
+    expect(composeMismatchMail({ ...input, kind: "currency_mismatch" }).subject).toContain("통화");
+  });
+
+  it("주문이 기대한 값과 실제 결제 값, 사용자, 제공자를 적는다", () => {
+    const { text } = composeMismatchMail(input);
+    expect(text).toContain("주문: $4.50");
+    expect(text).toContain("결제: $9.00");
+    expect(text).toContain("사용자 7");
+    expect(text).toContain("Paddle");
+  });
+
+  it("돈이 잡혀 있다는 것과 할 일을 적는다", () => {
+    const { text } = composeMismatchMail({ ...input, provider: "portone" });
+    expect(text).toContain("포트원에 잡혀 있다");
+    expect(text).toContain("환불");
+  });
+
+  it("답장할 사용자 주소를 싣지 않는다 — 문의가 아니라 경보다", () => {
+    expect(composeMismatchMail(input).replyTo).toBeNull();
   });
 });

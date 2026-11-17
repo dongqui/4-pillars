@@ -303,3 +303,31 @@ export function handleRefundRejected(transactionId: string, adjustmentId: string
 - [ ] **Step 2:** `saju-dev` 를 띄우고 curl 로 `/api/auth/review-login` 세션을 얻어 `/ko/checkout`·`/ja/checkout`·`/en/checkout`·`/zh/checkout` 서버 렌더 HTML 을 본다 — ko 는 `₩5,000`·결제수단 목록, ja 는 `¥700`, en·zh 는 `$4.50` 과 준비 중 잠금(키 없음).
 - [ ] **Step 3:** 키가 있으면 샌드박스 결제·서명 웹훅 경합·환불(스펙 §9). 없으면 하지 못한 것으로 보고한다.
 - [ ] **Step 4:** 공유 노트 폴더에 인계 노트(`p5-paddle-payments.md`).
+
+---
+
+## 실행 기록 (2026-11-17)
+
+이 세션에서 직접(Native) Task 1~9 를 실행했다. Task 10 은 Step 1·2·4 까지 — Step 3(샌드박스 결제)은 키가 없어 하지 못했다.
+
+계획과 달라진 것:
+
+- `PendingOrder`·`RefundablePurchase` 의 `currency`·`provider` 는 `| null` 이다. 모르는 값을 status 로 접지 않고
+  null 로 두고, 확정은 조회 없이 `not_paid` 로 물러난다(행은 그대로). `isRefundable` 이 `provider: null` 도 막는다.
+- checkout 사전의 `methods.currency` 는 그대로 두고 `paddle.currency(code)` 를 새로 뒀다.
+- 환불 거절 처리는 `src/app/api/payments/paddle/webhook/_lib/refund-rejected.ts` 에 있다.
+- `toPurchaseOption` 은 통화를 모르는 행에 null 을 돌려준다.
+- 한글 검사: `confirm.ts` 의 로그는 한 줄로 고쳐 허용 목록 없이 통과시켰다. 허용 목록에는 `portone.ts`·`paddle.ts`·
+  `refund-rejected.ts` 를 파일 단위로 적었다.
+
+독립 리뷰(브랜치 전체) 뒤에 고친 것:
+
+- 부분 환불의 품목 ID 를 `details.line_items[0].id` 에서 읽는다(최상위 `items[]` 에는 없다 — 문서로 확인).
+- 거래의 수량을 1 로 묶고, 결제창의 할인 코드·세금 번호 입력을 닫았다.
+- 환불 거절 티켓에 사유(`기타`)를 채웠다 — 비우면 0050 의 CHECK 에 걸려 티켓이 생기지 않는다.
+- 결제창 완료 뒤의 5xx·401·네트워크 오류를 실패가 아니라 "확인 중" 으로 본다.
+- `Checkout.open` 의 동기 예외를 잡는다.
+- 통화 없이 결제수단만 온 주문 요청(배포 전에 열어 둔 탭)을 원화로 받는다.
+- 금액·통화 불일치 결제를 운영 메일로 알린다(`ConfirmDeps.reportMismatch`, `markFailed` 는 boolean).
+
+남은 것은 스펙 §9 "샌드박스에서 꼭 확인할 것" 과 §10 에 있다.

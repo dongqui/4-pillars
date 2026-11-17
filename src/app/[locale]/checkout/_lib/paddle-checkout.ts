@@ -51,10 +51,23 @@ export async function openPaddleCheckout(
         return;
       }
       paddle = instance;
-      instance.Checkout.open({
-        transactionId: order.paymentId,
-        settings: { displayMode: "overlay", locale },
-      });
+      try {
+        instance.Checkout.open({
+          transactionId: order.paymentId,
+          settings: {
+            displayMode: "overlay",
+            locale,
+            // 결제창 안에서 합계를 바꿀 수 있는 입력을 닫는다. 할인 코드나 사업자 세금 번호로 합계가
+            // 달라지면 돈은 잡히는데 우리 확정은 금액 불일치로 행을 내린다 — 쿠폰도 B2B 도 팔지 않는다.
+            showAddDiscounts: false,
+            showAddTaxId: false,
+          },
+        });
+      } catch (e) {
+        // open 이 동기적으로 던지면 아래 reject 인자로는 잡히지 않는다(그건 로더의 거절만 받는다).
+        // 여기서 잡지 않으면 이 Promise 가 영영 끝나지 않아 결제 버튼이 "결제 중" 에 갇힌다.
+        reject(e);
+      }
     }, reject);
   });
 }

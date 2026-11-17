@@ -308,7 +308,6 @@ describe("handleCreateOrder — 공통", () => {
       null,
       {},
       { packageId: "t5" },
-      { packageId: "t5", method: "card" },
       { packageId: "t99", currency: "KRW", method: "card" },
       { packageId: "t5", currency: "KRW", method: "paypal" },
       { packageId: "t5", currency: "EUR" },
@@ -316,6 +315,29 @@ describe("handleCreateOrder — 공통", () => {
     ]) {
       expect((await handleCreateOrder(bad, d)).status).toBe(400);
     }
+  });
+
+  // 배포 전에 열어 둔 탭은 통화를 보내지 않는다. 그 화면은 어느 언어든 원화와 결제수단 목록을 보여 주고 있었다.
+  it("통화 없이 결제수단만 온 요청은 원화로 받는다 — 옛 화면이 보여 준 값이다", async () => {
+    const createPending = vi.fn(async () => {});
+    const createPaddleTransaction = vi.fn(async () => ({ id: "txn_01abc" }));
+    for (const locale of ["ko", "ja", "en"] as const) {
+      const r = await handleCreateOrder(
+        { packageId: "t5", method: "card" },
+        deps({ locale, createPending, createPaddleTransaction }),
+      );
+      expect(r.status).toBe(200);
+      expect(r.body).toMatchObject({ provider: "portone", totalAmount: 5000, currency: "CURRENCY_KRW" });
+    }
+    expect(createPaddleTransaction).not.toHaveBeenCalled();
+    expect(createPending).toHaveBeenCalledWith(expect.objectContaining({ currency: "KRW", amount: 5000 }));
+  });
+
+  it("통화도 결제수단도 없으면 400 — 무엇을 보여 줬는지 알 수 없다", async () => {
+    const createPending = vi.fn(async () => {});
+    const r = await handleCreateOrder({ packageId: "t5" }, deps({ createPending }));
+    expect(r.status).toBe(400);
+    expect(createPending).not.toHaveBeenCalled();
   });
 
   it("금액을 실어 보내도 무시한다 — 가격은 서버 표에서만 온다", async () => {

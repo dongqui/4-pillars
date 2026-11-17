@@ -1,3 +1,4 @@
+import type { Currency } from "./currency";
 import type { PaymentLookup } from "./lookup";
 import type { Provider } from "./market";
 import type { PendingOrder } from "./store";
@@ -7,6 +8,21 @@ export type ConfirmFailure = "not_found" | "not_paid" | "amount_mismatch" | "cur
 export type ConfirmResult =
   | { ok: true; kind: "confirmed" | "already" }
   | { ok: false; kind: ConfirmFailure };
+
+/**
+ * 결제는 됐는데 주문과 맞지 않는다. 돈은 제공자에게 잡혀 있고 이용권은 적립되지 않았다 —
+ * 사람이 환불하거나 수기로 적립해야 한다.
+ */
+export interface MismatchReport {
+  kind: "amount_mismatch" | "currency_mismatch";
+  paymentId: string;
+  userId: string;
+  provider: Provider;
+  /** 주문 행이 기대한 값. */
+  expected: { amount: number; currency: Currency };
+  /** 제공자가 말한 값. 통화는 닫힌 집합 밖일 수 있어 문자열 그대로다. */
+  actual: { amount: number; currency: string };
+}
 
 export interface ConfirmDeps {
   findOrder(paymentId: string): Promise<PendingOrder | null>;
@@ -23,7 +39,13 @@ export interface ConfirmDeps {
    * 이 함수가 true 를 돌려줬다는 것은 적립까지 끝났다는 뜻이다.
    */
   markPaid(a: { paymentId: string; transactionId: string | null }): Promise<boolean>;
-  markFailed(paymentId: string): Promise<void>;
+  /** 이번 호출이 행을 내렸으면 true. 이미 내려가 있었으면 false (store.ts 의 markPurchaseFailed). */
+  markFailed(paymentId: string): Promise<boolean>;
+  /**
+   * 불일치를 운영자에게 알린다. 행을 처음 내린 호출에서만 불린다 — 같은 결제의 웹훅이 다시 와도
+   * 알림은 한 번이다. 던져도 확정 결과는 바뀌지 않는다(여기서 삼키고 로그만 남긴다).
+   */
+  reportMismatch(r: MismatchReport): Promise<void>;
 }
 
 /**
@@ -55,7 +77,31 @@ export async function confirmPayment(
 
   // 여기서 던지는 예외는 삼키지 않는다. 일시 장애를 "미결제"로 접으면 돈은 받고
   // 이용권은 안 들어온 채 조용히 끝난다 — 호출자가 5xx 로 올려 재시도를 유도해야 한다.
-  const payment = await d.lookupPayment({ paymentId, provider: order.provider });
+  const { provider, currency } = order;
+  const payment = await d.lookupPayment({ paymentId, provider });
+
+  /**
+   * 불일치한 주문을 내리고, 이번에 처음 내렸으면 운영자에게 알린다.
+   *
+   * 이 경로는 "돈은 잡혔는데 이용권은 없는" 유일한 자리다. 로그에만 남기면 사용자가 문의하기 전까지
+   * 아무도 모른다 — 특히 Paddle 은 결제창 안에서 합계가 달라질 여지가 포트원보다 넓다.
+   */
+  const failMismatch = async (kind: MismatchReport["kind"]): Promise<void> => {
+    const first = await d.markFailed(paymentId);
+    if (!first) return;
+    try {
+      await d.reportMismatch({
+        kind,
+        paymentId,
+        userId: order.userId,
+        provider,
+        expected: { amount: order.amount, currency },
+        actual: { amount: payment.total, currency: payment.currency },
+      });
+    } catch (e) {
+      console.error("[confirmPayment] mismatch report failed", paymentId, e);
+    }
+  };
 
   if (payment.state === "dead") {
     await d.markFailed(paymentId);
@@ -66,19 +112,19 @@ export async function confirmPayment(
   if (payment.state === "waiting") return { ok: false, kind: "not_paid" };
 
   // 통화를 금액보다 먼저 본다 — 통화가 다르면 금액의 숫자는 견줄 수 없다(700엔 ≠ 7달러).
-  if (payment.currency !== order.currency) {
+  if (payment.currency !== currency) {
     // 한 줄로 둔다 — 한글 검사(no-hangul-in-ui)는 console 이 시작하는 줄만 벗긴다.
     console.error(`[confirmPayment] 통화 불일치 paymentId=${paymentId} 주문=${order.currency} 결제=${payment.currency}`);
-    await d.markFailed(paymentId);
+    await failMismatch("currency_mismatch");
     return { ok: false, kind: "currency_mismatch" };
   }
 
-  // 돈은 받았는데 금액이 다른 상태다. 자동 취소는 하지 않는다 — 취소 API 연동은
-  // 이 작업 범위 밖이라 백로그에 있다. 행을 내리고 로그로 남긴다.
+  // 돈은 받았는데 금액이 다른 상태다. 자동 취소는 하지 않는다 — 왜 어긋났는지에 따라 할 일이
+  // 달라 사람이 본다. 행을 내리고 운영자에게 알린다.
   if (payment.total !== order.amount) {
     // 한 줄로 둔다 — 위와 같은 이유.
     console.error(`[confirmPayment] 금액 불일치 paymentId=${paymentId} 주문=${order.amount} 결제=${payment.total}`);
-    await d.markFailed(paymentId);
+    await failMismatch("amount_mismatch");
     return { ok: false, kind: "amount_mismatch" };
   }
 

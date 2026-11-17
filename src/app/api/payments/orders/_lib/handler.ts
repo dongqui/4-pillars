@@ -31,11 +31,15 @@ export type { OrderResponse };
 // 다른 언어면 쿠키와 화면이 갈라져 "본 가격 ≠ 청구 가격" 이 된다. 브라우저가 고를 수 있는 것은
 // 닫힌 집합 안의 통화뿐이고, 그 통화의 금액은 여전히 서버 표에서 읽는다.
 //
+// currency 가 빠져도 method 가 있으면 원화로 본다 — 배포 전에 열어 둔 탭은 통화를 보내지 않는데,
+// 그 화면은 어느 언어든 원화 가격과 결제수단 목록을 보여 주고 있었다. 결제수단을 고르는 화면은
+// 원화 화면뿐이므로(Paddle 화면에는 method 가 없다) 이 추론이 본 가격과 어긋날 일이 없다.
+//
 // method 는 포트원(원화)일 때만 필요하다. Paddle 은 결제창이 수단을 고른다.
 // next 는 문자열로 받되 값은 믿지 않는다 (safeNextPath).
 const createOrderSchema = z.object({
   packageId: z.enum(TICKET_PACKAGE_IDS),
-  currency: z.enum(CURRENCIES),
+  currency: z.enum(CURRENCIES).optional(),
   method: z.enum(PAYMENT_METHOD_IDS).optional(),
   next: z.string().optional(),
 });
@@ -110,7 +114,10 @@ export async function handleCreateOrder(
   if (d.userId === null) return { status: 401, body: { error: "unauthenticated" } };
   const userId = d.userId;
 
-  const pkg = getPackage(parsed.data.packageId, parsed.data.currency);
+  const currency = parsed.data.currency ?? (parsed.data.method !== undefined ? "KRW" : null);
+  if (currency === null) return BAD_REQUEST;
+
+  const pkg = getPackage(parsed.data.packageId, currency);
   const provider = providerFor(pkg.currency);
 
   let created: Created;

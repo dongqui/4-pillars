@@ -25,10 +25,18 @@ const transactionSchema = z.object({
   id: z.string().min(1),
   status: z.enum(["draft", "ready", "billed", "paid", "completed", "canceled", "past_due"]),
   currency_code: z.string(),
-  /** 금액은 통화 최소 단위의 문자열이다("450" = $4.50). 초안에는 합계가 없을 수 있다. */
-  details: z.object({ totals: z.object({ total: z.string() }) }).nullish(),
-  /** 부분 환불이 품목 ID(txnitm_…)를 요구한다. 우리 거래는 품목이 늘 하나다. */
-  items: z.array(z.object({ id: z.string().nullish() })).default([]),
+  /**
+   * 금액은 통화 최소 단위의 문자열이다("450" = $4.50). 초안에는 합계가 없을 수 있다.
+   *
+   * line_items[].id 가 부분 환불이 요구하는 품목 ID(txnitm_…)다. 최상위 items[] 에는 이 ID 가
+   * 없다 — 거기는 가격·수량뿐이다(Paddle 문서 "Create a transaction adjustment"). 우리 거래는 품목이 늘 하나다.
+   */
+  details: z
+    .object({
+      totals: z.object({ total: z.string() }),
+      line_items: z.array(z.object({ id: z.string().nullish() })).default([]),
+    })
+    .nullish(),
 });
 
 export type PaddleTransaction = z.infer<typeof transactionSchema>;
@@ -95,6 +103,10 @@ async function call(path: string, init: { method: "GET" | "POST"; body?: unknown
  * tax_mode: internal 은 "이 금액이 세금 포함가" 라는 뜻이다 — 세금은 Paddle 이 그 안에서 떼고,
  * 구매자가 내는 돈은 화면의 숫자 그대로다.
  *
+ * 수량을 1 로 묶는다(quantity.minimum = maximum = 1). 묶지 않으면 Paddle 의 기본 범위가 1~100 이라
+ * 결제창에 수량 조절이 생길 수 있고, 구매자가 2 로 올리면 돈은 두 배로 잡히는데 우리 확정은
+ * 금액 불일치로 행을 내린다.
+ *
  * custom_data.userId 는 대시보드에서 사람이 되짚으라고 남긴다. 확정은 이 값을 읽지 않는다 —
  * 거래 ID 가 곧 우리 주문 ID 라 매핑이 필요 없다.
  */
@@ -119,6 +131,7 @@ export async function createTransaction(
               description: a.name,
               tax_mode: "internal",
               unit_price: { amount: String(a.amount), currency_code: a.currency },
+              quantity: { minimum: 1, maximum: 1 },
             },
           },
         ],
@@ -188,7 +201,7 @@ export async function lookupPaddle(id: string, o: Opts = {}): Promise<PaymentLoo
  * (샌드박스는 10분마다 자동 승인). 그래서 2xx 면 응답의 status 를 보지 않고 끝낸다 —
  * 거절은 adjustment.updated 웹훅으로 온다.
  *
- * 부분 환불은 품목 ID 가 필요해 조회를 한 번 더 한다. tax_mode: internal 은 거래를 만들 때와
+ * 부분 환불은 품목 ID(details.line_items[].id)가 필요해 조회를 한 번 더 한다. tax_mode: internal 은 거래를 만들 때와
  * 같은 뜻이다 — 우리가 계산한 환불액이 세금 포함 금액이다.
  *
  * 거래가 completed 가 아니면(결제 직후 몇 초의 paid) Paddle 이 거절한다. 재시도하지 않는다 —
@@ -206,7 +219,7 @@ export async function refundTransaction(
     return;
   }
 
-  const itemId = (await getTransaction(id, o)).items[0]?.id;
+  const itemId = (await getTransaction(id, o)).details?.line_items[0]?.id;
   if (!itemId) throw new PaddleError(`Paddle 거래 ${id} 에 환불할 품목이 없습니다`, "no_items");
 
   await call(

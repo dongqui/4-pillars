@@ -4,6 +4,10 @@ import { purchaseLabel } from "@/lib/support/label";
 import { NO_NAME, composeSupportMail } from "@/lib/support/mail";
 import type { Mailer } from "@/lib/support/mailer";
 import type { NewSupportTicket } from "@/lib/support/store";
+import type { RefundReason } from "@/lib/support/types";
+
+/** 시스템이 올린 환불 티켓의 사유. REFUND_REASONS 의 값이어야 타입과 화면이 받는다. */
+const SYSTEM_REASON: RefundReason = "기타";
 
 export interface RefundRejectedDeps {
   now: Date;
@@ -53,7 +57,9 @@ export async function handleRefundRejected(
     targetRef: null,
     targetLabel,
     purchaseId: r.purchaseId,
-    refundReason: null,
+    // 사용자가 고른 사유가 아니라 시스템이 올린 티켓이다. 그래도 비울 수 없다 — support_tickets 는
+    // kind='refund' 면 refund_reason 이 NOT NULL 이어야 한다(0050 의 CHECK). 비우면 INSERT 가 던진다.
+    refundReason: SYSTEM_REASON,
     body: "",
     replyEmail: user?.email ?? null,
     status: "open",

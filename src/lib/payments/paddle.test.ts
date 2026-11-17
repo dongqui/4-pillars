@@ -19,8 +19,12 @@ const txn = (over: Record<string, unknown> = {}) => ({
     id: "txn_01abc",
     status: "completed",
     currency_code: "USD",
-    details: { totals: { total: "450", grand_total: "450", currency_code: "USD" } },
-    items: [{ id: "txnitm_01xyz", quantity: 1 }],
+    // 실제 응답의 모양이다: 품목 ID(txnitm_…)는 details.line_items 에 있고, 최상위 items 에는 없다.
+    details: {
+      totals: { total: "450", grand_total: "450", currency_code: "USD" },
+      line_items: [{ id: "txnitm_01xyz", price_id: "pri_01", quantity: 1 }],
+    },
+    items: [{ price: { id: "pri_01" }, quantity: 1 }],
     ...over,
   },
 });
@@ -70,6 +74,8 @@ describe("createTransaction", () => {
             description: "チケット6枚",
             tax_mode: "internal",
             unit_price: { amount: "700", currency_code: "JPY" },
+            // 수량을 1 로 묶는다 — 결제창에서 수량을 올리면 금액이 주문과 달라진다.
+            quantity: { minimum: 1, maximum: 1 },
           },
         },
       ],
@@ -262,8 +268,26 @@ describe("refundTransaction", () => {
     expect((e as PaddleError).type).toBe("adjustment_transaction_invalid_status_for_refund");
   });
 
+  it("품목 ID 는 details.line_items 에서 읽는다 — 최상위 items 에는 ID 가 없다", async () => {
+    const { fetchImpl, calls } = fakeFetch(
+      {
+        body: txn({
+          details: { totals: { total: "450" }, line_items: [{ id: "txnitm_from_details" }] },
+          items: [{ id: "txnitm_wrong_place", quantity: 1 }],
+        }),
+      },
+      { body: { data: { id: "adj_01", status: "pending_approval" } }, status: 201 },
+    );
+    await refundTransaction("txn_01abc", { reason: "기타", amount: 300 }, { fetchImpl, env });
+    expect((calls[1].body as { items: { item_id: string }[] }).items[0].item_id).toBe(
+      "txnitm_from_details",
+    );
+  });
+
   it("부분 환불인데 거래에 품목이 없으면 조정을 만들지 않고 던진다", async () => {
-    const { fetchImpl, calls } = fakeFetch({ body: txn({ items: [] }) });
+    const { fetchImpl, calls } = fakeFetch({
+      body: txn({ details: { totals: { total: "450" }, line_items: [] } }),
+    });
     await expect(
       refundTransaction("txn_01abc", { reason: "기타", amount: 300 }, { fetchImpl, env }),
     ).rejects.toBeInstanceOf(PaddleError);

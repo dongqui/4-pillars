@@ -41,7 +41,8 @@ function deps(over: Partial<ConfirmDeps> = {}): ConfirmDeps {
     findOrder: vi.fn(async () => order),
     lookupPayment: vi.fn(async () => paid),
     markPaid: vi.fn(async () => true),
-    markFailed: vi.fn(async () => {}),
+    markFailed: vi.fn(async () => true),
+    reportMismatch: vi.fn(async () => {}),
     ...over,
   };
 }
@@ -209,5 +210,71 @@ describe("confirmPayment — 조회할 곳이 없는 옛 행", () => {
     expect(await confirmPayment("sajuabc", d)).toEqual({ ok: false, kind: "not_paid" });
     expect(d.lookupPayment).not.toHaveBeenCalled();
     expect(d.markPaid).not.toHaveBeenCalled();
+  });
+});
+
+// 돈은 잡혔는데 이용권은 없는 유일한 자리다. 로그에만 남으면 사용자가 문의하기 전까지 아무도 모른다.
+describe("confirmPayment — 불일치를 운영자에게 알린다", () => {
+  it("금액이 다르면 주문이 기대한 값과 실제 결제 값을 알린다", async () => {
+    const d = deps({
+      findOrder: vi.fn(async () => jpyOrder),
+      lookupPayment: vi.fn(async () => ({ ...jpyPaid, total: 1400 })),
+    });
+    expect(await confirmPayment("txn_01abc", d)).toEqual({ ok: false, kind: "amount_mismatch" });
+    expect(d.reportMismatch).toHaveBeenCalledTimes(1);
+    expect(d.reportMismatch).toHaveBeenCalledWith({
+      kind: "amount_mismatch",
+      paymentId: "txn_01abc",
+      userId: "7",
+      provider: "paddle",
+      expected: { amount: 700, currency: "JPY" },
+      actual: { amount: 1400, currency: "JPY" },
+    });
+  });
+
+  it("통화가 다르면 통화 불일치로 알린다", async () => {
+    const d = deps({
+      findOrder: vi.fn(async () => jpyOrder),
+      lookupPayment: vi.fn(async () => ({ ...jpyPaid, currency: "USD" })),
+    });
+    await confirmPayment("txn_01abc", d);
+    expect(d.reportMismatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "currency_mismatch",
+        expected: { amount: 700, currency: "JPY" },
+        actual: { amount: 700, currency: "USD" },
+      }),
+    );
+  });
+
+  // paid 와 completed 웹훅, 완료 API 가 같은 결제를 연달아 본다. 알림은 행을 처음 내린 한 번뿐이다.
+  it("이미 내려간 주문이면 다시 알리지 않는다", async () => {
+    const d = deps({
+      lookupPayment: vi.fn(async () => ({ ...paid, total: 100 })),
+      markFailed: vi.fn(async () => false),
+    });
+    expect(await confirmPayment("sajuabc", d)).toEqual({ ok: false, kind: "amount_mismatch" });
+    expect(d.reportMismatch).not.toHaveBeenCalled();
+  });
+
+  it("알림이 던져도 결과는 그대로다 — 메일 장애가 확정 응답을 500 으로 바꾸지 않는다", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const d = deps({
+      lookupPayment: vi.fn(async () => ({ ...paid, total: 100 })),
+      reportMismatch: vi.fn(async () => {
+        throw new Error("smtp");
+      }),
+    });
+    expect(await confirmPayment("sajuabc", d)).toEqual({ ok: false, kind: "amount_mismatch" });
+    expect(d.markFailed).toHaveBeenCalledWith("sajuabc");
+    errorSpy.mockRestore();
+  });
+
+  it("정상 결제·결제 전·죽은 결제는 알리지 않는다", async () => {
+    for (const lookup of [paid, { ...paid, state: "waiting" as const }, { ...paid, state: "dead" as const }]) {
+      const d = deps({ lookupPayment: vi.fn(async () => lookup) });
+      await confirmPayment("sajuabc", d);
+      expect(d.reportMismatch).not.toHaveBeenCalled();
+    }
   });
 });
