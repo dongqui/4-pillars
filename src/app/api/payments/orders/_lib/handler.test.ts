@@ -29,6 +29,8 @@ describe("handleCreateOrder", () => {
       product: "t5",
       amount: 5000,
       tickets: 6,
+      currency: "KRW",
+      provider: "portone",
     });
   });
 

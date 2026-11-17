@@ -1,4 +1,6 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { parseCurrency, type Currency } from "./currency";
+import { parseProvider, type Provider } from "./market";
 
 const sql = neonSql as unknown as SqlClient;
 
@@ -11,8 +13,12 @@ const STATUSES: readonly string[] = ["pending", "paid", "refunded", "failed"];
 export interface PendingOrder {
   paymentId: string;
   userId: string;
-  /** 주문 생성 시점에 서버가 박아 둔 청구 금액. 포트원 조회 결과와 대조하는 기준이다. */
+  /** 주문 생성 시점에 서버가 박아 둔 청구 금액(통화 최소 단위). 제공자 조회 결과와 대조하는 기준이다. */
   amount: number;
+  /** amount 의 단위이자 대조 기준. 모르는 값(닫힌 집합 밖)은 null — 확정이 물러난다. */
+  currency: Currency | null;
+  /** 어디에 조회할지. 옛 tosspayments 행처럼 지금 조회할 곳이 없으면 null. */
+  provider: Provider | null;
   status: PurchaseStatus;
 }
 
@@ -30,6 +36,10 @@ export function toPendingOrder(r: Record<string, unknown>): PendingOrder {
     paymentId: String(r.payment_id),
     userId: String(r.user_id),
     amount: Number(r.amount),
+    // 기본값으로 채우지 않는다 — 모르는 통화를 KRW 로 읽으면 금액의 단위가 바뀌고,
+    // 모르는 제공자를 포트원으로 읽으면 엉뚱한 곳에 조회한다.
+    currency: parseCurrency(r.currency),
+    provider: parseProvider(r.provider),
     // 모르는 값을 pending 으로 두면 확정 로직이 재확정을 시도한다. 막다른 쪽으로 접는다.
     status: (STATUSES.includes(status) ? status : "failed") as PurchaseStatus,
   };
@@ -44,9 +54,20 @@ export function toPendingOrder(r: Record<string, unknown>): PendingOrder {
  *
  * product·amount·tickets 를 호출자가 넘기는 이유: 가격표를 아는 곳은 주문 생성
  * 핸들러 하나여야 한다. 여기서 다시 읽으면 표를 아는 곳이 둘이 된다.
+ *
+ * 통화와 제공자도 같이 박는다 — 확정은 이 행의 통화·금액을 기준으로 대조하고,
+ * 이 행의 제공자에게 조회한다. 환불도 이 둘을 따라간다.
  */
 export async function createPendingPurchase(
-  input: { userId: string; paymentId: string; product: string; amount: number; tickets: number },
+  input: {
+    userId: string;
+    paymentId: string;
+    product: string;
+    amount: number;
+    tickets: number;
+    currency: Currency;
+    provider: Provider;
+  },
   client: SqlClient = sql,
 ): Promise<void> {
   await client`
@@ -54,7 +75,8 @@ export async function createPendingPurchase(
       user_id, product, amount, tickets, currency, status, provider, payment_id
     ) VALUES (
       ${input.userId}::bigint, ${input.product},
-      ${input.amount}, ${input.tickets}, 'KRW', 'pending', 'portone', ${input.paymentId}
+      ${input.amount}, ${input.tickets}, ${input.currency}, 'pending', ${input.provider},
+      ${input.paymentId}
     )
   `;
 }
@@ -64,7 +86,7 @@ export async function findOrderByPaymentId(
   client: SqlClient = sql,
 ): Promise<PendingOrder | null> {
   const rows = await client`
-    SELECT payment_id, user_id, amount, status
+    SELECT payment_id, user_id, amount, currency, provider, status
     FROM purchases WHERE payment_id = ${paymentId}
   `;
   const row = rows[0];
@@ -107,7 +129,7 @@ export async function findReceiptByPaymentId(
   };
 }
 
-/** 금액·통화가 어긋났거나 포트원이 실패로 끝낸 주문을 내린다. */
+/** 금액·통화가 어긋났거나 제공자가 실패로 끝낸 주문을 내린다. */
 export async function markPurchaseFailed(
   paymentId: string,
   client: SqlClient = sql,

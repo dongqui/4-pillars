@@ -11,6 +11,8 @@ import {
   getPackage,
 } from "@/lib/payments/pricing";
 import type { OrderResponse } from "@/lib/payments/order";
+import type { Currency } from "@/lib/payments/currency";
+import type { Provider } from "@/lib/payments/market";
 import { resolveDisplayName } from "@/lib/auth/display-name";
 import { safeNextPath } from "@/lib/nav/next-param";
 import type { Locale } from "@/i18n/locales";
@@ -44,6 +46,8 @@ export interface CreateOrderDeps {
     product: string;
     amount: number;
     tickets: number;
+    currency: Currency;
+    provider: Provider;
   }): Promise<void>;
   /** next 가 비었을 때 보낼 홈의 언어. 라우트가 proxy 의 x-locale 에서 읽는다. */
   locale: Locale;
@@ -107,6 +111,8 @@ export async function handleCreateOrder(
     product: pkg.id,
     amount: pkg.amount,
     tickets: creditedTickets(pkg),
+    currency: pkg.currency,
+    provider: "portone",
   });
 
   const next = safeNextPath(parsed.data.next, d.locale);
