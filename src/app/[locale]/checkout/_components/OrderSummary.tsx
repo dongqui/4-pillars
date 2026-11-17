@@ -4,11 +4,13 @@ import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
 import { t as common } from "@/i18n/messages/common";
 import { creditedTickets, formatPrice, type TicketPackage } from "../_lib/pricing";
+import type { Provider } from "@/lib/payments/market";
 import { LockGlyph } from "./LockGlyph";
 import { PayButton } from "./PayButton";
 
 export function OrderSummary({
   pkg,
+  provider,
   balance,
   agreed,
   canPay,
@@ -17,6 +19,8 @@ export function OrderSummary({
   onPay,
 }: {
   pkg: TicketPackage;
+  /** 어느 제공자의 결제창이 열리는지. 보안 문구와 판매자 고지가 이걸로 갈린다. */
+  provider: Provider;
   /** 충전 전 잔액. 충전 뒤 얼마가 되는지 보여 주려고 받는다. */
   balance: number;
   /** 체크박스가 그대로 반영하는 값. 결제수단이 0개여도 동의 자체는 눈에 보여야 한다. */
@@ -110,8 +114,14 @@ export function OrderSummary({
 
         <div className="mt-0.5 flex items-center justify-center gap-[7px] text-xs text-slate-300 sm:mt-3.5">
           <LockGlyph className="h-3 w-[11px] border-slate-300" />
-          {m.secure}
+          {provider === "paddle" ? m.securePaddle : m.secure}
         </div>
+        {provider === "paddle" && (
+          // Paddle 이 요구하는 고지다 — 판매자가 Paddle 이라는 사실을 결제 전에 알린다.
+          <p className="mt-2.5 mb-0 text-center text-[11.5px] leading-[1.55] text-slate-300 [text-wrap:pretty]">
+            {m.merchantOfRecord}
+          </p>
+        )}
       </div>
     </div>
   );

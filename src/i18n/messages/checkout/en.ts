@@ -25,6 +25,11 @@ export const en: typeof ko = {
     kakao: { name: "Kakao Pay", desc: "Pay quickly in KakaoTalk", logo: "pay" },
     toss: { name: "Toss Pay", desc: "Pay quickly in the Toss app", logo: "toss" },
   },
+  paddle: {
+    title: "Payment method",
+    desc: "You'll choose a card or another payment method in the Paddle checkout on the next step.",
+    currency: (code: string) => `Charged in ${code}`,
+  },
   summary: {
     title: "Order summary",
     bonus: "Bundle bonus",
@@ -41,11 +46,15 @@ export const en: typeof ko = {
     },
     payAmount: (amount: string) => `Pay ${amount}`,
     secure: "Secured by PortOne · NHN KCP",
+    securePaddle: "Secured by Paddle",
+    merchantOfRecord:
+      "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders.",
   },
   pay: {
     button: "Pay",
     pending: "Paying…",
     failed: "The payment couldn't go through",
+    confirming: "We're confirming your payment. Your tickets will be added shortly.",
   },
   done: {
     title: "Payment complete",

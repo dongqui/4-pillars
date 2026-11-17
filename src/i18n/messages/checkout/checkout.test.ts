@@ -17,4 +17,16 @@ describe("checkout 사전", () => {
   it("결제 버튼 금액 문구는 함수 값 — 통화 표기는 그대로 받는다", () => {
     expect(t("ko").summary.payAmount("₩5,000")).toBe("₩5,000 결제하기");
   });
+
+  it("판매자 고지는 어느 언어에서나 Paddle.com 과 Merchant of Record 를 그대로 적는다 — Paddle 이 요구하는 표기다", () => {
+    for (const locale of ["ko", "ja", "en", "zh"] as const) {
+      expect(t(locale).summary.merchantOfRecord).toContain("Paddle.com");
+      expect(t(locale).summary.merchantOfRecord).toContain("Merchant of Record");
+    }
+  });
+
+  it("Paddle 시장의 통화 안내는 통화 코드를 받아 적는다", () => {
+    expect(t("ja").paddle.currency("JPY")).toContain("JPY");
+    expect(t("en").paddle.currency("USD")).toBe("Charged in USD");
+  });
 });

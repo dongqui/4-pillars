@@ -22,6 +22,11 @@ export const ja: typeof ko = {
     kakao: { name: "Kakao Pay", desc: "カカオトークでかんたん決済", logo: "pay" },
     toss: { name: "Toss Pay", desc: "Tossアプリでかんたん決済", logo: "toss" },
   },
+  paddle: {
+    title: "お支払い方法",
+    desc: "カードなどのお支払い方法は、次の Paddle 決済画面で選べます。",
+    currency: (code: string) => `${code} 決済`,
+  },
   summary: {
     title: "ご注文内容",
     bonus: "セットボーナス",
@@ -38,11 +43,15 @@ export const ja: typeof ko = {
     },
     payAmount: (amount: string) => `${amount} を支払う`,
     secure: "PortOne セキュア決済 · NHN KCP",
+    securePaddle: "Paddle セキュア決済",
+    merchantOfRecord:
+      "ご注文はオンライン再販業者 Paddle.com が処理します。Paddle.com がすべてのご注文の販売者(Merchant of Record)です。",
   },
   pay: {
     button: "支払う",
     pending: "決済中…",
     failed: "決済を進められませんでした",
+    confirming: "決済を確認しています。まもなくチケットが追加されます。",
   },
   done: {
     title: "決済完了",
