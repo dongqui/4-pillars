@@ -1,3 +1,4 @@
+import type { Provider } from "@/lib/payments/market";
 import type { RefundReason, SupportKind } from "./types";
 
 /** 운영자 메일의 이름 폴백 — 메일은 한국어 고정이다. */
@@ -20,8 +21,11 @@ export interface SupportMailInput {
   targetLabel: string | null;
   paymentId: string | null;
   refundReason: RefundReason | null;
-  refundAmount?: number | null;
+  /** 통화 표기까지 끝난 환불액("3,000원"·"$5.50"). 메일은 금액의 단위를 모른다. */
+  refundAmountLabel?: string | null;
   refundFailed?: boolean;
+  /** 돈을 돌려준 곳. 완료·실패 안내 문구가 이걸로 갈린다. 빼면 포트원. */
+  provider?: Provider;
   body: string;
 }
 
@@ -29,6 +33,23 @@ const KIND_LABEL: Record<SupportKind, string> = {
   error: "오류 문의",
   feedback: "피드백",
   refund: "환불 요청",
+};
+
+/**
+ * 환불 메일의 제공자별 문구. 포트원은 취소가 그 자리에서 끝나지만 Paddle 은 접수만 되고
+ * 승인이 뒤따른다 — 같은 "완료" 로 적으면 운영자가 끝난 줄 안다.
+ */
+const REFUND_COPY: Record<Provider, { doneHead: string; done: string; failed: string }> = {
+  portone: {
+    doneHead: "[환불 완료]",
+    done: "포트원 취소 완료 — 조치 불필요",
+    failed: "⚠️ 포트원 취소 실패 — DB 는 refunded 다. 콘솔에서 수동 취소할 것.",
+  },
+  paddle: {
+    doneHead: "[환불 접수]",
+    done: "Paddle 환불 접수 — 승인은 Paddle 이 한다. 거절되면 [환불 실패] 메일이 따로 온다.",
+    failed: "⚠️ Paddle 환불 실패·거절 — DB 는 refunded 다. 대시보드에서 수동 환불하거나 이용권을 되돌릴 것.",
+  },
 };
 
 const KST = new Intl.DateTimeFormat("ko-KR", {
@@ -48,9 +69,10 @@ const KST = new Intl.DateTimeFormat("ko-KR", {
 export function composeSupportMail(i: SupportMailInput): SupportMail {
   // 자동 환불이 끝난 메일(환불액이 있고 실패가 아님)은 옛 "[환불 요청] 취소해 주세요" 메일과 제목이
   // 달라야 한다 — 같으면 운영자가 이미 끝난 건을 또 취소하려 든다. [환불 요청] 은 환불액이 없는 옛 경로에만 남는다.
-  const refundDone = i.kind === "refund" && !i.refundFailed && i.refundAmount != null;
+  const refundDone = i.kind === "refund" && !i.refundFailed && i.refundAmountLabel != null;
+  const copy = REFUND_COPY[i.provider ?? "portone"];
   const head =
-    i.kind === "refund" && i.refundFailed ? "[환불 실패]" : refundDone ? "[환불 완료]" : `[${KIND_LABEL[i.kind]}]`;
+    i.kind === "refund" && i.refundFailed ? "[환불 실패]" : refundDone ? copy.doneHead : `[${KIND_LABEL[i.kind]}]`;
   const subject = i.targetLabel ? `${head} ${i.targetLabel} — ${i.userName}` : `${head} ${i.userName}`;
 
   const lines = [
@@ -62,9 +84,9 @@ export function composeSupportMail(i: SupportMailInput): SupportMail {
   if (i.targetLabel) lines.push(`대상: ${i.targetLabel}`);
   if (i.paymentId) lines.push(`결제 ID: ${i.paymentId}`);
   if (i.refundReason) lines.push(`환불 사유: ${i.refundReason}`);
-  if (i.refundAmount != null) lines.push(`환불액: ${i.refundAmount.toLocaleString("ko-KR")}원`);
-  if (refundDone) lines.push("포트원 취소 완료 — 조치 불필요");
-  if (i.refundFailed) lines.push("⚠️ 포트원 취소 실패 — DB 는 refunded 다. 콘솔에서 수동 취소할 것.");
+  if (i.refundAmountLabel != null) lines.push(`환불액: ${i.refundAmountLabel}`);
+  if (refundDone) lines.push(copy.done);
+  if (i.refundFailed) lines.push(copy.failed);
   lines.push("", "─ 내용 ─", i.body.trim() === "" ? "(내용 없음)" : i.body);
 
   return { subject, text: lines.join("\n"), replyTo: i.email };

@@ -67,9 +67,8 @@ export async function confirmPayment(
 
   // 통화를 금액보다 먼저 본다 — 통화가 다르면 금액의 숫자는 견줄 수 없다(700엔 ≠ 7달러).
   if (payment.currency !== order.currency) {
-    console.error(
-      `[confirmPayment] 통화 불일치 paymentId=${paymentId} 주문=${order.currency} 결제=${payment.currency}`,
-    );
+    // 한 줄로 둔다 — 한글 검사(no-hangul-in-ui)는 console 이 시작하는 줄만 벗긴다.
+    console.error(`[confirmPayment] 통화 불일치 paymentId=${paymentId} 주문=${order.currency} 결제=${payment.currency}`);
     await d.markFailed(paymentId);
     return { ok: false, kind: "currency_mismatch" };
   }
@@ -77,9 +76,8 @@ export async function confirmPayment(
   // 돈은 받았는데 금액이 다른 상태다. 자동 취소는 하지 않는다 — 취소 API 연동은
   // 이 작업 범위 밖이라 백로그에 있다. 행을 내리고 로그로 남긴다.
   if (payment.total !== order.amount) {
-    console.error(
-      `[confirmPayment] 금액 불일치 paymentId=${paymentId} 주문=${order.amount} 결제=${payment.total}`,
-    );
+    // 한 줄로 둔다 — 위와 같은 이유.
+    console.error(`[confirmPayment] 금액 불일치 paymentId=${paymentId} 주문=${order.amount} 결제=${payment.total}`);
     await d.markFailed(paymentId);
     return { ok: false, kind: "amount_mismatch" };
   }

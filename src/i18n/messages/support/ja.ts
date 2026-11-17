@@ -35,9 +35,9 @@ export const ja: typeof ko = {
   },
   refundReasons: ["誤って決済した", "結果が表示されない", "内容が期待と違った", "その他"],
   refund: {
-    policy: [
+    policy: (unit: string): readonly [string, string] => [
       "決済日から7日以内で、未使用のチケットのみ返金できます。",
-      "使った枚数は1枚1,000ウォンで計算し、ボーナス分は返金されません。",
+      `使った枚数は1枚${unit}で計算し、ボーナス分は返金されません。`,
     ],
     reason: "返金の理由",
     button: (amount: string | null) => (amount === null ? "返金を受ける" : `${amount} の返金を受ける`),

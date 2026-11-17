@@ -35,9 +35,9 @@ export const en: typeof ko = {
   },
   refundReasons: ["Paid by mistake", "No result came back", "Not what I expected", "Other"],
   refund: {
-    policy: [
+    policy: (unit: string): readonly [string, string] => [
       "Only unused tickets within 7 days of purchase can be refunded.",
-      "Used tickets are counted at 1,000 KRW each, and bonus tickets aren't refunded.",
+      `Used tickets are counted at ${unit} each, and bonus tickets aren't refunded.`,
     ],
     reason: "Reason",
     button: (amount: string | null) => (amount === null ? "Get a refund" : `Refund ${amount}`),

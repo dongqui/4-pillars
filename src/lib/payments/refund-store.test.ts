@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import type { SqlClient } from "@/lib/db";
-import { executeRefund, findRefundCandidate, markRefundFailed, toRefundCandidate } from "./refund-store";
+import {
+  executeRefund,
+  findRefundCandidate,
+  markRefundFailed,
+  markRefundRejected,
+  toRefundCandidate,
+} from "./refund-store";
 
 function fakeClient(...responses: Record<string, unknown>[][]) {
   const calls: { sql: string; values: unknown[] }[] = [];
@@ -18,13 +24,30 @@ describe("toRefundCandidate", () => {
   it("행을 숫자·Date 로 접는다 — bigint 는 문자열, timestamptz 는 Date", () => {
     expect(
       toRefundCandidate({
-        id: 9, user_id: 7, payment_id: "saju-abc", status: "paid", amount: 5000, tickets: 6,
-        remaining: 4, paid_at: "2026-10-01T09:00:00.000Z",
+        id: 9, user_id: 7, payment_id: "saju-abc", status: "paid", amount: 5000, currency: "KRW",
+        provider: "portone", tickets: 6, remaining: 4, paid_at: "2026-10-01T09:00:00.000Z",
       }),
     ).toEqual({
-      purchaseId: "9", userId: "7", paymentId: "saju-abc", status: "paid", amount: 5000, tickets: 6,
-      remaining: 4, paidAt: new Date("2026-10-01T09:00:00.000Z"),
+      purchaseId: "9", userId: "7", paymentId: "saju-abc", status: "paid", amount: 5000, currency: "KRW",
+      provider: "portone", tickets: 6, remaining: 4, paidAt: new Date("2026-10-01T09:00:00.000Z"),
     });
+  });
+
+  it("Paddle 로 받은 엔화 결제를 그대로 읽는다", () => {
+    const c = toRefundCandidate({
+      id: 9, user_id: 7, payment_id: "txn_01abc", status: "paid", amount: 700, currency: "JPY",
+      provider: "paddle", tickets: 6, remaining: 6, paid_at: "2026-10-01T09:00:00.000Z",
+    });
+    expect(c).toMatchObject({ paymentId: "txn_01abc", amount: 700, currency: "JPY", provider: "paddle" });
+  });
+
+  it("모르는 통화·옛 제공자는 null 이다 — KRW·포트원으로 채우면 엉뚱한 곳에 엉뚱한 금액을 환불한다", () => {
+    const c = toRefundCandidate({
+      id: 9, user_id: 7, payment_id: "p", status: "paid", amount: 1000, currency: "EUR",
+      provider: "tosspayments", tickets: 1, remaining: 1, paid_at: null,
+    });
+    expect(c.currency).toBeNull();
+    expect(c.provider).toBeNull();
   });
 
   it("remaining·tickets·paid_at 이 NULL 이면 null 로 둔다 — 규칙 함수가 불가로 접는다", () => {
@@ -41,6 +64,13 @@ describe("findRefundCandidate", () => {
     expect(await findRefundCandidate("9", "7", client)).toBeNull();
     expect(calls[0].sql).toContain("WHERE id = ?::bigint AND user_id = ?::bigint");
     expect(calls[0].values).toEqual(["9", "7"]);
+  });
+
+  it("통화와 제공자를 같이 읽는다 — 환불액의 단위와 돈을 돌려줄 곳이다", async () => {
+    const { client, calls } = fakeClient([]);
+    await findRefundCandidate("9", "7", client);
+    expect(calls[0].sql).toContain("currency");
+    expect(calls[0].sql).toContain("provider");
   });
 });
 
@@ -105,5 +135,39 @@ describe("markRefundFailed", () => {
     expect(calls[0].sql).toContain("SET refund_failed_at = now()");
     expect(calls[0].sql).not.toContain("status");
     expect(calls[0].values).toEqual(["9"]);
+  });
+});
+
+describe("markRefundRejected", () => {
+  const row = { id: 9, user_id: 7, amount: 850, currency: "USD", tickets: 13, refund_amount: 550 };
+
+  it("거절된 환불의 실패 시각을 찍고 그 행을 돌려준다", async () => {
+    const { client, calls } = fakeClient([row]);
+    expect(await markRefundRejected("txn_01abc", client)).toEqual({
+      purchaseId: "9", userId: "7", amount: 850, currency: "USD", tickets: 13, refundAmount: 550,
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].sql).toContain("SET refund_failed_at = now()");
+    expect(calls[0].values).toEqual(["txn_01abc"]);
+  });
+
+  // 웹훅은 같은 이벤트를 다시 보낸다. 이 조건이 티켓·메일을 한 번만 만들게 한다.
+  it("아직 실패로 찍히지 않은 refunded 행만 건드린다 — 두 번째 웹훅은 0행이다", async () => {
+    const { client, calls } = fakeClient([]);
+    expect(await markRefundRejected("txn_01abc", client)).toBeNull();
+    expect(calls[0].sql).toContain("status = 'refunded'");
+    expect(calls[0].sql).toContain("refund_failed_at IS NULL");
+  });
+
+  it("status 와 이용권은 건드리지 않는다 — 되돌릴지는 운영자가 정한다", async () => {
+    const { client, calls } = fakeClient([row]);
+    await markRefundRejected("txn_01abc", client);
+    expect(calls[0].sql).not.toContain("SET status");
+    expect(calls[0].sql).not.toContain("ticket_wallets");
+  });
+
+  it("모르는 통화는 null 로 돌려준다", async () => {
+    const { client } = fakeClient([{ ...row, currency: "EUR" }]);
+    expect((await markRefundRejected("txn_01abc", client))?.currency).toBeNull();
   });
 });

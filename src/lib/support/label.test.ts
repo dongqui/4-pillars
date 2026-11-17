@@ -27,7 +27,12 @@ describe("optionLabel", () => {
 
 describe("purchaseLabel", () => {
   it("이용권 N장 · M원", () => {
-    expect(purchaseLabel(6, 5000)).toBe("이용권 6장 · 5,000원");
-    expect(purchaseLabel(null, 1000)).toBe("이용권 · 1,000원");
+    expect(purchaseLabel(6, 5000, "KRW")).toBe("이용권 6장 · 5,000원");
+    expect(purchaseLabel(null, 1000, "KRW")).toBe("이용권 · 1,000원");
+  });
+
+  it("원화가 아닌 결제는 그 통화의 기호로 적는다 — 운영자가 단위를 헷갈리면 안 된다", () => {
+    expect(purchaseLabel(6, 700, "JPY")).toBe("이용권 6장 · ¥700");
+    expect(purchaseLabel(13, 850, "USD")).toBe("이용권 13장 · $8.50");
   });
 });

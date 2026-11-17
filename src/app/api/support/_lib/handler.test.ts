@@ -16,7 +16,10 @@ const services: ServiceOption[] = [
 ];
 
 const purchases: PurchaseOption[] = [
-  { purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000, remaining: 4, refundAmount: 3000, createdAt: T },
+  {
+    purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000, currency: "KRW", remaining: 4,
+    refundAmount: 3000, createdAt: T,
+  },
 ];
 
 /** after() 대역 — 미룬 일을 모아 두었다가 테스트가 원할 때 돌린다. */

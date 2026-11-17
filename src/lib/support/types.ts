@@ -1,3 +1,4 @@
+import type { Currency } from "@/lib/payments/currency";
 /**
  * 고객 문의(오류 · 피드백 · 환불) 의 공용 타입과 순수 함수.
  *
@@ -65,11 +66,13 @@ export interface PurchaseOption {
   paymentId: string;
   /** 적립 장수(보너스 포함). 모르는 옛 상품은 null. */
   tickets: number | null;
-  /** 결제액(원). */
+  /** 결제액. 통화 최소 단위다(원·엔·센트). */
   amount: number;
+  /** amount·refundAmount 의 단위. 그 결제가 실제로 청구된 통화다 — 지금 화면의 언어와 무관하다. */
+  currency: Currency;
   /** 아직 안 쓴 장수 — 전부 회수된다. */
   remaining: number;
-  /** 지금 환불받을 금액(원). 서버가 계산한 표시용이다 — 실행 때 다시 계산한다. */
+  /** 지금 환불받을 금액(같은 통화). 서버가 계산한 표시용이다 — 실행 때 다시 계산한다. */
   refundAmount: number;
   createdAt: string;
 }

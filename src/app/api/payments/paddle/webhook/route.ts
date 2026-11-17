@@ -1,9 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { getUser } from "@/lib/auth/users";
 import { confirmPayment } from "@/lib/payments/confirm";
 import { confirmDeps } from "@/lib/payments/deps";
 import { getPaddleWebhookSecret } from "@/lib/payments/paddle-config";
 import { verifyPaddleSignature } from "@/lib/payments/paddle-signature";
+import { markRefundRejected } from "@/lib/payments/refund-store";
+import { createSupportMailer } from "@/lib/support/mailer";
+import { insertSupportTicket } from "@/lib/support/store";
 import { handlePaddleWebhook } from "./_lib/handler";
+import { handleRefundRejected } from "./_lib/refund-rejected";
 
 /**
  * Paddle 알림(웹훅)이 닿는 자리. 대시보드의 알림 대상에
@@ -26,8 +31,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   const result = await handlePaddleWebhook(rawBody, request.headers.get("paddle-signature"), {
     verify: (body, header) => verifyPaddleSignature({ rawBody: body, header, secret, now }),
     confirm: (paymentId) => confirmPayment(paymentId, confirmDeps),
-    // 환불 거절 처리는 환불 쪽 작업이 잇는다. 그때까지는 받기만 한다.
-    refundRejected: async () => false,
+    refundRejected: (transactionId, adjustmentId) =>
+      handleRefundRejected(transactionId, adjustmentId, {
+        now,
+        markRejected: markRefundRejected,
+        getUser,
+        insertTicket: insertSupportTicket,
+        mailer: createSupportMailer(),
+        defer: after,
+      }),
   });
 
   return NextResponse.json(result.body, { status: result.status });

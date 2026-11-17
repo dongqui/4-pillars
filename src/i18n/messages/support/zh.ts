@@ -35,9 +35,9 @@ export const zh: typeof ko = {
   },
   refundReasons: ["误操作付款", "没有出结果", "内容和预期不符", "其他"],
   refund: {
-    policy: [
+    policy: (unit: string): readonly [string, string] => [
       "付款后 7 天内、未使用的使用券才能退款。",
-      "已用张数按每张 1,000 韩元计算，赠送的张数不退。",
+      `已用张数按每张 ${unit} 计算，赠送的张数不退。`,
     ],
     reason: "退款原因",
     button: (amount: string | null) => (amount === null ? "申请退款" : `退款 ${amount}`),

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PaddleError } from "@/lib/payments/paddle";
 import { PortOneError, PortOneNotConfiguredError } from "@/lib/payments/portone";
 import type { RefundCandidate } from "@/lib/payments/refund-store";
 import { handleRefund, type RefundDeps } from "./handler";
@@ -7,8 +8,14 @@ const NOW = new Date("2026-10-02T09:00:00.000Z");
 const DAY = 24 * 60 * 60 * 1000;
 
 const candidate: RefundCandidate = {
-  purchaseId: "9", userId: "7", paymentId: "saju-abc", status: "paid", amount: 5000, tickets: 6,
-  remaining: 4, paidAt: new Date(NOW.getTime() - DAY),
+  purchaseId: "9", userId: "7", paymentId: "saju-abc", status: "paid", amount: 5000, currency: "KRW",
+  provider: "portone", tickets: 6, remaining: 4, paidAt: new Date(NOW.getTime() - DAY),
+};
+
+/** Paddle 로 받은 달러 결제. 13장 $8.50 에서 3장 썼다 — 환불액은 850 − 3×100 = 550센트. */
+const usd: RefundCandidate = {
+  purchaseId: "9", userId: "7", paymentId: "txn_01abc", status: "paid", amount: 850, currency: "USD",
+  provider: "paddle", tickets: 13, remaining: 10, paidAt: new Date(NOW.getTime() - DAY),
 };
 
 let deferred: (() => Promise<void>)[] = [];
@@ -70,11 +77,13 @@ describe("handleRefund", () => {
     expect(d.execute).not.toHaveBeenCalled();
   });
 
-  it("시크릿이 없으면 503 — DB 를 건드리지 않는다", async () => {
-    const d = deps({ configured: () => false });
+  it("시크릿이 없으면 503 — 차감하지 않는다(읽기까지만 한다)", async () => {
+    const configured = vi.fn(() => false);
+    const d = deps({ configured });
     expect(await handleRefund(body, d)).toEqual({ status: 503, body: { error: "refundUnavailable" } });
-    expect(d.findCandidate).not.toHaveBeenCalled();
+    expect(configured).toHaveBeenCalledWith("portone");
     expect(d.execute).not.toHaveBeenCalled();
+    expect(d.cancel).not.toHaveBeenCalled();
   });
 
   it("remaining 을 모르는 행은 409 — execute 에 넘길 값이 없다", async () => {
@@ -104,18 +113,18 @@ describe("handleRefund", () => {
   it("환불액은 서버가 계산한다 — 6장 5,000원에서 2장 쓰면 3,000원을 execute 에 넘긴다", async () => {
     const d = deps();
     const r = await handleRefund({ ...body, amount: 999999 }, d);
-    expect(r).toEqual({ status: 200, body: { amount: 3000, pending: false } });
+    expect(r).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: false } });
     expect(d.execute).toHaveBeenCalledWith({ purchaseId: "9", userId: "7", amount: 3000, remaining: 4, now: NOW });
   });
 
   it("부분 환불이면 포트원에 amount 를 보내고, 전액이면 보내지 않는다", async () => {
     const partial = deps();
     await handleRefund(body, partial);
-    expect(partial.cancel).toHaveBeenCalledWith("saju-exec", { reason: "실수로 결제했어요", amount: 3000 });
+    expect(partial.cancel).toHaveBeenCalledWith("portone", "saju-exec", { reason: "실수로 결제했어요", amount: 3000 });
 
     const full = deps({ findCandidate: vi.fn(async () => ({ ...candidate, remaining: 6 })) });
     await handleRefund(body, full);
-    expect(full.cancel).toHaveBeenCalledWith("saju-exec", { reason: "실수로 결제했어요" });
+    expect(full.cancel).toHaveBeenCalledWith("portone", "saju-exec", { reason: "실수로 결제했어요" });
   });
 
   it("execute 가 0행이면 409 — 더블 클릭의 두 번째 요청. 포트원을 부르지 않는다", async () => {
@@ -162,7 +171,7 @@ describe("handleRefund", () => {
         throw new PortOneError("pg down", "PG_PROVIDER");
       }),
     });
-    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, pending: true } });
+    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: true } });
     expect(d.markFailed).toHaveBeenCalledWith("9");
     expect(d.insertTicket).toHaveBeenCalledWith(
       expect.objectContaining({ status: "open", adminNote: "포트원 취소 실패(PG_PROVIDER: pg down) — 콘솔에서 수동 취소" }),
@@ -179,7 +188,7 @@ describe("handleRefund", () => {
         throw new PortOneNotConfiguredError();
       }),
     });
-    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, pending: true } });
+    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: true } });
     expect(d.markFailed).toHaveBeenCalledWith("9");
     expect(d.insertTicket).toHaveBeenCalledWith(expect.objectContaining({ status: "open" }));
     await runDeferred();
@@ -196,7 +205,7 @@ describe("handleRefund", () => {
         throw new Error("db down");
       }),
     });
-    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, pending: true } });
+    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: true } });
     expect(d.insertTicket).toHaveBeenCalledWith(expect.objectContaining({ status: "open" }));
     expect(errorSpy).toHaveBeenCalled();
     await runDeferred();
@@ -210,7 +219,7 @@ describe("handleRefund", () => {
         throw new Error("db down");
       }),
     });
-    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, pending: false } });
+    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: false } });
     expect(errorSpy).toHaveBeenCalled();
     await runDeferred();
     const mail = (d.mailer!.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as { subject: string; text: string };
@@ -220,7 +229,7 @@ describe("handleRefund", () => {
 
   it("insertTicket 이 null 이면(열린 환불 요청과 충돌) 200 이고 경고를 남긴다", async () => {
     const d = deps({ insertTicket: vi.fn(async () => null) });
-    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, pending: false } });
+    expect(await handleRefund(body, d)).toEqual({ status: 200, body: { amount: 3000, currency: "KRW", pending: false } });
     expect(warnSpy).toHaveBeenCalledWith("[refund] 티켓이 저장되지 않았다(열린 환불 요청과 충돌)", "9");
   });
 
@@ -240,5 +249,119 @@ describe("handleRefund", () => {
     expect((await handleRefund(body, d)).status).toBe(200);
     await expect(runDeferred()).resolves.toBeDefined();
     expect(errorSpy).toHaveBeenCalled();
+  });
+});
+
+describe("handleRefund — Paddle 로 받은 결제", () => {
+  const paddle = (over: Partial<RefundDeps> = {}) =>
+    deps({
+      findCandidate: vi.fn(async () => usd),
+      execute: vi.fn(async () => ({ paymentId: "txn_01abc", remaining: 10 })),
+      ...over,
+    });
+
+  it("환불액은 그 결제의 통화 정가로 친다 — 13장 $8.50 에서 3장 쓰면 $5.50", async () => {
+    const d = paddle();
+    const r = await handleRefund(body, d);
+    expect(d.execute).toHaveBeenCalledWith({ purchaseId: "9", userId: "7", amount: 550, remaining: 10, now: NOW });
+    expect(r.body).toMatchObject({ amount: 550, currency: "USD" });
+  });
+
+  it("환불은 Paddle 에 건다 — 주문 ID 가 곧 거래 ID 다", async () => {
+    const d = paddle();
+    await handleRefund(body, d);
+    expect(d.cancel).toHaveBeenCalledTimes(1);
+    expect(d.cancel).toHaveBeenCalledWith("paddle", "txn_01abc", { reason: "실수로 결제했어요", amount: 550 });
+  });
+
+  it("한 장도 안 썼으면 금액 없이 전액으로 건다", async () => {
+    const d = paddle({ findCandidate: vi.fn(async () => ({ ...usd, remaining: 13 })) });
+    await handleRefund(body, d);
+    expect(d.cancel).toHaveBeenCalledWith("paddle", "txn_01abc", { reason: "실수로 결제했어요" });
+  });
+
+  // Paddle 환불은 접수만 되고 승인이 뒤따른다. "돌아갔어요" 라고 말하지 않는다.
+  it("성공해도 pending=true 다 — 화면은 완료가 아니라 접수로 보여 준다", async () => {
+    const d = paddle();
+    expect(await handleRefund(body, d)).toEqual({
+      status: 200,
+      body: { amount: 550, currency: "USD", pending: true },
+    });
+    expect(d.markFailed).not.toHaveBeenCalled();
+  });
+
+  it("성공하면 resolved 티켓에 접수라고 적고, 메일 제목은 [환불 접수] 다", async () => {
+    const d = paddle();
+    await handleRefund(body, d);
+    expect(d.insertTicket).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targetLabel: "이용권 13장 · $8.50",
+        status: "resolved",
+        adminNote: "Paddle 환불 접수 $5.50 — 승인 대기",
+      }),
+    );
+    await runDeferred();
+    const mail = (d.mailer!.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as { subject: string; text: string };
+    expect(mail.subject).toContain("[환불 접수]");
+    expect(mail.text).toContain("환불액: $5.50");
+    expect(mail.text).toContain("결제 ID: txn_01abc");
+    expect(mail.text).not.toContain("포트원");
+  });
+
+  it("설정 확인은 Paddle 것을 본다 — 포트원 키가 있어도 Paddle 키가 없으면 503 이고 차감하지 않는다", async () => {
+    const configured = vi.fn((p: string) => p === "portone");
+    const d = paddle({ configured });
+    expect(await handleRefund(body, d)).toEqual({ status: 503, body: { error: "refundUnavailable" } });
+    expect(configured).toHaveBeenCalledWith("paddle");
+    expect(d.execute).not.toHaveBeenCalled();
+  });
+
+  it("Paddle 이 거절하면(결제 직후라 아직 completed 가 아닌 경우 등) 포트원 실패와 같은 길이다", async () => {
+    const d = paddle({
+      cancel: vi.fn(async () => {
+        throw new PaddleError("Transaction must be completed", "adjustment_transaction_invalid_status_for_refund");
+      }),
+    });
+    expect(await handleRefund(body, d)).toEqual({
+      status: 200,
+      body: { amount: 550, currency: "USD", pending: true },
+    });
+    expect(d.markFailed).toHaveBeenCalledWith("9");
+    expect(d.insertTicket).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "open",
+        adminNote:
+          "Paddle 환불 실패(adjustment_transaction_invalid_status_for_refund: Transaction must be completed) — 대시보드에서 수동 환불",
+      }),
+    );
+    await runDeferred();
+    const mail = (d.mailer!.send as ReturnType<typeof vi.fn>).mock.calls[0][0] as { subject: string; text: string };
+    expect(mail.subject).toContain("[환불 실패]");
+    expect(mail.text).toContain("대시보드");
+  });
+
+  it("엔화 결제도 같다 — 6장 700엔에서 2장 쓰면 400엔", async () => {
+    const jpy: RefundCandidate = { ...usd, amount: 700, currency: "JPY", tickets: 6, remaining: 4 };
+    const d = paddle({ findCandidate: vi.fn(async () => jpy) });
+    const r = await handleRefund(body, d);
+    expect(r.body).toEqual({ amount: 400, currency: "JPY", pending: true });
+    expect(d.insertTicket).toHaveBeenCalledWith(
+      expect.objectContaining({ targetLabel: "이용권 6장 · ¥700", adminNote: "Paddle 환불 접수 ¥400 — 승인 대기" }),
+    );
+  });
+});
+
+describe("handleRefund — 환불을 걸 곳이 없는 옛 행", () => {
+  it("제공자를 모르는 행(옛 tosspayments)은 409 — 차감하지 않는다", async () => {
+    const d = deps({ findCandidate: vi.fn(async () => ({ ...candidate, provider: null })) });
+    expect(await handleRefund(body, d)).toEqual({ status: 409, body: { error: "notRefundable" } });
+    expect(d.execute).not.toHaveBeenCalled();
+    expect(d.cancel).not.toHaveBeenCalled();
+  });
+
+  it("통화를 모르는 행도 409 — 환불액의 단위를 알 수 없다", async () => {
+    const d = deps({ findCandidate: vi.fn(async () => ({ ...candidate, currency: null })) });
+    expect(await handleRefund(body, d)).toEqual({ status: 409, body: { error: "notRefundable" } });
+    expect(d.execute).not.toHaveBeenCalled();
   });
 });

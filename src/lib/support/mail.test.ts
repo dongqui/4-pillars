@@ -55,7 +55,7 @@ describe("composeSupportMail", () => {
   });
 
   it("환불액을 적는다 — 자동 환불이 끝난 메일은 제목이 [환불 완료] 고 조치가 필요 없다고 적는다", () => {
-    const { subject, text } = composeSupportMail({ ...base, kind: "refund", refundReason: "기타", refundAmount: 3000, body: "" });
+    const { subject, text } = composeSupportMail({ ...base, kind: "refund", refundReason: "기타", refundAmountLabel: "3,000원", body: "" });
     expect(text).toContain("환불액: 3,000원");
     // 옛 "[환불 요청] 취소해 주세요" 메일과 제목이 같으면 운영자가 이미 끝난 건을 또 취소하려 든다.
     expect(subject).toContain("[환불 완료]");
@@ -70,10 +70,32 @@ describe("composeSupportMail", () => {
 
   it("포트원 실패는 제목이 [환불 실패] 고 수동 취소 안내가 있다", () => {
     const { subject, text } = composeSupportMail({
-      ...base, kind: "refund", refundReason: "기타", refundAmount: 3000, refundFailed: true, body: "",
+      ...base, kind: "refund", refundReason: "기타", refundAmountLabel: "3,000원", refundFailed: true, body: "",
     });
     expect(subject).toContain("[환불 실패]");
     expect(text).toContain("수동 취소");
     expect(text).not.toContain("조치 불필요");
+  });
+
+  it("Paddle 환불은 완료가 아니라 접수다 — 승인이 뒤따른다는 것을 운영자가 알아야 한다", () => {
+    const { subject, text } = composeSupportMail({
+      ...base, kind: "refund", refundReason: "기타", refundAmountLabel: "$5.50", provider: "paddle", body: "",
+    });
+    expect(subject).toContain("[환불 접수]");
+    expect(subject).not.toContain("[환불 완료]");
+    expect(text).toContain("환불액: $5.50");
+    expect(text).toContain("Paddle 환불 접수");
+    expect(text).not.toContain("포트원");
+  });
+
+  it("Paddle 환불 실패·거절은 대시보드에서 처리하라고 적는다", () => {
+    const { subject, text } = composeSupportMail({
+      ...base, kind: "refund", refundReason: null, refundAmountLabel: "¥400", provider: "paddle",
+      refundFailed: true, body: "",
+    });
+    expect(subject).toContain("[환불 실패]");
+    expect(text).toContain("Paddle");
+    expect(text).toContain("대시보드");
+    expect(text).not.toContain("포트원");
   });
 });
