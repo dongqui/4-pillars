@@ -26,7 +26,8 @@ describe("loginProvidersFor", () => {
   });
 
   it("키가 없는 공급자는 버튼을 내지 않는다 — 눌러서 500 나는 버튼보다 낫다", () => {
-    const { LINE_CLIENT_SECRET: _drop, ...noLine } = FULL;
+    const noLine: Record<string, string> = { ...FULL };
+    delete noLine.LINE_CLIENT_SECRET;
     expect(loginProvidersFor("ja", noLine)).toEqual(["google"]);
     expect(loginProvidersFor("ja", { ...FULL, LINE_CLIENT_ID: "" })).toEqual(["google"]);
     expect(loginProvidersFor("ko", {})).toEqual([]);

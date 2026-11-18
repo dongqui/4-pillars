@@ -1,0 +1,165 @@
+import { describe, it, expect } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LOCALES, type Locale } from "@/i18n/locales";
+import { COMPANY } from "@/lib/company";
+import { t as menu } from "@/i18n/messages/menu";
+import type { LegalDocs } from "./types";
+import { TERMS } from "./terms";
+import { PRIVACY } from "./privacy";
+import { REFUND } from "./refund";
+import { BUSINESS } from "./business";
+
+const DOCS: Record<string, LegalDocs> = { terms: TERMS, privacy: PRIVACY, refund: REFUND, business: BUSINESS };
+const TRANSLATED = ["ja", "en", "zh"] as const;
+const HANGUL = /\p{Script=Hangul}/u;
+
+const html = (docs: LegalDocs, l: Locale): string => {
+  const { Body } = docs[l];
+  return renderToStaticMarkup(<Body />);
+};
+const count = (s: string, tag: string): number => s.split(`<${tag}`).length - 1;
+
+describe("법률 문서 — 네 문서 × 네 언어", () => {
+  it("전부 렌더되고 제목·설명·개정일이 있다", () => {
+    for (const [name, docs] of Object.entries(DOCS)) {
+      for (const l of LOCALES) {
+        const d = docs[l];
+        expect(d.title, `${name}/${l}`).not.toBe("");
+        expect(d.description, `${name}/${l}`).not.toBe("");
+        expect(d.updatedAt, `${name}/${l}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(html(docs, l).length, `${name}/${l}`).toBeGreaterThan(300);
+      }
+    }
+  });
+
+  it("번역본에는 한글이 한 글자도 없다 — 사업자 표기도 로마자다", () => {
+    for (const [name, docs] of Object.entries(DOCS)) {
+      for (const l of TRANSLATED) {
+        const d = docs[l];
+        expect(`${d.title} ${d.description} ${html(docs, l)}`, `${name}/${l}`).not.toMatch(HANGUL);
+      }
+    }
+  });
+
+  it("번역본은 원문과 같은 뼈대다 — 조·항목 수가 같다", () => {
+    for (const name of ["terms", "privacy", "refund"]) {
+      const base = html(DOCS[name], "ko");
+      for (const l of TRANSLATED) {
+        const h = html(DOCS[name], l);
+        for (const tag of ["h2", "li", "p", "strong"]) {
+          expect(count(h, tag), `${name}/${l} <${tag}>`).toBe(count(base, tag));
+        }
+      }
+    }
+  });
+
+  it("번역본도 원문의 개정일을 따른다", () => {
+    for (const name of ["terms", "privacy", "refund"]) {
+      for (const l of TRANSLATED) expect(DOCS[name][l].updatedAt, `${name}/${l}`).toBe(DOCS[name].ko.updatedAt);
+    }
+  });
+
+  it("네 언어 모두 문의 메일을 싣는다", () => {
+    for (const [name, docs] of Object.entries(DOCS)) {
+      for (const l of LOCALES) expect(html(docs, l), `${name}/${l}`).toContain(COMPANY.contactEmail);
+    }
+  });
+});
+
+describe("약관", () => {
+  it("ko — 청약철회 제한과 회사 귀책 환불 예외를 고지한다 (제5조는 그대로)", () => {
+    const h = html(TERMS, "ko");
+    for (const s of ["청약철회", "즉시 제공", "회사의 귀책", "제17조 제2항 제5호"]) expect(h).toContain(s);
+  });
+
+  it("네 언어 모두 원화 밖 결제의 판매자가 Paddle 임을 밝힌다", () => {
+    for (const l of LOCALES) {
+      const h = html(TERMS, l);
+      expect(h, l).toContain("Paddle.com");
+      expect(h, l).toContain("Merchant of Record");
+      expect(h, l).toContain("PortOne");
+    }
+  });
+
+  it("번역본은 준거법이 대한민국임을 유지한다", () => {
+    expect(html(TERMS, "ja")).toContain("大韓民国の法律");
+    expect(html(TERMS, "en")).toContain("laws of the Republic of Korea");
+    expect(html(TERMS, "zh")).toContain("大韩民国法律");
+  });
+});
+
+describe("개인정보처리방침", () => {
+  it("네 언어 모두 위탁처를 빠짐없이 적는다", () => {
+    for (const l of LOCALES) {
+      const h = html(PRIVACY, l);
+      for (const s of ["PortOne", "Paddle", "Neon", "Upstash", "LINE", "Google", "Vercel", "DeepSeek"]) {
+        expect(h, `${l}/${s}`).toContain(s);
+      }
+    }
+  });
+
+  it("ko — 수집 항목·위탁을 고지한다", () => {
+    const h = html(PRIVACY, "ko");
+    for (const s of ["수집", "위탁", "생년월일시"]) expect(h).toContain(s);
+  });
+});
+
+describe("환불정책", () => {
+  it("네 언어 모두 7일·한 장 가격 셋·Paddle 을 적는다", () => {
+    for (const l of LOCALES) {
+      const h = html(REFUND, l);
+      for (const s of ["7", "1,000", "150", "Paddle.com", "PortOne"]) expect(h, `${l}/${s}`).toContain(s);
+    }
+  });
+
+  it("ko — 화면이 말하는 규칙과 같은 말을 한다", () => {
+    const h = html(REFUND, "ko");
+    for (const s of ["결제일로부터 7일 이내", "사용하지 않은 이용권", "보너스", "귀책사유"]) {
+      expect(h).toContain(s);
+    }
+  });
+
+  it("신청 경로는 그 언어 메뉴의 실제 이름이다", () => {
+    for (const l of LOCALES) expect(html(REFUND, l), l).toContain(menu(l).support.refund);
+  });
+});
+
+describe("사업자정보", () => {
+  it("ko — 법정 표시 항목이 있다", () => {
+    const h = html(BUSINESS, "ko");
+    for (const s of ["프로젝트엔", "432-33-01882", "김동진", "제2026-경기이천-0577호", "070-8095-3631"]) {
+      expect(h).toContain(s);
+    }
+  });
+
+  it("ja — 特定商取引法 의 표시 항목 열하나", () => {
+    expect(BUSINESS.ja.title).toBe("特定商取引法に基づく表記");
+    const h = html(BUSINESS, "ja");
+    for (const s of [
+      "販売業者",
+      "運営統括責任者",
+      "所在地",
+      "電話番号",
+      "メールアドレス",
+      "販売価格",
+      "商品代金以外の必要料金",
+      "支払方法",
+      "支払時期",
+      "商品の引渡時期",
+      "返品・キャンセル",
+    ]) {
+      expect(h, s).toContain(`>${s}</th>`);
+    }
+    expect(h).toContain('href="/ja/refund"');
+    expect(h).toContain("Paddle.com");
+  });
+
+  it("번역본은 등록번호와 국제 전화 표기를 싣는다", () => {
+    for (const l of TRANSLATED) {
+      const h = html(BUSINESS, l);
+      expect(h, l).toContain("Project N");
+      expect(h, l).toContain("432-33-01882");
+      expect(h, l).toContain("tel:+82-70-8095-3631");
+    }
+  });
+});
