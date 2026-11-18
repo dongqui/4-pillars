@@ -15,7 +15,6 @@ export const ja: typeof ko = {
     kakao: "カカオで続ける",
     google: "Googleで続ける",
     line: "LINEで続ける",
-    apple: "Appleで続ける",
   },
   recent: "最近のログイン",
   review: {

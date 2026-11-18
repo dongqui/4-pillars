@@ -15,7 +15,6 @@ export const zh: typeof ko = {
     kakao: "使用 Kakao 继续",
     google: "使用 Google 继续",
     line: "使用 LINE 继续",
-    apple: "使用 Apple 继续",
   },
   recent: "最近登录",
   review: {

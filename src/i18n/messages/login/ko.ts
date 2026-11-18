@@ -24,7 +24,6 @@ export const ko = {
     kakao: "카카오로 계속하기",
     google: "Google로 계속하기",
     line: "LINE으로 계속하기",
-    apple: "Apple로 계속하기",
   } as Record<SocialProvider, string>,
   recent: "최근 로그인",
   /** PG 심사용 임시 폼(review-login). 심사가 끝나면 폼과 함께 걷는다. */

@@ -15,7 +15,6 @@ export const en: typeof ko = {
     kakao: "Continue with Kakao",
     google: "Continue with Google",
     line: "Continue with LINE",
-    apple: "Continue with Apple",
   },
   recent: "Last used",
   review: {

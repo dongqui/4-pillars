@@ -1,0 +1,31 @@
+import type { Locale } from "@/i18n/locales";
+import { PROVIDERS, type ProviderId } from "./providers";
+
+/**
+ * 언어별로 **로그인 화면에 내놓는** 공급자와 그 순서. 그 시장 사람이 실제로 가진 계정을 앞에 둔다.
+ *
+ * 화면만 가른다 — `/api/auth/login/[provider]` 는 등록된 공급자를 전부 받는다
+ * (카카오 계정이 있는 사람이 /ja 에서 주소로 직접 들어오는 것을 막을 이유가 없다).
+ *
+ * ko 에 LINE 이 없는 것은 의도다: 2026-09-10 에 ko 로그인에서 뺐다(e28dbb1).
+ * zh 는 Google 뿐인데 중국 본토에서는 Google 이 막혀 있다 — 본토용 수단은 후속 과제(P6 스펙 §8).
+ */
+export const LOGIN_PROVIDERS: Record<Locale, readonly ProviderId[]> = {
+  ko: ["kakao", "google"],
+  ja: ["line", "google"],
+  en: ["google"],
+  zh: ["google"],
+};
+
+type Env = Record<string, string | undefined>;
+
+/**
+ * 그 언어의 로그인 버튼 목록. 표에서 클라이언트 ID·시크릿이 **둘 다** 설정된 공급자만 남긴다 —
+ * 키 없는 공급자의 버튼은 눌러야 실패를 알게 된다.
+ */
+export function loginProvidersFor(locale: Locale, env: Env = process.env): ProviderId[] {
+  return LOGIN_PROVIDERS[locale].filter((id) => {
+    const p = PROVIDERS[id];
+    return Boolean(env[p.clientIdEnv]) && Boolean(env[p.clientSecretEnv]);
+  });
+}
