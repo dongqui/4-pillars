@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/locales";
 import { t } from "@/i18n/messages/common";
+import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -17,6 +18,9 @@ const FONT_LINKS: Record<Locale, string> = {
   zh: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap",
 };
 
+/** og:locale 값(언어_지역). 공유 미리보기가 언어를 고를 때 본다. */
+const OG_LOCALE: Record<Locale, string> = { ko: "ko_KR", ja: "ja_JP", en: "en_US", zh: "zh_CN" };
+
 async function localeOf({ params }: Params): Promise<Locale> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -24,10 +28,23 @@ async function localeOf({ params }: Params): Promise<Locale> {
 }
 
 export async function generateMetadata(props: Params): Promise<Metadata> {
-  const m = t(await localeOf(props));
+  const locale = await localeOf(props);
+  const m = t(locale);
   return {
+    // 상대 경로로 적은 메타 URL(아이콘·og)을 운영 주소로 푼다.
+    metadataBase: new URL(SITE_URL),
     title: m.siteTitle,
     description: m.siteDescription,
+    // 공유 미리보기. canonical·hreflang·og:url 은 여기 두지 않는다 — 레이아웃 값은 모든
+    // 페이지가 물려받아 전부 같은 주소를 자기 것이라 주장하게 된다. 페이지가 `alternatesFor` 로 낸다.
+    openGraph: {
+      type: "website",
+      siteName: m.siteTitle,
+      title: m.siteTitle,
+      description: m.siteDescription,
+      locale: OG_LOCALE[locale],
+    },
+    twitter: { card: "summary", title: m.siteTitle, description: m.siteDescription },
     // iOS Safari 는 전화번호처럼 생긴 글자를 멋대로 <a href="tel:..."> 로 감싼다.
     // 사업자등록번호(432-33-01882)가 딱 그 꼴이라 서버 HTML 에 없던 링크가
     // 하이드레이션 직전 DOM 에 생기고, React 는 트리 전체를 버리고 다시 그린다.
