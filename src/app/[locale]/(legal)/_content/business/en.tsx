@@ -17,7 +17,7 @@ const ROWS: BusinessRow[] = [
 export const en: LegalDoc = {
   title: "Business Information",
   description: "Business information for Project N, the operator of Project Saju",
-  updatedAt: "2026-08-18",
+  updatedAt: "2026-11-18",
   Body: () => (
     <>
       <BusinessTable rows={ROWS} />

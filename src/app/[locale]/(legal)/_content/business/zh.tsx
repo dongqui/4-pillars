@@ -17,7 +17,7 @@ const ROWS: BusinessRow[] = [
 export const zh: LegalDoc = {
   title: "经营者信息",
   description: "Project Saju 的运营方 Project N 的经营者信息",
-  updatedAt: "2026-08-18",
+  updatedAt: "2026-11-18",
   Body: () => (
     <>
       <BusinessTable rows={ROWS} />

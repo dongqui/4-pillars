@@ -56,10 +56,12 @@ describe("법률 페이지", () => {
     }
   });
 
-  it("지원하지 않는 언어는 404", async () => {
+  it("지원하지 않는 언어는 404 — 다른 오류가 아니라 notFound 다", async () => {
+    // notFound() 가 던지는 오류는 digest 에 404 를 싣는다. 가드가 빠져 TypeError 로 죽는 것과 구분한다.
+    const notFound = { digest: expect.stringContaining("404") };
     for (const [, Page, meta] of PAGES) {
-      await expect(Page(props("xx"))).rejects.toThrow();
-      await expect(meta(props("xx"))).rejects.toThrow();
+      await expect(Page(props("xx"))).rejects.toMatchObject(notFound);
+      await expect(meta(props("xx"))).rejects.toMatchObject(notFound);
     }
   });
 });

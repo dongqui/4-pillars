@@ -20,12 +20,13 @@ export const LOGIN_PROVIDERS: Record<Locale, readonly ProviderId[]> = {
 type Env = Record<string, string | undefined>;
 
 /**
- * 그 언어의 로그인 버튼 목록. 표에서 클라이언트 ID·시크릿이 **둘 다** 설정된 공급자만 남긴다 —
+ * 그 언어의 로그인 버튼 목록. 표에서 **클라이언트 ID 가 설정된** 공급자만 남긴다 —
  * 키 없는 공급자의 버튼은 눌러야 실패를 알게 된다.
+ *
+ * 기준은 로그인 라우트(`/api/auth/login/[provider]`)와 같다: 그쪽이 ID 만 보고 연다.
+ * 시크릿은 보지 않는다 — 카카오는 시크릿 없이도 도는 설정이라(.env.example "(선택)"),
+ * 시크릿까지 요구하면 멀쩡히 되는 버튼이 사라진다.
  */
 export function loginProvidersFor(locale: Locale, env: Env = process.env): ProviderId[] {
-  return LOGIN_PROVIDERS[locale].filter((id) => {
-    const p = PROVIDERS[id];
-    return Boolean(env[p.clientIdEnv]) && Boolean(env[p.clientSecretEnv]);
-  });
+  return LOGIN_PROVIDERS[locale].filter((id) => Boolean(env[PROVIDERS[id].clientIdEnv]));
 }

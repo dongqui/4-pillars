@@ -32,6 +32,18 @@ describe("robots", () => {
     }
   });
 
+  it("막는 규칙이 공개 주소의 접두사가 아니다 — Disallow 는 접두사로 걸린다", () => {
+    const open = [
+      ...sitemap().map((e) => new URL(e.url).pathname),
+      // 공유 지도: 로그인 없이 열리고 페이지가 스스로 noindex 를 단다. 크롤이 막히면 그 noindex 를 못 읽는다.
+      "/ko/map/abc123",
+      "/ja/map/abc123",
+    ];
+    for (const path of open) {
+      expect(disallow.filter((d) => path.startsWith(d)), path).toEqual([]);
+    }
+  });
+
   it("공개 페이지는 막지 않고 사이트맵 주소를 적는다", () => {
     for (const p of ["/ja/terms", "/ja", "/en/refund"]) expect(disallow).not.toContain(p);
     expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
@@ -39,13 +51,13 @@ describe("robots", () => {
 });
 
 describe("robots — 라우트 목록과 어긋나지 않는다", () => {
-  it("[locale] 아래 라우트 폴더는 전부 비공개 목록에 있다 (공개는 랜딩과 (legal) 뿐)", async () => {
+  it("[locale] 아래 라우트 폴더는 전부 '막는다' 또는 '페이지가 직접 noindex' 중 하나로 분류돼 있다", async () => {
     const { readdirSync } = await import("node:fs");
-    const { PRIVATE_SEGMENTS } = await import("./robots");
+    const { PRIVATE_SEGMENTS, SELF_GOVERNED } = await import("./robots");
     const routes = readdirSync("src/app/[locale]", { withFileTypes: true })
       .filter((d) => d.isDirectory() && !d.name.startsWith("_") && !d.name.startsWith("("))
       .map((d) => d.name)
       .sort();
-    expect(routes).toEqual([...PRIVATE_SEGMENTS].sort());
+    expect(routes).toEqual([...PRIVATE_SEGMENTS, ...SELF_GOVERNED].sort());
   });
 });

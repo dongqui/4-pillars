@@ -27,10 +27,16 @@ describe("loginProvidersFor", () => {
 
   it("키가 없는 공급자는 버튼을 내지 않는다 — 눌러서 500 나는 버튼보다 낫다", () => {
     const noLine: Record<string, string> = { ...FULL };
-    delete noLine.LINE_CLIENT_SECRET;
+    delete noLine.LINE_CLIENT_ID;
     expect(loginProvidersFor("ja", noLine)).toEqual(["google"]);
     expect(loginProvidersFor("ja", { ...FULL, LINE_CLIENT_ID: "" })).toEqual(["google"]);
     expect(loginProvidersFor("ko", {})).toEqual([]);
+  });
+
+  it("시크릿은 보지 않는다 — 로그인 라우트와 같은 기준이고, 카카오는 시크릿 없이도 돈다", () => {
+    const noKakaoSecret: Record<string, string> = { ...FULL };
+    delete noKakaoSecret.KAKAO_CLIENT_SECRET;
+    expect(loginProvidersFor("ko", noKakaoSecret)).toEqual(["kakao", "google"]);
   });
 
   it("표는 네 언어를 다 갖고 등록된 공급자만 적는다", () => {

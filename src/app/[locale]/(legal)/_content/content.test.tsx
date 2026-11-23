@@ -81,6 +81,16 @@ describe("약관", () => {
     }
   });
 
+  it("네 언어 모두 회사 귀책이면 전액 환불임을 밝힌다", () => {
+    const FAULT: Record<Locale, string[]> = {
+      ko: ["회사의 귀책사유", "전액 환불"],
+      ja: ["当社の責めに帰すべき事由", "全額を返金"],
+      en: ["attributable to the Company", "refunds the full amount"],
+      zh: ["本公司的责任", "全额退款"],
+    };
+    for (const l of LOCALES) for (const s of FAULT[l]) expect(html(TERMS, l), `${l}/${s}`).toContain(s);
+  });
+
   it("번역본은 준거법이 대한민국임을 유지한다", () => {
     expect(html(TERMS, "ja")).toContain("大韓民国の法律");
     expect(html(TERMS, "en")).toContain("laws of the Republic of Korea");
@@ -105,10 +115,18 @@ describe("개인정보처리방침", () => {
 });
 
 describe("환불정책", () => {
-  it("네 언어 모두 7일·한 장 가격 셋·Paddle 을 적는다", () => {
+  /** 그 언어가 기한·한 장 가격 셋·회사 귀책을 적는 말. "7" 만 보면 "제17조" 에도 걸린다. */
+  const RULES: Record<Locale, string[]> = {
+    ko: ["결제일로부터 7일 이내", "1,000원 · 150엔 · 1달러", "귀책사유", "전액 환불"],
+    ja: ["決済日から7日以内", "1,000ウォン・150円・1米ドル", "当社の責めに帰すべき事由", "全額を返金"],
+    en: ["within 7 days of the payment date", "KRW 1,000, JPY 150 or USD 1.00", "attributable to the Company", "full amount is refunded"],
+    zh: ["自付款日起 7 天内", "1,000 韩元、150 日元、1 美元", "因本公司责任", "全额退款"],
+  };
+
+  it("네 언어 모두 7일 기한·한 장 가격 셋·회사 귀책 전액 환불·결제 대행 둘을 적는다", () => {
     for (const l of LOCALES) {
       const h = html(REFUND, l);
-      for (const s of ["7", "1,000", "150", "Paddle.com", "PortOne"]) expect(h, `${l}/${s}`).toContain(s);
+      for (const s of [...RULES[l], "Paddle.com", "PortOne"]) expect(h, `${l}/${s}`).toContain(s);
     }
   });
 
