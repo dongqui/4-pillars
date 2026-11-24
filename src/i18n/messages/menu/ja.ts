@@ -7,6 +7,6 @@ export const ja: typeof ko = {
   loginHint: "ログインすると、キャラクターとレポートがアカウントに保存されます。",
   login: "ログイン",
   logout: "ログアウト",
-  mySaju: "マイ四柱",
+  mySaju: "マイ命式",
   honorific: (name: string) => `${name}さん`,
 };

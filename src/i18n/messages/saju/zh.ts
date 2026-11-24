@@ -16,8 +16,8 @@ export const zh: typeof ko = {
   yongsinTag: (kind, element) => `${kind === "yongsin" ? "用神" : "喜神"} · ${element}`,
   elementProfile: {
     balanced: "五行分布得比较均匀。",
-    summary: (dominant, lacking) => `${dominant}的气偏多，${lacking}的气偏少。`,
+    summary: (dominant, lacking) => `命盘里${dominant}偏多、${lacking}偏少。`,
     guiin: (lacking) => `带有${lacking}之气的朋友对你格外珍贵。`,
-    absentNote: (lacking) => `命盘里一个${lacking}字都没有。`,
+    absentNote: (lacking) => `命盘里完全不见${lacking}。`,
   },
 };

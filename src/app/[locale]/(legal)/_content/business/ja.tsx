@@ -14,11 +14,11 @@ const ROWS: BusinessRow[] = [
   ["所在地", C.address],
   ["電話番号", <PhoneLink key="phone" company={C} />],
   ["メールアドレス", <a key="mail" href={`mailto:${C.contactEmail}`}>{C.contactEmail}</a>],
-  ["販売価格", "各チケットの購入ページに表示する金額(消費税込み)"],
+  ["販売価格", "各チケットの購入ページに表示する金額（消費税込み）"],
   ["商品代金以外の必要料金", "インターネット接続料金・通信料金はお客様のご負担となります。"],
   [
     "支払方法",
-    "クレジットカードなど、決済画面に表示される方法。決済は当社のオンライン再販売業者 Paddle.com が販売者(Merchant of Record)として処理します。",
+    "クレジットカードなど、決済画面に表示される方法。決済は当社のオンライン再販売業者 Paddle.com が販売者（Merchant of Record）として処理します。",
   ],
   ["支払時期", "購入手続きの完了時に、直ちにお支払いが確定します。"],
   ["商品の引渡時期", "決済完了後、直ちにチケットを付与します。チケットを使用すると、レポートなどがすぐに閲覧できます。"],
@@ -40,8 +40,8 @@ export const ja: LegalDoc = {
     <>
       <BusinessTable rows={ROWS} />
       <p className="mt-6 text-sm text-slate-400">
-        当社は大韓民国の事業者です(事業者登録番号 {C.registrationNumber}、通信販売業届出番号{" "}
-        {C.mailOrderSalesNumber})。
+        当社は大韓民国の事業者です（事業者登録番号 {C.registrationNumber}、通信販売業届出番号{" "}
+        {C.mailOrderSalesNumber}）。
       </p>
     </>
   ),

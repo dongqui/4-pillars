@@ -19,17 +19,17 @@ export const ja: typeof ko = {
     pickAria: "命式を選ぶ",
     deleteAria: (name: string) => `${name}のプロフィールを削除`,
     cannotTitle: "このプロフィールではキャラクターを作れません",
-    cannotDesc: "保存された生年月日が計算できる範囲(1900〜2050年)の外です。",
+    cannotDesc: "保存された生年月日が計算できる範囲（1900〜2050年）の外です。",
   },
   remove: {
-    title: (name: string) => `${name}のプロフィールを削除しますか?`,
+    title: (name: string) => `${name}のプロフィールを削除しますか？`,
     note: "一覧から消えます。この命式で見た相性の結果は残ります。チケットで開いた全体レポートは、もう一度開く必要があります。元に戻せません。",
     gone: "すでに削除されたプロフィールです。再読み込みしてください。",
     failed: "プロフィールを削除できませんでした。しばらくしてからもう一度お試しください。",
     offline: "接続が切れました。もう一度お試しください。",
     cancel: "キャンセル",
     confirm: "削除",
-    pending: "削除しています...",
+    pending: "削除しています…",
   },
   explore: {
     partlyFree: (price: string) => `${price} · 一部無料`,
@@ -55,7 +55,7 @@ export const ja: typeof ko = {
     map: {
       eyebrow: "人の中の自分",
       title: "関係マップ",
-      desc: "まわりの人は、あなたにとってどんな役割でしょう?",
+      desc: "まわりの人は、あなたにとってどんな役割でしょう？",
       cta: "人を追加する →",
     },
     match: {

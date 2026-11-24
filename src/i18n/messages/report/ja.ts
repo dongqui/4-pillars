@@ -52,7 +52,7 @@ export const ja: typeof ko = {
     tags: "通変星 · 神殺 · 用神",
     tagCount: (name: string, n: number) => `${name} ×${n}`,
     daeun: "大運の流れ · 10年周期",
-    ageRange: (from: number, to: number) => `${from}–${to}歳`,
+    ageRange: (from: number, to: number) => `${from}〜${to}歳`,
     disclaimer:
       "上の要素は個別の点数ではなく、互いの関係の中で総合的に読み解かれます。このレポートの結果はすべてこの命式のデータを根拠に書かれています。特定の五行が少ないというだけで良し悪しを決めつけることはありません。",
   },
@@ -85,7 +85,7 @@ export const ja: typeof ko = {
   },
   env: {
     energizing: "力が湧く条件",
-    draining: "気が抜ける条件",
+    draining: "消耗しやすい条件",
     roles: "強みが表れる場所",
   },
   outerInner: { outward: "人から見える姿", inner: "本当の内面" },

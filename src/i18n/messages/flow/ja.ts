@@ -5,18 +5,18 @@ export const ja: typeof ko = {
   career: {
     employed: "会社員",
     freelance: "フリーランス",
-    business: "自営業 · 経営",
+    business: "自営業・経営",
     student: "学生",
-    preparing: "就職 · 進路の準備中",
+    preparing: "就職・進路の準備中",
     taking_break: "少し休んでいる",
-    home_care: "家事 · 介護",
+    home_care: "家事・育児・介護",
     unspecified: "答えたくない",
   },
   relationship: {
     single: "シングル",
     crushing: "気になる人がいる",
     dating: "交際中",
-    partnered: "既婚 · パートナーあり",
+    partnered: "既婚・パートナーあり",
     complicated: "複雑です",
     unspecified: "答えたくない",
   },
@@ -30,7 +30,7 @@ export const ja: typeof ko = {
   careerTitle: {
     job: "仕事運",
     study: "学業運",
-    preparing: "就職·進路運",
+    preparing: "就職・進路運",
     activity: "仕事と活動",
   },
   yearTag: { past: "過ぎた年", present: "今年", future: "これからの年" },
@@ -38,7 +38,7 @@ export const ja: typeof ko = {
   monthName: (m: number) => `${m}月`,
   range: (start: string, end: string) => `${start} – ${end}`,
   period: (sYm: string, sPhase: string, eYm: string, ePhase: string) => `${sYm}${sPhase}から${eYm}${ePhase}まで`,
-  monthRange: (sM: string, sPhase: string, eM: string, ePhase: string) => `${sM}${sPhase} ~ ${eM}${ePhase}`,
+  monthRange: (sM: string, sPhase: string, eM: string, ePhase: string) => `${sM}${sPhase}〜${eM}${ePhase}`,
   start: {
     outcome402: "チケットが足りません。購入するとこの画面に戻って、そのまま続けて見られます。",
     buy: "購入して続ける",
@@ -52,20 +52,20 @@ export const ja: typeof ko = {
     eyebrow: "一年の流れ",
     noPeople: "まず命式を保存してください。",
     addSaju: "命式を追加",
-    title: "どの年を見てみますか?",
-    lead: "命式と年を選ぶと、その年の気運、気をつける時期、うまく流れる時期を整理してお伝えします。",
-    whose: "誰の流れですか?",
-    owned: (n: number) => `${n}件 保有`,
+    title: "どの年を見てみますか？",
+    lead: "命式と年を選ぶと、その年の運気、気をつけたい時期、流れに乗りやすい時期を整理してお伝えします。",
+    whose: "誰の流れですか？",
+    owned: (n: number) => `${n}年分 購入済み`,
     add: "命式を追加",
     addShort: "追加",
-    which: "どの年ですか?",
-    purchased: (n: number) => `購入した年 ${n}件`,
-    purchasedNone: "購入した年はありません",
-    ipchunStrong: "四柱の一年は立春から始まります。",
+    which: "どの年ですか？",
+    purchased: (n: number) => `購入済み ${n}年分`,
+    purchasedNone: "購入済みの年はありません",
+    ipchunStrong: "四柱推命の一年は立春から始まります。",
     ipchunRest: " 1月1日ではなく、2月初めから翌年2月初めまでの流れです。",
-    have: "保有",
+    have: "購入済み",
     oneTicket: "チケット1枚",
-    age: (n: number) => `満${n}歳`,
+    age: (n: number) => `${n}歳`,
   },
   pay: {
     aria: (year: number) => `${year}年の流れを開く`,
@@ -105,7 +105,7 @@ export const ja: typeof ko = {
     },
     errorV2: {
       title: "運勢を完成できませんでした",
-      desc: "もう一度お試しください。すでに使ったチケットは再度引かれません。",
+      desc: "もう一度お試しください。使用済みのチケットが再度消費されることはありません。",
       retry: "もう一度試す",
       retrying: "もう一度試しています…",
       done: "すでに完成したレポートがあります",
@@ -126,7 +126,7 @@ export const ja: typeof ko = {
   v1: {
     sections: {
       overview: "一年の流れ",
-      rising: "力が乗るもの",
+      rising: "追い風になるもの",
       straining: "負担になるもの",
       work: "仕事と選択",
       relating: "関係",
@@ -137,7 +137,7 @@ export const ja: typeof ko = {
     missingTitle: "まだ作られていません",
     missing: {
       failed:
-        "この部分を書く途中で問題が起き、空けてあります。再読み込みするとこの部分だけ作り直します。チケットは再度使われません。",
+        "この部分を書く途中で問題が起き、空けてあります。再読み込みするとこの部分だけ作り直します。チケットが再度消費されることはありません。",
       "rate-limit":
         "短い時間に流れを開きすぎたため、この部分はまだ作れていません。しばらくしてこの画面をもう一度開くと、続きを作成します。",
       tickets: "チケットが足りず、この部分はまだ作れていません。チケットを補充すると続きを作成します。",
@@ -157,7 +157,7 @@ export const ja: typeof ko = {
   },
   v2: {
     sections: {
-      overview: "総運",
+      overview: "総合運",
       money: "金運",
       romance: "恋愛運",
       relationships: "対人運",
@@ -165,7 +165,7 @@ export const ja: typeof ko = {
       closing: "この年をうまく過ごすには",
     },
     noPivot: "大きな転換点として特に示す月はありません。月ごとの注意点は下でご確認ください。",
-    disclaimer: "四柱をもとにした解釈です。実際の選択は、現在の状況と確認できる情報を合わせて判断してください。",
+    disclaimer: "四柱推命にもとづく解釈です。実際の選択は、現在の状況と確認できる情報を合わせて判断してください。",
     reference: {
       current_baseline: "いまの状況を参考にしました",
       selected_year_start: "選んだ年の初めの状況を参考にしました",

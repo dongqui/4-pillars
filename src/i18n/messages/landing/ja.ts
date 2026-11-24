@@ -10,7 +10,7 @@ export const ja: typeof ko = {
     perTicket: (price: string) => `1件 ${price}`,
     ctaNew: "レポートをつくる",
     ctaMine: "レポートを見る",
-    welcomeBack: (name: string) => `${name}さん、おかえりなさい — 前回の命式が保存されています。`,
+    welcomeBack: (name: string) => `${name}さん、おかえりなさい。前回の命式が保存されています。`,
   },
   preview: {
     meta: "ユウ · 新暦 1993.06.14 04:30 · 甲子日柱",
@@ -67,7 +67,7 @@ export const ja: typeof ko = {
     title2: "最初の一歩から",
     lead: "生年月日を入れるだけで、まずキャラクターがわかります。無料です。",
     ctaNew: "はじめる",
-    ctaMine: "マイ四柱を見る",
+    ctaMine: "マイ命式を見る",
     company: {
       ceo: "代表",
       registration: "事業者登録番号",
@@ -80,6 +80,6 @@ export const ja: typeof ko = {
   nav: {
     login: "ログイン",
     start: "はじめる",
-    mySaju: "マイ四柱を見る",
+    mySaju: "マイ命式を見る",
   },
 };

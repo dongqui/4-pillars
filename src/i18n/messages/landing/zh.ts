@@ -6,11 +6,11 @@ export const zh: typeof ko = {
     title1: "你是",
     title2: "怎样的人？",
     lead: "不必一次全知道。从你想了解的开始，一项一项来。",
-    pricing: { before: "你的角色", free: "免费", middle: "。想看得更深的，才按", after: "。" },
+    pricing: { before: "你的角色", free: "免费", middle: "。想看得更深的内容，", after: "。" },
     perTicket: (price: string) => `每项 ${price}`,
     ctaNew: "生成我的报告",
     ctaMine: "查看我的报告",
-    welcomeBack: (name: string) => `${name}，欢迎回来 — 上次的命盘已经保存。`,
+    welcomeBack: (name: string) => `${name}，欢迎回来。上次的八字还为你保存着。`,
   },
   preview: {
     meta: "志宇 · 阳历 1993.06.14 04:30 · 甲子日柱",
@@ -25,7 +25,7 @@ export const zh: typeof ko = {
   character: {
     title1: "六十张里，",
     title2: "最像你的那一张",
-    body: "以出生之日为基础，六十种基本组合，用 Project Saju 的语言说清楚。你的气质与长处，连容易忽略的一面，都在这一张上。",
+    body: "由出生日推出的六十种基本组合（六十甲子），我们用 Project Saju 的语言一一讲清楚。你的气质与长处，连容易忽略的一面，都在这一张上。",
     cta: "看我的角色",
   },
   cardStack: {
@@ -33,14 +33,14 @@ export const zh: typeof ko = {
   },
   menu: {
     title: (price: string) => `免费开始，之后每项 ${price}`,
-    lead: "角色免费。没有订阅也没有套餐，只打开你想知道的。",
-    note: "打开过的内容随时可以回看。",
+    lead: "角色免费。不用订阅，也不用成套购买，只解锁你想知道的。",
+    note: "解锁过的内容随时可以回看。",
   },
   catalog: {
     character: { title: "我的角色", desc: "六十种里，我是哪一种。" },
     full_report: {
       title: "性格报告",
-      desc: "气质与思维方式、长处与成长点。做决定的方式和适合的环境，一次打开。",
+      desc: "气质与思维方式、长处与成长点。做决定的方式和适合的环境，一次解锁。",
     },
     compatibility: { title: "两人合盘", desc: "细看一段关系。" },
     consultation: {
@@ -68,9 +68,9 @@ export const zh: typeof ko = {
     ctaNew: "开始",
     ctaMine: "看我的八字",
     company: {
-      ceo: "代表",
+      ceo: "代表人",
       registration: "营业执照号",
-      mailOrder: "通信销售备案",
+      mailOrder: "通信销售业备案号",
       phone: "电话",
       contact: "联系",
     },
