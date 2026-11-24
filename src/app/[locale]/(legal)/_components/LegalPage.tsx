@@ -18,11 +18,14 @@ export function LegalPage({
   locale,
   title,
   updatedAt,
+  translated = true,
   children,
 }: {
   locale: Locale;
   title: string;
   updatedAt: string;
+  /** false 면 그 언어로 따로 쓴 문서다 — "한국어 본 우선" 안내를 달지 않는다. ko 는 값과 무관하게 안내가 없다. */
+  translated?: boolean;
   children: React.ReactNode;
 }) {
   const m = t(locale);
@@ -30,7 +33,7 @@ export function LegalPage({
     <article>
       <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
       <p className="mt-2 text-sm text-slate-500">{m.updated(updatedAt)}</p>
-      {m.translationNote !== null && (
+      {translated && m.translationNote !== null && (
         <p className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-[13px] leading-6 text-slate-500">
           {m.translationNote}
         </p>

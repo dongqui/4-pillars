@@ -8,7 +8,7 @@ export const en: typeof ko = {
     title1: "Tell us a few things",
     title2: "and we'll read your chart",
     lead: "The more precise your birth details, the deeper the report.",
-    secure: "🔒 Your details are stored safely",
+    secure: "🔒 Your details are stored securely",
     backAria: "Back",
   },
   footer: {
@@ -57,7 +57,7 @@ export const en: typeof ko = {
     placeholder: "Choose a date",
     aria: "Date of birth",
     leap: "Leap month",
-    leapHint: (month: number) => `Turn on if you were born in the leap month of month ${month}`,
+    leapHint: (month: number) => `Turn on if you were born in the leap (repeated) month ${month}`,
     sheetTitle: "Date of birth",
     wheel: {
       year: { label: "Year", format: (v: number) => `${v}` },

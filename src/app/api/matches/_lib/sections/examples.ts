@@ -106,8 +106,8 @@ export const EXAMPLES = {
       changeBetween: "最初の張りつめた感じは薄れる代わりに、お互い確かめなくてもいい領域が少しずつ広がっていく流れです。",
     }),
     en: ex({
-      toMe: "This is the person who drags out the decision I kept putting off. Not an entirely comfortable seat: after meeting, the head is clearer but a little worn down too.",
-      toYou: "For them, this is the one place where it's safe to slow down. The tension held upright everywhere else gets set down only here.",
+      toMe: "This is the person who drags out the decision I kept putting off. Not an entirely comfortable seat: after we meet, my head is clearer but I'm a little worn down too.",
+      toYou: "For them, this is the one place where it's safe to slow down. The guard kept up everywhere else comes down only here.",
       changeInMe: "The longer this goes on, the more clearly my own standards get drawn. It doubles as practice at saying the postponed thing in the moment.",
       changeInYou: "The other person tends to learn, bit by bit, how to share what used to be carried alone.",
       changeBetween: "The early tautness fades, and in its place the area where neither has to check with the other quietly widens.",

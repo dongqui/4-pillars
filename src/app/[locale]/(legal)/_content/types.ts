@@ -14,6 +14,11 @@ export interface LegalDoc {
   description: string;
   /** 최종 개정일(YYYY-MM-DD). 번역본도 원문의 개정일을 따른다. */
   updatedAt: string;
+  /**
+   * 원문을 옮긴 글이 아니라 그 언어로 따로 쓴 문서면 true — "한국어 본 우선" 안내를 달지 않는다.
+   * 일본어 사업자정보가 그렇다: 한국어 "사업자정보" 의 번역이 아니라 일본 법의 표시 항목을 채운 문서다.
+   */
+  standalone?: true;
   Body: () => ReactNode;
 }
 

@@ -9,11 +9,17 @@ export const PROMPT_BUNDLE_VERSION = 1;
 
 export const FLOW_REPORT_TOOL_NAME = "emit_flow_report";
 
+/**
+ * 육합·삼합을 묶어 부르는 "합". 사전에는 묶음 이름이 없어(육합·삼합이 따로 있다) 여기 둔다.
+ * 리터럴 "합" 하나로 두면 ja·en·zh 프롬프트에 한글이 찍힌다.
+ */
+const TIE_GROUP: Record<Locale, string> = { ko: "합", ja: "合", en: "Harmony", zh: "合" };
+
 /** "[문체] 7." 의 용어 나열 — 사전 용어는 그 언어 표기로(스펙 §3.1). */
 function v2TermsList(locale: Locale): string {
   const T = common(locale).terms;
   const g = (k: "비겁" | "식상" | "재성" | "관성" | "인성") => tenGodGroupName(locale, k);
-  return [T.dayMaster, T.tenGods, g("비겁"), g("식상"), g("재성"), g("관성"), g("인성"), T.yongsin, STYLE[locale].strengthTerm, "합", tieName(locale, "충")].join("·");
+  return [T.dayMaster, T.tenGods, g("비겁"), g("식상"), g("재성"), g("관성"), g("인성"), T.yongsin, STYLE[locale].strengthTerm, TIE_GROUP[locale], tieName(locale, "충")].join("·");
 }
 
 // 문서 §4 의 ~~~text 블록을 복사한 것이다. 문체 절([문체] 1·7·10)과 첫 줄의 언어만 문체 블록(style/)에서 온다 —
@@ -157,7 +163,7 @@ const EN_EXAMPLES = [
   {
     case: "Expression comes easily, but running things in parallel is a strain",
     fields: {
-      headline: "Ideas come out faster this year, but what gets finished has to be chosen",
+      headline: "Ideas come out faster this year, but it takes choosing what to finish",
       opportunity: "Work that turns ideas into drafts, documents, or mock-ups gains momentum. Showing an early version and collecting reactions goes more smoothly than polishing for a long time.",
       caution: "The speed of producing a first draft and the strength to complete several pieces of work are different things. Spreading out at once tends to scatter focus in the revision and finishing stages.",
       action: "Before starting anything new, decide the one deliverable to finish this time.",
@@ -167,7 +173,7 @@ const EN_EXAMPLES = [
     case: "Favorable for showing results, with the scope needing control",
     fields: {
       headline: "A good year to show accumulated results and widen the role",
-      opportunity: "Activities that explain what has already been prepared and put it up for evaluation gain momentum. Organizing finished work into a proposal is the favorable route to more opportunity.",
+      opportunity: "Explaining work that is already prepared and putting it up for review gains momentum. Packaging finished work into a proposal is the best route to more opportunity.",
       caution: "The chance to show the work and the capacity to take on every follow-up request that comes after are separate. Going beyond the scope first agreed strains the results already in place.",
       action: "When proposing, write down the scope to be taken on right next to the deliverable.",
     },
@@ -176,9 +182,9 @@ const EN_EXAMPLES = [
     case: "Maintenance at the center rather than clear expansion",
     fields: {
       headline: "A year for steadying familiar methods rather than forcing a big change",
-      opportunity: "Weight falls on raising the accuracy and repeatability of familiar work rather than seeking a new role. Well suited to fixing the small problems in things already done.",
-      caution: "Adding new goals in a hurry just because the change is small can leave only the existing schedule more tangled.",
-      action: "Remove one spot in the repeated work where something is being done twice.",
+      opportunity: "The emphasis is on making familiar work more accurate and repeatable rather than on seeking a new role. Well suited to fixing the small problems in things already done.",
+      caution: "Adding new goals in a hurry just because little is changing can simply make the existing schedule more tangled.",
+      action: "Find one step in a recurring task that gets done twice, and cut it.",
     },
   },
 ];

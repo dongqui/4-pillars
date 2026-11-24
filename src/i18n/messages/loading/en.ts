@@ -17,7 +17,7 @@ export const en: typeof ko = {
       title: "Reading your compatibility",
       steps: [
         { label: "Setting both charts", sub: "Laying out each person's eight characters" },
-        { label: "Comparing the Five Elements", sub: "What fills each other in, and what collides" },
+        { label: "Comparing the Five Elements", sub: "Where you complete each other, and where you clash" },
         { label: "Writing the relationship reading", sub: "Tailored to the relationship you chose" },
       ],
     },
@@ -43,7 +43,7 @@ export const en: typeof ko = {
   didYouKnow: "Did you know",
   tips: [
     "A Four Pillars chart is a record of the energy at the moment you were born, written in eight characters. It isn't a fixed destiny. Think of it as a map of your nature and its currents.",
-    "Without a birth time, the Hour Pillar can't be set. Knowing the time alone makes the reading much more precise.",
+    "Without a birth time, the Hour Pillar can't be set. Just knowing the time makes the reading much more precise.",
     "A chart with the Five Elements in perfect balance is rare. How you make up for what's lacking is the heart of a reading.",
     "Ten-year luck is the big current that shifts every decade. The same chart reads differently depending on which cycle you're in now.",
   ],

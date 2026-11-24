@@ -43,7 +43,7 @@ export const en: LegalDoc = {
         <li>Payments made more than 7 days ago.</li>
       </ul>
 
-      <h2>4. Causes Attributable to the Company</h2>
+      <h2>4. When the Company Is at Fault</h2>
       <p>
         Where the cause is attributable to the Company, for example a report that was not
         provided, a serious generation error or a duplicate payment, the full amount is refunded
@@ -65,13 +65,13 @@ export const en: LegalDoc = {
       <ul>
         <li>Refunds are returned to the payment method used for the purchase.</li>
         <li>
-          Payments in Korean won (KRW) are cancelled through the payment service provider (PortOne
+          Payments in Korean won (KRW) are canceled through the payment service provider (PortOne
           and its connected payment gateways). Depending on the card issuer, it can take several
           business days for the money to arrive.
         </li>
         <li>
-          For payments in other currencies (Japanese yen or US dollars), the refund is received and
-          processed through Paddle.com, the Merchant of Record. Approval and the return of funds
+          For payments in other currencies (Japanese yen or US dollars), the refund request is
+          submitted to and processed by Paddle.com, the Merchant of Record. Approval and the return of funds
           can take some time.
         </li>
       </ul>

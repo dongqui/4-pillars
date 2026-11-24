@@ -53,11 +53,11 @@ export const EXAMPLES = {
       ],
     }),
     en: ex({
-      lead: "The strength to stop postponing decisions rises alongside the strength to put things out into the open.",
+      lead: "Two things get stronger together: the resolve to stop putting off decisions, and the push to get things out in the open.",
       items: [
         { title: "Turning thought into action", body: "Usually many possibilities get weighed for a long time, but this year the pull to move once a judgment is roughly formed grows stronger. Showing what used to stay in the head, as words or finished work, also comes a little more naturally." },
         { title: "Growing the work through people", body: "Letting others into something that was always pulled alone feels less awkward now. Asking for help tends to register as a method rather than a burden." },
-        { title: "Clearing what sat untouched for too long", body: "The urge to pick up long-shelved things comes around more often than usual. Finishing the graspable ones one at a time suits the current better than any grand resolution." },
+        { title: "Clearing what sat untouched for too long", body: "The urge to pick up long-shelved things comes around more often than usual. Finishing the manageable ones one at a time suits the year better than any grand resolution." },
       ],
     }),
     zh: ex({
@@ -116,7 +116,7 @@ export const EXAMPLES = {
     }),
     en: ex({
       lead: "Choosing matters more than launching this year.",
-      body: "Where refining what already existed used to feel most comfortable, this year the pull to examine other paths grows strong. It helps, though, to separate wanting out of the present frustration from having actually found a direction that is wanted more. The energy goes to picking which of the things already in hand deserves to grow, rather than to starting fresh. Speed tends to come when moving together with people already known instead of pulling alone. When torn over what to pick, measuring by what will remain once it is finished keeps the wobble small.",
+      body: "Where refining what already existed used to feel most comfortable, this year the pull to examine other paths grows strong. It helps, though, to separate wanting out of the present frustration from having actually found a direction that is wanted more. The energy goes to picking which of the things already in hand deserves to grow, rather than to starting fresh. Speed tends to come when moving together with people already known instead of pulling alone. When torn over what to pick, asking what will be left once it is finished makes the choice steadier.",
     }),
     zh: ex({
       lead: "比起铺开，挑选变得更重要的一年。",
@@ -135,7 +135,7 @@ export const EXAMPLES = {
     }),
     en: ex({
       lead: "More energy flows toward people this year.",
-      body: "Looking after others first was always the habit, and with more requests and roles arriving from outside, that tendency works harder now. The weight falls on existing relationships drawing one layer closer rather than on the circle growing. The risk is trying to look after several people at once and having nothing left for the ones who are actually close. When resentment builds, the habit of sorting it out alone instead of speaking tends to surface, so even a short word said aloud is better. Leaning on the relationships already in place suits this year's current more than carrying things alone.",
+      body: "Looking after others first was always the habit, and with more requests and roles arriving from outside, that tendency works harder now. The emphasis is on existing relationships growing a step closer rather than on the circle getting bigger. The risk is trying to look after several people at once and having nothing left for the ones who are actually close. When resentment builds, the habit of sorting it out alone instead of speaking tends to surface, so even a short word said aloud is better. Leaning on the relationships already in place suits this year's current more than carrying things alone.",
     }),
     zh: ex({
       lead: "花在人身上的精力变多的一年。",
@@ -207,12 +207,12 @@ export const EXAMPLES = {
         "A month that stays close to the previous current and continues the sorting. Firming up the chosen direction once more helps the next phase more than starting anything new.",
         "The wish to bring what was pictured in the head out into the open grows strong. Half-ripe things get shown to people anyway, and being the one who speaks first happens more often.",
         "New people and new rooms multiply, and so does the conversation. Responding lightly even in unfamiliar settings helps carry forward the current opened earlier.",
-        "What was started becomes familiar in the hands and progress visibly quickens. With several things pulled at once, care is needed not to drop the one that matters.",
+        "Work already under way starts to feel familiar, and progress visibly speeds up. With several things in motion at once, it takes care not to drop the one that matters.",
         "As the number of things touched grows, so does the share carried alone. A time to check whether there is room left to carry what is already held before adding more.",
-        "Handing something long held alone to the person beside happens more often. Asking comes easier than usual, and only after sharing does the breathing ease.",
-        "The wish to pause and look back over everything spread out so busily rises. Separating what fit from what spun in place helps the next current.",
+        "Handing off something long carried alone happens more often. Asking comes easier than usual, and the relief only shows up once the load is shared.",
+        "The urge grows to pause and look back over everything that got started in such a rush. Sorting what worked from what went nowhere sets up the next phase.",
         "Strength to move again gathers on top of what was reviewed. Picking up only what is worth keeping feels more natural than reviving all of it.",
-        "Among everything spread out, sorting what to keep carrying from what to wrap up becomes frequent. The search is for what to trim among what is held, and the hands feel lighter once it is done.",
+        "More and more often, the task is sorting what to keep from what to wrap up. The focus is on trimming what is already in hand, and the load feels lighter once that is done.",
         "The sorting that began continues, and what to carry to the end becomes clearer. Gathering strength around what remains in hand suits the current.",
         "The strength to settle what was built and prepare for what is next grows. Tying off what will remain, rather than starting anything new, is where the weight belongs.",
       ],

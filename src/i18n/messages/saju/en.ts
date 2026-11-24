@@ -4,8 +4,8 @@ import type { ko } from "./ko";
 export const en: typeof ko = {
   strength: { 신강: "Strong", 중화: "Balanced", 신약: "Weak" } as Record<StrengthLevel, string>,
   tie: {
-    육합: "Six Harmony",
-    삼합: "Three Harmony",
+    육합: "Six Harmonies",
+    삼합: "Three Harmonies",
     충: "Clash",
     형: "Punishment",
     해: "Harm",

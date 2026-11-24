@@ -84,7 +84,7 @@ export const en: typeof ko = {
     gender: { male: "male", female: "female" },
     ipchun: "Start of Spring (Lichun)",
     calendar: { solar: "Solar", lunar: "Lunar", leapMonth: "leap month" },
-    tie: { 육합: "Six Harmony", 충: "Clash" },
+    tie: { 육합: "Six Harmonies", 충: "Clash" },
     ticket: "ticket",
     report: "Report",
     match: "Compatibility",

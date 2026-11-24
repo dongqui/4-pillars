@@ -8,7 +8,7 @@ const ROWS: BusinessRow[] = [
   ["Business registration number", C.registrationNumber],
   ["Address", C.address],
   ["Date of establishment", C.openedOn],
-  ["Mail-order business report number", C.mailOrderSalesNumber],
+  ["Mail-order sales registration number", C.mailOrderSalesNumber],
   ["Phone", <PhoneLink key="phone" company={C} />],
   ["Customer inquiries", C.contactEmail],
 ];

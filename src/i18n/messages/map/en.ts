@@ -72,7 +72,7 @@ export const en: typeof ko = {
       },
       beside: {
         none: "An ally who looks the same way and walks beside you. You understand each other without much explaining, and together you go farther than alone.",
-        yukhap: "Alike in kind and in sync in flow, this is a bestie you can be around for a long time without getting tired. Just having them nearby makes you feel backed up.",
+        yukhap: "Alike in kind and in sync in flow, this is a bestie you can be around for a long time without getting tired. Just having them nearby makes you feel supported.",
         chung: "Alike enough to clash often, which makes this a rival. Not wanting to lose makes you both grow, and around this person you push yourself one notch harder.",
       },
       express: {
@@ -108,7 +108,7 @@ export const en: typeof ko = {
   list: {
     total: (n: number) => (n === 1 ? "1 person" : `${n} people`),
     addSelf: "Add me",
-    sameDayPillar: "Same day pillar as you.",
+    sameDayPillar: "Same Day Pillar as you.",
     remove: "Remove",
     removeLabel: (name: string) => `Remove ${name}`,
   },
@@ -126,7 +126,7 @@ export const en: typeof ko = {
     timeHint: "You don't need the time.",
     submit: "Add to the map",
     submitFor: (name: string) => `Add ${name} to the map`,
-    sending: "Adding",
+    sending: "Adding…",
     later: "Maybe later",
     fallbackError: "Try again in a moment",
     networkError: "Your connection is unstable. Try again",

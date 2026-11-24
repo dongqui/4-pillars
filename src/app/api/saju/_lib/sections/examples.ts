@@ -164,7 +164,7 @@ export const EXAMPLES = {
     en: ex({
       deciding: "Rather than answering on the spot, watches how things and people are moving first. The more options on the table, the longer the thinking takes.",
       venturing: "Prefers to stake only what could be lost without regret, see whether it works, and raise the stake afterward. One big all-in bet is not the style.",
-      unsure: "Decisions come faster after talking it through with someone trusted than after another night of turning it over alone. Saying it out loud is what sorts the head.",
+      unsure: "Decisions come faster after talking it through with someone trusted than after another night of turning it over alone. Saying it out loud is what clears the head.",
       afterDeciding: "Once a choice has been properly weighed, outside second opinions don't move it much. Going back to square one on something already settled is genuinely unwelcome.",
     }),
     zh: ex({

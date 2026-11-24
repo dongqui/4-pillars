@@ -35,6 +35,7 @@ export const ja: LegalDoc = {
   title: "特定商取引法に基づく表記",
   description: "Project Saju の特定商取引法に基づく表記",
   updatedAt: "2026-11-18",
+  standalone: true,
   Body: () => (
     <>
       <BusinessTable rows={ROWS} />

@@ -32,8 +32,8 @@ export const en: LegalDoc = {
 
       <h2>Article 4 (Paid Services and Payment)</h2>
       <p>
-        Unlocking a report (viewing it in full) is a paid feature. Payment is made by card, simple
-        payment or similar methods through the payment service providers the Company designates
+        Unlocking a report (viewing it in full) is a paid feature. Payment is made by card, mobile
+        wallet or similar methods through the payment service providers the Company designates
         (PortOne and its connected payment gateways). Before paying, the user confirms the
         product, the price and the refund conditions.
       </p>
@@ -43,19 +43,20 @@ export const en: LegalDoc = {
         acting as Merchant of Record. Paddle&rsquo;s buyer terms also apply to those payments.
       </p>
 
-      <h2>Article 5 (Withdrawal and Refunds)</h2>
+      <h2>Article 5 (Cancellation and Refunds)</h2>
       <p>
         A report is{" "}
         <strong>provided in full (unlocked) immediately upon completion of payment</strong>. This
         is digital content whose provision has begun, as set out in Article 17(2)(5) and the
         proviso of that paragraph of the Republic of Korea&rsquo;s Act on the Consumer Protection
-        in Electronic Commerce. Withdrawal and refunds for a simple change of mind after payment
-        are therefore restricted. The Company gives notice of this before payment.
+        in Electronic Commerce. Cancellation and refunds for a change of mind after payment are
+        therefore restricted. The Company gives notice of this before payment.
       </p>
       <p>
-        However, where the cause is <strong>attributable to the Company</strong> (the report was
-        not provided, a serious generation error, a duplicate payment and the like), the Company
-        refunds the full amount. Refund requests and related inquiries are received at{" "}
+        However, where the cause is <strong>attributable to the Company</strong> (for example, the
+        report was not delivered, a serious generation error occurred, or a payment was
+        duplicated), the Company refunds the full amount. Refund requests and related inquiries
+        can be sent to{" "}
         <a href={`mailto:${C.contactEmail}`}>{C.contactEmail}</a>.
       </p>
 

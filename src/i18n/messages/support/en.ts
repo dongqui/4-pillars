@@ -41,7 +41,7 @@ export const en: typeof ko = {
     ],
     reason: "Reason",
     button: (amount: string | null) => (amount === null ? "Get a refund" : `Refund ${amount}`),
-    pendingTitle: "Refund received",
+    pendingTitle: "Refund request received",
     sentDesc: (amount: string, pending: boolean) =>
       pending
         ? "Your refund is in progress. It may take a little while."
@@ -53,7 +53,7 @@ export const en: typeof ko = {
     report: "Report",
     match: "Compatibility",
     consult: "Consultation",
-    flow: (year: number | null) => (year === null ? "The year ahead" : `${year} year ahead`),
+    flow: (year: number | null) => (year === null ? "The year ahead" : `The year ahead · ${year}`),
     map: "Relationship map",
     other: "Other",
     otherSub: "Something not in the list",

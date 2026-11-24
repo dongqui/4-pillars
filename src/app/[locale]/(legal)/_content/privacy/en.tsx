@@ -15,7 +15,7 @@ export const en: LegalDoc = {
         of processing, are as follows.
       </p>
 
-      <h2>1. Personal Information We Collect</h2>
+      <h2>1. Personal Information Collected</h2>
       <ul>
         <li>Social login account identifier, email address and nickname</li>
         <li>
@@ -50,8 +50,8 @@ export const en: LegalDoc = {
         deleted immediately on logout.
       </p>
 
-      <h2>4. Entrusted Processing</h2>
-      <p>To provide the Service, the Company entrusts the processing of personal information as follows.</p>
+      <h2>4. Service Providers (Outsourced Processing)</h2>
+      <p>To provide the Service, the Company outsources the processing of personal information to the following service providers.</p>
       <ul>
         <li>PortOne and its connected payment gateways (NHN KCP and others): payment and refund processing</li>
         <li>Paddle (United Kingdom): payment and refund processing for currencies other than Korean won</li>
@@ -71,7 +71,7 @@ export const en: LegalDoc = {
         extent needed to provide the Service.
       </p>
 
-      <h2>5. Your Rights</h2>
+      <h2>5. User Rights</h2>
       <p>
         Users may request access to, correction of, deletion of, or suspension of processing of
         their personal information by writing to{" "}

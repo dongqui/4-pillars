@@ -9,8 +9,8 @@ export const en: typeof ko = {
     closedHint: "One ticket gets you a new reading",
   },
   me: {
-    title: "Who are you?",
-    hint: "Pick from your saved people",
+    title: "Which one is you?",
+    hint: "Pick from your saved profiles",
     placeholder: "Pick your chart",
     add: "Add my chart",
     formTitle: "Add my chart",
@@ -21,7 +21,7 @@ export const en: typeof ko = {
   },
   other: {
     title: "Who is the other person?",
-    hint: "Pick from saved people or enter someone new",
+    hint: "Pick from saved profiles or enter someone new",
     placeholder: "Pick the other person",
     add: "Enter someone new",
     formTitle: "Enter the other person",
@@ -32,14 +32,14 @@ export const en: typeof ko = {
   },
   cta: {
     submit: "Check compatibility",
-    pending: "Creating...",
+    pending: "Creating…",
     pickBoth: "Pick both people first",
     ready: "Ready to view with 1 ticket",
     fillRoles: "Fill in both roles for the relationship",
   },
   errors: {
     profileLimit:
-      "You've reached the limit of 20 saved people. Turn off 'Save this profile' to use them for this reading only.",
+      "You've reached the limit of 20 saved profiles. Turn off 'Save this profile' to use them for this reading only.",
     saveFailed: "Couldn't save",
     createFailed: "Couldn't create the reading",
     offline: "Connection lost. Please try again",
@@ -53,13 +53,13 @@ export const en: typeof ko = {
     time: "Time of birth",
     dontKnow: "I don't know the time",
     country: "Country of birth",
-    countryHint: "The time zone adjusts the hour pillar. To pick a region, use the full flow.",
+    countryHint: "The time zone adjusts the Hour Pillar. To pick a region, use the full birth-details form.",
     hints: {
       name: "Enter a name",
       birth: "Enter the full date of birth, with a four-digit year",
-      time: "Enter the time of birth, or tick 'I don't know the time'",
+      time: "Enter the time of birth, or select 'I don't know the time'",
     },
-    saving: "Saving...",
+    saving: "Saving…",
   },
   select: {
     unsaved: (birthLabel: string) => `${birthLabel} · not saved`,
@@ -101,7 +101,7 @@ export const en: typeof ko = {
   },
   body: {
     pull: "What draws you together",
-    friction: "Where you rub",
+    friction: "Where you clash",
     toMe: "For you",
     toYou: "For them",
     changeInMe: "How you change",
@@ -118,7 +118,7 @@ export const en: typeof ko = {
     desc: "Something went wrong while writing. Refresh to try again.",
   },
   rateLimited: {
-    title: "Please come back in a bit",
+    title: "Please come back a little later",
     desc: "Too many readings in a short time. Open this page again in an hour and we'll pick up where you left off.",
   },
   outOfTickets: {

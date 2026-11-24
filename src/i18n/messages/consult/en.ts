@@ -19,14 +19,14 @@ export const en: typeof ko = {
   },
   empty: {
     title: "No consultations yet",
-    desc: "Write down what's on your mind, as it is. We'll sort out an answer based on your chart.",
+    desc: "Write down what's on your mind, just as it is. We'll put together an answer based on your chart.",
     cta: "Start a consultation",
   },
   subject: { label: "Chart for this consultation" },
   ticketModal: {
     title: "You need a ticket",
     desc: (turns: number) =>
-      `Starting a consultation takes 1 ticket. Once open, you can talk up to ${turns} times in it.`,
+      `Starting a consultation takes 1 ticket. Once it's open, you can send up to ${turns} messages.`,
     balance: "Your tickets",
     count: (n: number) => `${n}`,
     buy: "Buy tickets",

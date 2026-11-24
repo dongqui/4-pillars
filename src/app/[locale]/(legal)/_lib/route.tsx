@@ -33,9 +33,9 @@ export async function legalMetadata(docs: LegalDocs, path: string, props: LegalP
 /** 그 언어의 문서를 골라 법률 페이지 틀에 넣는다. */
 export async function renderLegal(docs: LegalDocs, props: LegalProps): Promise<ReactElement> {
   const locale = await localeOf(props);
-  const { title, updatedAt, Body } = docs[locale];
+  const { title, updatedAt, standalone, Body } = docs[locale];
   return (
-    <LegalPage locale={locale} title={title} updatedAt={updatedAt}>
+    <LegalPage locale={locale} title={title} updatedAt={updatedAt} translated={!standalone}>
       <Body />
     </LegalPage>
   );

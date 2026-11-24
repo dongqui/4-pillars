@@ -39,6 +39,14 @@ describe("법률 페이지", () => {
     expect(ko).not.toContain("우선");
   });
 
+  it("일본어 特定商取引法 표기는 번역본이 아니라 안내를 달지 않는다 — en·zh 사업자정보는 번역본이라 단다", async () => {
+    const ja = renderToStaticMarkup(await BusinessPage(props("ja")));
+    expect(ja).toContain("特定商取引法に基づく表記");
+    expect(ja).not.toContain("韓国語版");
+    expect(renderToStaticMarkup(await BusinessPage(props("en")))).toContain("the Korean version prevails");
+    expect(renderToStaticMarkup(await TermsPage(props("ja")))).toContain("韓国語版");
+  });
+
   it("문서 아래에 네 문서로 가는 링크가 그 언어 접두사로 있다", async () => {
     const h = renderToStaticMarkup(await PrivacyPage(props("ja")));
     for (const p of ["/ja/terms", "/ja/privacy", "/ja/refund", "/ja/business"]) expect(h).toContain(`href="${p}"`);

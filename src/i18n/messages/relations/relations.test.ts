@@ -54,8 +54,9 @@ describe("relations 사전", () => {
     expect(relationLabel("ja", "crush")).toBe("恋人未満");
     expect(relationKindLabel("en", "비아").name).toBe("Kindred");
     expect(relationKindLabel("en", "비아").hint).not.toContain("grain");
-    expect(relationLabel("en", "work")).toBe("Boss & subordinate");
-    expect(roleLabels("en", "work")).toEqual(["Boss", "Subordinate"]);
+    // "Subordinate" 는 제품 화면에서 쓰지 않는 차가운 말이라 바꿨다(2026-11 품질 검토). 라벨과 역할이 같은 말인 것은 그대로.
+    expect(relationLabel("en", "work")).toBe("Manager & team member");
+    expect(roleLabels("en", "work")).toEqual(["Manager", "Team member"]);
   });
 });
 
