@@ -106,30 +106,47 @@ describe("toPurchaseOption", () => {
   it("적립 장수·금액에 남은 장수와 환불액을 더한다 — 6장 5,000원에서 2장 쓰면 3,000원", () => {
     expect(
       toPurchaseOption({
-        id: 9, payment_id: "saju-abc", product: "t5", amount: 5000, tickets: 6, remaining: 4,
+        id: 9, payment_id: "saju-abc", product: "t5", amount: 5000, currency: "KRW", tickets: 6, remaining: 4,
         paid_at: T, created_at: "2026-09-30T00:00:00.000Z",
       }),
     ).toEqual({
-      purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000,
+      purchaseId: "9", paymentId: "saju-abc", tickets: 6, amount: 5000, currency: "KRW",
       remaining: 4, refundAmount: 3000, createdAt: T,
     });
   });
 
+  it("환불액은 그 결제의 통화 정가로 친다 — 6장 700엔에서 2장 쓰면 400엔", () => {
+    const o = toPurchaseOption({
+      id: 9, payment_id: "txn_01abc", product: "t5", amount: 700, currency: "JPY", tickets: 6, remaining: 4,
+      paid_at: T, created_at: T,
+    });
+    expect(o).toMatchObject({ amount: 700, currency: "JPY", refundAmount: 400 });
+  });
+
+  it("통화를 모르는 행은 null — 단위 없는 금액을 화면에 찍지 않는다", () => {
+    expect(
+      toPurchaseOption({
+        id: 9, payment_id: "p", product: "t5", amount: 5000, currency: "EUR", tickets: 6, remaining: 4,
+        paid_at: T, created_at: T,
+      }),
+    ).toBeNull();
+  });
+
   it("tickets 가 비어 있는 옛 행은 패키지 표에서 장수를 얻는다 — 표시용이다", () => {
     const o = toPurchaseOption({
-      id: 9, payment_id: "p", product: "t10", amount: 10000, tickets: null, remaining: 13,
+      id: 9, payment_id: "p", product: "t10", amount: 10000, currency: "KRW", tickets: null, remaining: 13,
       paid_at: null, created_at: T,
     });
-    expect(o.tickets).toBe(13);
-    expect(o.createdAt).toBe(T);
+    expect(o?.tickets).toBe(13);
+    expect(o?.createdAt).toBe(T);
   });
 
   it("모르는 상품이면 장수가 null", () => {
     const o = toPurchaseOption({
-      id: 9, payment_id: "p", product: "legacy", amount: 1000, tickets: null, remaining: 1,
+      id: 9, payment_id: "p", product: "legacy", amount: 1000, currency: "KRW", tickets: null, remaining: 1,
       paid_at: T, created_at: T,
     });
-    expect(o.tickets).toBeNull();
+    expect(o?.tickets).toBeNull();
   });
 });
 
@@ -137,7 +154,8 @@ describe("listPurchaseOptions", () => {
   const NOW = new Date("2026-10-02T09:00:00.000Z");
   const DAY = 24 * 60 * 60 * 1000;
   const row = (over: Record<string, unknown>) => ({
-    id: 9, payment_id: "p", product: "t5", amount: 5000, tickets: 6, remaining: 4, status: "paid",
+    id: 9, payment_id: "p", product: "t5", amount: 5000, currency: "KRW", provider: "portone",
+    tickets: 6, remaining: 4, status: "paid",
     paid_at: new Date(NOW.getTime() - DAY).toISOString(), created_at: T, ...over,
   });
 
@@ -156,6 +174,24 @@ describe("listPurchaseOptions", () => {
     const { client } = recorder([[row({ id: 1, amount: 10000, tickets: 13, remaining: 3 }), row({ id: 2 })]]);
     const items = await listPurchaseOptions("7", client, NOW);
     expect(items.map((i) => i.purchaseId)).toEqual(["2"]);
+  });
+
+  it("Paddle 로 받은 엔화 결제는 엔화로 내려간다", async () => {
+    const { client } = recorder([[row({ id: 3, amount: 700, currency: "JPY", provider: "paddle" })]]);
+    const items = await listPurchaseOptions("7", client, NOW);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ purchaseId: "3", amount: 700, currency: "JPY", refundAmount: 400 });
+  });
+
+  it("돈을 돌려줄 곳이 없는 옛 제공자의 결제는 뺀다 — 목록에 보이면 눌러서 이용권만 잃는다", async () => {
+    const { client } = recorder([[row({ id: 1, provider: "tosspayments" }), row({ id: 2 })]]);
+    const items = await listPurchaseOptions("7", client, NOW);
+    expect(items.map((i) => i.purchaseId)).toEqual(["2"]);
+  });
+
+  it("통화를 모르는 결제는 뺀다", async () => {
+    const { client } = recorder([[row({ id: 1, currency: "EUR" })]]);
+    expect(await listPurchaseOptions("7", client, NOW)).toEqual([]);
   });
 
   it("tickets 가 NULL 인 옛 행은 뺀다 — 장수를 확신할 수 없는 결제는 환불하지 않는다", async () => {

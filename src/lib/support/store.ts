@@ -1,10 +1,11 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
 import {
   TICKET_PACKAGE_IDS,
-  creditedTickets,
-  getPackage,
+  packageTickets,
   type TicketPackageId,
 } from "@/lib/payments/pricing";
+import { parseCurrency } from "@/lib/payments/currency";
+import { parseProvider } from "@/lib/payments/market";
 import { isRefundable, refundAmount, refundWindowStart } from "@/lib/payments/refund";
 import {
   OTHER_OPTION,
@@ -126,20 +127,26 @@ function isPackageId(v: string): v is TicketPackageId {
 
 /**
  * purchases 한 행 → 결제 내역 한 줄. 장수는 보너스를 포함한 적립 장수다 —
- * 카드 명세서의 주문명(packageOrderName)과 같은 숫자여야 사용자가 맞춰 볼 수 있다.
+ * 카드 명세서의 주문명과 같은 숫자여야 사용자가 맞춰 볼 수 있다.
+ *
+ * 통화를 모르는 행은 null 이다 — 단위 없는 금액을 화면에 찍지 않는다. 그런 행은 어차피
+ * isRefundable 이 먼저 거른다(환불액 0).
  */
-export function toPurchaseOption(r: Record<string, unknown>): PurchaseOption {
+export function toPurchaseOption(r: Record<string, unknown>): PurchaseOption | null {
+  const currency = parseCurrency(r.currency);
+  if (currency === null) return null;
   const product = String(r.product);
   const tickets =
-    r.tickets != null ? Number(r.tickets) : isPackageId(product) ? creditedTickets(getPackage(product)) : null;
+    r.tickets != null ? Number(r.tickets) : isPackageId(product) ? packageTickets(product) : null;
   const remaining = r.remaining == null ? 0 : Number(r.remaining);
   return {
     purchaseId: String(r.id),
     paymentId: String(r.payment_id ?? ""),
     tickets,
     amount: Number(r.amount),
+    currency,
     remaining,
-    refundAmount: refundAmount({ amount: Number(r.amount), tickets, remaining }),
+    refundAmount: refundAmount({ amount: Number(r.amount), currency, tickets, remaining }),
     createdAt: toIso(r.paid_at ?? r.created_at),
   };
 }
@@ -158,7 +165,8 @@ export async function listPurchaseOptions(
   now: Date = new Date(),
 ): Promise<PurchaseOption[]> {
   const rows = await client`
-    SELECT p.id, p.payment_id, p.product, p.amount, p.tickets, p.remaining, p.status, p.paid_at, p.created_at
+    SELECT p.id, p.payment_id, p.product, p.amount, p.currency, p.provider, p.tickets, p.remaining,
+           p.status, p.paid_at, p.created_at
       FROM purchases p
      WHERE p.user_id = ${userId}::bigint
        AND p.status = 'paid'
@@ -173,6 +181,8 @@ export async function listPurchaseOptions(
         {
           status: String(r.status),
           amount: Number(r.amount),
+          currency: parseCurrency(r.currency),
+          provider: parseProvider(r.provider),
           tickets: r.tickets == null ? null : Number(r.tickets),
           remaining: r.remaining == null ? null : Number(r.remaining),
           paidAt: r.paid_at == null ? null : new Date(r.paid_at as string | Date),
@@ -180,7 +190,8 @@ export async function listPurchaseOptions(
         now,
       ),
     )
-    .map(toPurchaseOption);
+    .map(toPurchaseOption)
+    .filter((o): o is PurchaseOption => o !== null);
 }
 
 export interface NewSupportTicket {

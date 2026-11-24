@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLocale } from "@/i18n/client";
 import { t as common } from "@/i18n/messages/common";
 import { t, type SupportMessages } from "@/i18n/messages/support";
-import { formatWon } from "@/lib/payments/won";
+import type { Currency } from "@/lib/payments/currency";
+import { currencyFor } from "@/lib/payments/market";
+import { unitPrice } from "@/lib/payments/pricing";
 import {
   BODY_MAX,
   REFUND_REASONS,
@@ -26,8 +28,8 @@ interface Row {
   meta: string;
   disabled: boolean;
   target?: ServiceTarget;
-  /** 환불 줄만 — 버튼에 찍을 환불액(원). 서버가 계산한 표시용이다. */
-  amount?: number;
+  /** 환불 줄만 — 버튼에 찍을 환불액. 그 결제의 통화로 표기까지 끝난 문자열이다(서버가 계산한 표시용). */
+  refundLabel?: string;
 }
 
 type Loaded =
@@ -69,6 +71,8 @@ function toRows(
   date: DateCopy,
   m: SupportMessages,
   tickets: (n: number | null) => string,
+  /** 금액 표기. 통화는 화면의 언어가 아니라 그 결제가 청구된 통화다. */
+  price: (amount: number, currency: Currency) => string,
   o: SupportOptions,
   now: Date,
 ): { rows: Row[]; balance: number | null } {
@@ -87,11 +91,11 @@ function toRows(
   return {
     rows: o.items.map((it) => ({
       key: it.purchaseId,
-      title: m.option.purchase(tickets(it.tickets), formatWon(it.amount)),
-      sub: m.option.refundSub(it.remaining, formatWon(it.refundAmount)),
+      title: m.option.purchase(tickets(it.tickets), price(it.amount, it.currency)),
+      sub: m.option.refundSub(it.remaining, price(it.refundAmount, it.currency)),
       meta: dateText(date, it.createdAt, now),
       disabled: false,
-      amount: it.refundAmount,
+      refundLabel: price(it.refundAmount, it.currency),
     })),
     balance: o.balance,
   };
@@ -120,7 +124,9 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [result, setResult] = useState<{ amount: number; pending: boolean } | null>(null);
+  const [result, setResult] = useState<{ amount: number; currency: Currency; pending: boolean } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -136,7 +142,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
     fetch(`/api/support/options?kind=${kind}`)
       .then((r) => (r.ok ? (r.json() as Promise<SupportOptions>) : Promise.reject(new Error(String(r.status)))))
       .then((data) => {
-        if (!cancelled) setLoaded({ status: "ready", ...toRows(c.date, lm, tickets, data, new Date()) });
+        if (!cancelled) setLoaded({ status: "ready", ...toRows(c.date, lm, tickets, c.price, data, new Date()) });
       })
       .catch(() => {
         if (!cancelled) setLoaded({ status: "failed" });
@@ -174,7 +180,9 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        if (isRefund) setResult((await res.json()) as { amount: number; pending: boolean });
+        if (isRefund) {
+          setResult((await res.json()) as { amount: number; currency: Currency; pending: boolean });
+        }
         setSent(true);
         return;
       }
@@ -187,7 +195,11 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
     }
   }
 
-  const pickedAmount = rows.find((r) => r.key === pick)?.amount ?? null;
+  const pickedRefund = rows.find((r) => r.key === pick)?.refundLabel ?? null;
+  const price = common(locale).price;
+  // 정책 줄의 "장당 얼마" 는 이 언어의 시장 통화로 적는다 — 지금 여기서 사면 그 값이다.
+  const marketCurrency = currencyFor(locale);
+  const policy = m.refund.policy(price(unitPrice(marketCurrency), marketCurrency));
 
   return (
     <dialog
@@ -235,7 +247,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
           </div>
           <div className="mt-1.5 text-[13.5px] text-slate-500">
             {kind === "refund" && result
-              ? m.refund.sentDesc(formatWon(result.amount), result.pending)
+              ? m.refund.sentDesc(price(result.amount, result.currency), result.pending)
               : copy.sentDesc}
           </div>
           <button
@@ -250,7 +262,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
         <>
           {kind === "refund" && (
             <ul className="mt-[18px] rounded-[14px] bg-slate-50 px-4 py-3 text-[12.5px] leading-[1.6] text-slate-600 [word-break:keep-all]">
-              {m.refund.policy.map((line) => (
+              {policy.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -383,7 +395,7 @@ export function SupportDialog({ kind, onClose }: { kind: SupportKind; onClose: (
             {sending
               ? m.sending
               : kind === "refund"
-                ? m.refund.button(pickedAmount === null ? null : formatWon(pickedAmount))
+                ? m.refund.button(pickedRefund)
                 : copy.submit}
           </button>
         </>

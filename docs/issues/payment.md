@@ -48,6 +48,50 @@ SELECT payment_id, created_at
 걸린 각 건은 포트원 콘솔(또는 API)에서 실제 상태를 다시 확인한 뒤에만 "포기된 주문"으로
 단정한다 — 위 조건만으로는 진행 중인 가상계좌 입금 대기와 구분되지 않는다.
 
+## 🚧 ISSUE-014b. 해외 결제 (Paddle)
+
+ja 는 엔화, en·zh 는 달러로 Paddle 이 받는다. 원화(ko)는 위의 포트원 그대로다.
+설계: `docs/superpowers/specs/2026-11-06-paddle-payments-design.md`.
+
+- 언어가 통화를, 통화가 제공자를 정한다(`src/lib/payments/market.ts`). 화면이 보여 준 통화가 그대로 청구된다.
+- 가격표는 코드가 소유한다(`pricing.ts`). Paddle 에는 상품 하나만 두고, 금액은 거래마다 세금 포함가로 실어 보낸다.
+- 주문 ID 는 Paddle 거래 ID(`txn_…`)다. `purchases.payment_id` 에 그대로 들어간다.
+- 확정은 포트원과 같은 `confirmPayment` 를 지난다. 웹훅 본문은 믿지 않고 Paddle API 로 다시 조회한다.
+- 환불은 지원 모달의 "환불 요청" 이 그대로 실행한다. Paddle 은 접수만 되고 승인이 뒤따른다
+  (샌드박스는 10분마다 자동 승인). 거절되면 `adjustment.updated` 웹훅이 열린 티켓과 [환불 실패] 메일을 만든다.
+- 2026-11-17 현재 키가 없어 샌드박스 실결제는 아직 하지 못했다. 단위 테스트와 서버 렌더까지만 확인했다.
+- 2026-11-25 main 에 머지하고 0066~0068 을 DB 에 적용했다(기존 21행 위반 0건 확인). 키는 여전히 없다 — 아래 대시보드 할 일을 마친 뒤 샌드박스로 결제·부분 환불·거절 웹훅을 한 번씩 밟는다.
+
+### Paddle 대시보드에서 할 일
+
+1. 샌드박스 계정(sandbox-vendors.paddle.com). 운영은 판매자 심사 뒤 vendors.paddle.com.
+2. Catalog > Products 에 상품 하나. 구매자가 결제창에서 보는 이름이라 영어로 짓고(예: `Saju Tickets`),
+   세금 분류는 디지털 상품(Standard digital goods). 가격은 만들지 않는다.
+3. Developer tools > Authentication 에서 API 키와 클라이언트 토큰.
+4. Developer tools > Notifications 에 대상 `<APP_ORIGIN>/api/payments/paddle/webhook`.
+   이벤트는 `transaction.paid`·`transaction.completed`·`adjustment.created`·`adjustment.updated`.
+5. Checkout > Checkout settings 의 기본 결제 링크(Default payment link)를 `<APP_ORIGIN>/en/checkout` 으로.
+   운영은 도메인 승인이 필요하다. 이 값이 없으면 거래 생성이 거절된다.
+6. 위챗페이를 열려면 같은 화면의 결제수단 토글. 알리페이는 CNY 가격과 승인이 필요해 하지 않는다.
+7. 다섯 값을 env 에 넣는다 — 이름은 `.env.example` 의 `PADDLE_*`. 값은 어떤 파일에도 옮겨 적지 않는다.
+
+### 배포 순서
+
+마이그레이션(0066~0068) → 푸시. 세 문장 다 추가형이라 옛 코드가 도는 동안 걸어도 안전하다.
+Paddle env 가 없는 채로 배포해도 원화 결제는 그대로고, ja·en·zh 의 결제 화면만 "준비 중" 으로 잠긴다.
+
+### 환불이 실패·거절됐을 때 (수동)
+
+DB 는 이미 `refunded` 고 이용권은 빠져 있다(`refund_failed_at` 이 찍힌다). 둘 중 하나를 한다:
+
+- Paddle 대시보드에서 그 거래를 수동 환불한다. DB 는 건드리지 않는다.
+- 환불하지 않기로 했으면 이용권을 되돌린다 — `status` 를 `paid` 로, 지갑·원장을 수기로 맞춘다.
+
+### 정산 안 된 결제 찾기
+
+위 포트원 절의 쿼리가 그대로 쓰인다(`provider = 'paddle'` 로 좁힌다). 걸린 건은 Paddle 대시보드에서
+거래 상태를 확인한다 — `completed` 인데 우리 쪽이 `pending` 이면 웹훅이 닿지 않은 것이다.
+
 ## ⬜ ISSUE-015. 유료 리포트 콘텐츠 (F006)
 
 - 성격 / 직업 / 재물 / 연애 / 결혼 / 인간관계 / 용신 분석 / 대운 분석

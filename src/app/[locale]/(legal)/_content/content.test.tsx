@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { LOCALES, type Locale } from "@/i18n/locales";
 import { COMPANY } from "@/lib/company";
 import { t as menu } from "@/i18n/messages/menu";
+import { unitPrice } from "@/lib/payments/pricing";
+import { REFUND_WINDOW_DAYS } from "@/lib/payments/refund";
+import { formatDigits } from "@/lib/payments/currency";
 import type { LegalDocs } from "./types";
 import { TERMS } from "./terms";
 import { PRIVACY } from "./privacy";
@@ -128,6 +131,22 @@ describe("환불정책", () => {
       const h = html(REFUND, l);
       for (const s of [...RULES[l], "Paddle.com", "PortOne"]) expect(h, `${l}/${s}`).toContain(s);
     }
+  });
+
+  it("문서의 숫자는 환불 계산이 실제로 쓰는 값이다 — 가격표나 기한을 바꾸면 이 문서도 같이 바꾼다", () => {
+    // 환불액 = 결제액 − 쓴 장수 × unitPrice(통화). 문서가 적은 "한 장 가격" 이 그 값과 어긋나면 약속과 계산이 달라진다.
+    const krw = formatDigits(unitPrice("KRW"), "KRW");
+    const jpy = formatDigits(unitPrice("JPY"), "JPY");
+    const usd = formatDigits(unitPrice("USD"), "USD"); // "1.00"
+    const usdWhole = usd.replace(/\.00$/, ""); // 문장 안에서는 "1달러"
+    const days = REFUND_WINDOW_DAYS;
+    const EXPECT: Record<Locale, string[]> = {
+      ko: [`${krw}원 · ${jpy}엔 · ${usdWhole}달러`, `결제일로부터 ${days}일 이내`],
+      ja: [`${krw}ウォン・${jpy}円・${usdWhole}米ドル`, `決済日から${days}日以内`],
+      en: [`KRW ${krw}, JPY ${jpy} or USD ${usd}`, `within ${days} days of the payment date`],
+      zh: [`${krw} 韩元、${jpy} 日元、${usdWhole} 美元`, `自付款日起 ${days} 天内`],
+    };
+    for (const l of LOCALES) for (const s of EXPECT[l]) expect(html(REFUND, l), `${l}/${s}`).toContain(s);
   });
 
   it("ko — 화면이 말하는 규칙과 같은 말을 한다", () => {

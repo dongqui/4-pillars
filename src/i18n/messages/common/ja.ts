@@ -1,4 +1,5 @@
 import type { ko } from "./ko";
+import { formatDigits, formatMoney } from "@/lib/payments/currency";
 
 // 서비스명 "Project Saju" 는 임시다. 로드맵 P6 "서비스명" 에서 정한다.
 export const ja: typeof ko = {
@@ -22,6 +23,8 @@ export const ja: typeof ko = {
   member: "会員",
   brandMark: "Saju",
   tickets: (n: number) => `チケット${n}枚`,
+  price: (amount, currency) =>
+    currency === "JPY" ? `${formatDigits(amount, currency)}円` : formatMoney(amount, currency),
   unknownTime: "時刻不明",
   date: { today: "今日", yesterday: "昨日", monthDay: (m: number, d: number) => `${m}月${d}日` },
   backArrow: "← 戻る",

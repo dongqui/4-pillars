@@ -4,7 +4,8 @@ import type { LegalDoc } from "../types";
 /**
  * 환불정책 원문. 새 규칙을 만드는 문서가 아니다 — 결제 화면(`checkout.refundNote`)과
  * 환불 탭(`support.refund.policy`)이 이미 말하는 규칙, 약관 제5조의 회사 귀책 환불을 한 장에 모았다.
- * 한 장 가격(1,000원 · 150엔 · 1달러)은 가격표(P5 `pricing.ts`)의 t1 과 같아야 한다.
+ * 한 장 가격(1,000원 · 150엔 · 1달러)과 7일은 환불 계산이 쓰는 값(`unitPrice`·`REFUND_WINDOW_DAYS`)이다 —
+ * content.test.tsx 가 네 언어 문서를 그 값에 묶어 둔다.
  */
 export const ko: LegalDoc = {
   title: "환불정책",

@@ -5,6 +5,8 @@ const order = {
   paymentId: "sajuabc",
   userId: "7",
   amount: 5000,
+  currency: "KRW" as const,
+  provider: "portone" as const,
   status: "pending" as const,
 };
 

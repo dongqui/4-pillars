@@ -24,13 +24,15 @@ const PERMANENT: readonly string[] = [
   "src/lib/consultations/",
   "src/lib/matches/relation-copy.ts",
   "src/lib/matches/relation-types.ts",
-  // P5: 통화·상품명.
-  "src/lib/payments/",
   // 평가 스크립트(scripts/locale-sample-eval.mts)의 진단 문구 — 운영자용, 화면에 안 나간다.
   "src/lib/llm/script-check.ts",
   // 서버 전용 — throw new Error 의 개발자 메시지. body.error 로 흘리는 곳은 C 가 오류 키로 바꾼다.
   "src/lib/db.ts",
   "src/lib/redis.ts",
+  // 결제 제공자 클라이언트의 오류 클래스 메시지(super(…)·throw new XxxError). 호출자가 503·실패 기록으로
+  // 옮길 뿐 화면에 내지 않는다. 통화 표기·상품명은 사전(common.price·common.tickets)으로 옮겼다.
+  "src/lib/payments/portone.ts",
+  "src/lib/payments/paddle.ts",
   "src/lib/auth/",
   "src/lib/drafts/",
   "src/lib/characters/",
@@ -83,6 +85,8 @@ const PERMANENT: readonly string[] = [
   "src/app/api/refunds/_lib/handler.ts",
   "src/app/api/flows/_lib/store.ts",
   "src/app/api/payments/webhook/",
+  // 운영자용: Paddle 환불 거절 티켓의 admin_note·메일 본문.
+  "src/app/api/payments/paddle/webhook/_lib/refund-rejected.ts",
   // P6: 메일 템플릿.
   "src/lib/support/mail.ts",
   // 운영자가 읽는 티켓·메일 라벨 — 한국어 고정.

@@ -1,7 +1,6 @@
 "use client";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/checkout";
-import { formatKrw } from "../_lib/pricing";
 import { PayButton } from "./PayButton";
 
 /**
@@ -9,12 +8,13 @@ import { PayButton } from "./PayButton";
  * 결제 버튼이 화면 밖에 있게 된다.
  */
 export function StickyPayBar({
-  amount,
+  total,
   agreed,
   pending,
   onPay,
 }: {
-  amount: number;
+  /** 통화 표기까지 끝난 청구 금액("₩5,000"). */
+  total: string;
   agreed: boolean;
   pending: boolean;
   onPay: () => void;
@@ -26,7 +26,7 @@ export function StickyPayBar({
         <div className="flex-none">
           <div className="text-[11.5px] font-semibold text-slate-400">{m.summary.total}</div>
           <div className="text-xl leading-tight font-bold tracking-[-0.03em]">
-            {formatKrw(amount)}
+            {total}
           </div>
         </div>
         <PayButton

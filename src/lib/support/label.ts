@@ -1,4 +1,5 @@
-import { formatWon } from "@/lib/payments/won";
+import { t as common } from "@/i18n/messages/common";
+import type { Currency } from "@/lib/payments/currency";
 import type { ServiceDetail, ServiceOption } from "./types";
 
 /**
@@ -28,7 +29,10 @@ export function optionLabel(o: ServiceOption): string {
   return detailLabel(o.detail);
 }
 
-/** 목록(toPurchaseOption)과 같은 "이용권 N장 · M원". */
-export function purchaseLabel(tickets: number | null, amount: number): string {
-  return `${tickets === null ? "이용권" : `이용권 ${tickets}장`} · ${formatWon(amount)}`;
+/**
+ * 목록(toPurchaseOption)과 같은 "이용권 N장 · M원". 금액은 그 결제의 통화로 적는다 —
+ * 운영자가 읽는 글이라 한국어 표기다(원화는 "5,000원", 그 밖은 "¥700"·"$4.50").
+ */
+export function purchaseLabel(tickets: number | null, amount: number, currency: Currency): string {
+  return `${tickets === null ? "이용권" : `이용권 ${tickets}장`} · ${common("ko").price(amount, currency)}`;
 }

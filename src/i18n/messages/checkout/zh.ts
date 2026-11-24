@@ -22,6 +22,11 @@ export const zh: typeof ko = {
     kakao: { name: "Kakao Pay", desc: "在 KakaoTalk 中快捷支付", logo: "pay" },
     toss: { name: "Toss Pay", desc: "在 Toss 应用中快捷支付", logo: "toss" },
   },
+  paddle: {
+    title: "支付方式",
+    desc: "银行卡等支付方式将在下一步的 Paddle 支付窗口中选择。",
+    currency: (code: string) => `以 ${code} 支付`,
+  },
   summary: {
     title: "订单明细",
     bonus: "套餐赠送",
@@ -38,11 +43,15 @@ export const zh: typeof ko = {
     },
     payAmount: (amount: string) => `支付 ${amount}`,
     secure: "PortOne 安全支付 · NHN KCP",
+    securePaddle: "Paddle 安全支付",
+    merchantOfRecord:
+      "订单由我们的在线经销商 Paddle.com 处理。Paddle.com 是所有订单的登记商户（Merchant of Record）。",
   },
   pay: {
     button: "支付",
     pending: "支付中…",
     failed: "支付没能完成",
+    confirming: "正在确认支付，使用券稍后到账。",
   },
   done: {
     title: "支付完成",

@@ -55,16 +55,22 @@ export const ko = {
     "기타",
   ] as readonly [string, string, string, string],
   refund: {
-    /** 환불 탭 상단 정책. 결제 화면(CheckoutView)의 안내와 같은 규칙을 말한다. 금액 표기는 P5. */
-    policy: [
+    /**
+     * 환불 탭 상단 정책. 결제 화면(CheckoutView)의 안내와 같은 규칙을 말한다.
+     * unit 은 통화 표기가 끝난 이용권 한 장 정가("1,000원"·"150円"·"$1.00") — 이 언어의 시장 통화다.
+     */
+    policy: (unit: string): readonly [string, string] => [
       "결제일로부터 7일 이내, 사용하지 않은 이용권만 환불돼요.",
-      "쓴 장수는 장당 1,000원으로 계산하고, 보너스 장수는 환불되지 않아요.",
-    ] as readonly [string, string],
+      `쓴 장수는 장당 ${unit}으로 계산하고, 보너스 장수는 환불되지 않아요.`,
+    ],
     reason: "환불 사유",
     /** 버튼은 고른 결제의 환불액 — 안 골랐으면 금액 없이. amount 는 이미 통화 표기된 문자열. */
     button: (amount: string | null) => (amount === null ? "환불받기" : `${amount} 환불받기`),
     pendingTitle: "환불을 접수했어요",
-    /** pending 은 포트원 취소가 실패해 운영자가 마저 처리하는 경우 — 유저에게는 "접수" 로 보인다. */
+    /**
+     * pending 은 돈이 아직 돌아가는 중인 경우다 — 제공자 호출이 실패해 운영자가 마저 처리하거나,
+     * Paddle 처럼 접수만 되고 승인이 뒤따르는 결제. 유저에게는 둘 다 "접수" 로 보인다.
+     */
     sentDesc: (amount: string, pending: boolean) =>
       pending
         ? "환불을 접수했어요. 처리에 시간이 걸릴 수 있어요."

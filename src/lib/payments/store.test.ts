@@ -23,6 +23,8 @@ const dbRow = {
   payment_id: "saju-abc",
   user_id: 7,
   amount: 5000,
+  currency: "KRW",
+  provider: "portone",
   status: "pending",
 };
 
@@ -32,8 +34,25 @@ describe("toPendingOrder", () => {
       paymentId: "saju-abc",
       userId: "7",
       amount: 5000,
+      currency: "KRW",
+      provider: "portone",
       status: "pending",
     });
+  });
+
+  it("Paddle 로 받은 엔화 주문을 그대로 읽는다", () => {
+    const o = toPendingOrder({ ...dbRow, payment_id: "txn_01abc", amount: 700, currency: "JPY", provider: "paddle" });
+    expect(o).toMatchObject({ paymentId: "txn_01abc", amount: 700, currency: "JPY", provider: "paddle" });
+  });
+
+  it("옛 제공자(tosspayments)·빈 제공자는 null 이다 — 포트원으로 읽으면 엉뚱한 곳에 조회한다", () => {
+    expect(toPendingOrder({ ...dbRow, provider: "tosspayments" }).provider).toBeNull();
+    expect(toPendingOrder({ ...dbRow, provider: null }).provider).toBeNull();
+  });
+
+  it("모르는 통화는 null 이다 — KRW 로 읽으면 금액의 단위가 바뀐다", () => {
+    expect(toPendingOrder({ ...dbRow, currency: "EUR" }).currency).toBeNull();
+    expect(toPendingOrder({ ...dbRow, currency: undefined }).currency).toBeNull();
   });
 
   it("모르는 status 는 failed 로 접는다 — 모르는 값을 pending 으로 두면 재확정 대상이 된다", () => {
@@ -42,22 +61,56 @@ describe("toPendingOrder", () => {
 });
 
 describe("createPendingPurchase", () => {
-  it("상품·금액·장수를 호출자가 넘긴 값 그대로 박는다", async () => {
+  it("상품·금액·장수·통화·제공자를 호출자가 넘긴 값 그대로 박는다", async () => {
     const { client, calls } = fakeClient([]);
     await createPendingPurchase(
-      { userId: "7", paymentId: "saju-abc", product: "t5", amount: 5000, tickets: 6 },
+      {
+        userId: "7",
+        paymentId: "saju-abc",
+        product: "t5",
+        amount: 5000,
+        tickets: 6,
+        currency: "KRW",
+        provider: "portone",
+      },
       client,
     );
     expect(calls[0].sql).toContain("INSERT INTO purchases");
-    expect(calls[0].values).toEqual(["7", "t5", 5000, 6, "saju-abc"]);
+    expect(calls[0].values).toEqual(["7", "t5", 5000, 6, "KRW", "portone", "saju-abc"]);
     expect(calls[0].sql).toContain("'pending'");
-    expect(calls[0].sql).toContain("'portone'");
+  });
+
+  it("통화와 제공자를 SQL 에 적어 두지 않는다 — 엔화 Paddle 주문이 원화 포트원으로 저장되면 안 된다", async () => {
+    const { client, calls } = fakeClient([]);
+    await createPendingPurchase(
+      {
+        userId: "7",
+        paymentId: "txn_01abc",
+        product: "t5",
+        amount: 700,
+        tickets: 6,
+        currency: "JPY",
+        provider: "paddle",
+      },
+      client,
+    );
+    expect(calls[0].values).toEqual(["7", "t5", 700, 6, "JPY", "paddle", "txn_01abc"]);
+    expect(calls[0].sql).not.toContain("'KRW'");
+    expect(calls[0].sql).not.toContain("'portone'");
   });
 
   it("profile_id 를 쓰지 않는다 — 이용권 충전에는 대상 프로필이 없다", async () => {
     const { client, calls } = fakeClient([]);
     await createPendingPurchase(
-      { userId: "7", paymentId: "saju-abc", product: "t1", amount: 1000, tickets: 1 },
+      {
+        userId: "7",
+        paymentId: "saju-abc",
+        product: "t1",
+        amount: 1000,
+        tickets: 1,
+        currency: "KRW",
+        provider: "portone",
+      },
       client,
     );
     expect(calls[0].sql).not.toContain("profile_id");
@@ -75,6 +128,9 @@ describe("findOrderByPaymentId", () => {
     const order = await findOrderByPaymentId("saju-abc", client);
     expect(order?.userId).toBe("7");
     expect(calls[0].values).toEqual(["saju-abc"]);
+    // 확정이 대조할 통화와 조회할 제공자를 같이 읽어야 한다.
+    expect(calls[0].sql).toContain("currency");
+    expect(calls[0].sql).toContain("provider");
   });
 });
 
@@ -84,6 +140,13 @@ describe("markPurchaseFailed", () => {
     await markPurchaseFailed("saju-abc", client);
     expect(calls[0].sql).toContain("status = 'failed'");
     expect(calls[0].sql).toContain("status = 'pending'");
+  });
+
+  it("이번 호출이 행을 내렸는지 돌려준다 — 확정이 처음 한 번만 운영자에게 알리는 근거다", async () => {
+    const first = fakeClient([{ id: 9 }]);
+    expect(await markPurchaseFailed("saju-abc", first.client)).toBe(true);
+    const again = fakeClient([]);
+    expect(await markPurchaseFailed("saju-abc", again.client)).toBe(false);
   });
 });
 

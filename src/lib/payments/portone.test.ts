@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { PortOneError, PortOneNotConfiguredError, getPayment, cancelPayment } from "./portone";
+import {
+  PortOneError,
+  PortOneNotConfiguredError,
+  getPayment,
+  cancelPayment,
+  lookupPortOne,
+} from "./portone";
 
 const env = { PORTONE_API_SECRET: "secret-1" } as unknown as NodeJS.ProcessEnv;
 
@@ -109,6 +115,36 @@ describe("getPayment", () => {
       expect(e).toBeInstanceOf(PortOneError);
       expect((e as PortOneError).type).toBe("PaymentNotFoundError");
     }
+  });
+});
+
+describe("lookupPortOne", () => {
+  it.each([
+    ["PAID", "paid"],
+    ["FAILED", "dead"],
+    ["CANCELLED", "dead"],
+    ["PARTIAL_CANCELLED", "dead"],
+    ["READY", "waiting"],
+    ["PAY_PENDING", "waiting"],
+    ["VIRTUAL_ACCOUNT_ISSUED", "waiting"],
+  ])("status %s → %s", async (status, state) => {
+    const { fetchImpl } = fakeFetch({ ...paid, status });
+    expect((await lookupPortOne("sajuabc", { fetchImpl, env })).state).toBe(state);
+  });
+
+  it("금액·통화·PG 거래 ID 를 공통 모양으로 옮긴다", async () => {
+    const { fetchImpl } = fakeFetch(paid);
+    expect(await lookupPortOne("sajuabc", { fetchImpl, env })).toEqual({
+      state: "paid",
+      currency: "KRW",
+      total: 9900,
+      transactionId: "tx-1",
+    });
+  });
+
+  it("PG 거래 ID 가 없으면 null 이다", async () => {
+    const { fetchImpl } = fakeFetch({ ...paid, transactionId: undefined });
+    expect((await lookupPortOne("sajuabc", { fetchImpl, env })).transactionId).toBeNull();
   });
 });
 

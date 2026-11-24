@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Payment } from "@portone/server-sdk/payment";
 import type { Unrecognized } from "@portone/server-sdk";
 import { getApiSecret } from "./config";
+import type { PaymentLookup } from "./lookup";
 
 export const PORTONE_API_BASE = "https://api.portone.io";
 
@@ -89,6 +90,51 @@ export async function getPayment(
     throw new PortOneError(e?.message ?? `포트원 결제 조회 실패 (HTTP ${res.status})`, e?.type);
   }
   return paymentSchema.parse(body);
+}
+
+/**
+ * 포트원 결제 상태를 세 갈래로 접는다.
+ *
+ * switch + never 로 쓰는 이유: 포트원이 status 를 하나 추가하면 여기서 컴파일이
+ * 깨진다. 모르는 상태가 조용히 "아직 결제 전"으로 흘러가 행을 영원히 pending 으로
+ * 남기는 것보다, 빌드가 멈춰서 사람이 판단하는 편이 낫다.
+ */
+function classify(status: PortOnePayment["status"]): PaymentLookup["state"] {
+  switch (status) {
+    case "PAID":
+      return "paid";
+    case "FAILED":
+    case "CANCELLED":
+    // 부분 취소는 돈이 잡혔다가 일부 돌아간 상태다. 단건 디지털 상품에 이 상태가
+    // 나왔다면 정상 결제가 아니므로 행을 내린다 — 그대로 두면 아무도 확정하지 않아
+    // 행이 영원히 pending 으로 남는다.
+    case "PARTIAL_CANCELLED":
+      return "dead";
+    // 아직 결제가 아니지만 죽지도 않았다. 행을 건드리지 않고 물러난다 —
+    // 웹훅이 뒤이어 도착하면 그때 확정된다.
+    case "READY":
+    case "PAY_PENDING":
+    case "VIRTUAL_ACCOUNT_ISSUED":
+      return "waiting";
+    default: {
+      const exhaustive: never = status;
+      return exhaustive;
+    }
+  }
+}
+
+/** 확정이 보는 조회. 포트원 응답을 제공자 중립 모양(lookup.ts)으로 접는다. */
+export async function lookupPortOne(
+  paymentId: string,
+  opts: { fetchImpl?: typeof fetch; env?: NodeJS.ProcessEnv } = {},
+): Promise<PaymentLookup> {
+  const p = await getPayment(paymentId, opts);
+  return {
+    state: classify(p.status),
+    currency: p.currency,
+    total: p.amount.total,
+    transactionId: p.transactionId ?? null,
+  };
 }
 
 /** 포트원이 이미 취소된 결제에 돌려주는 type. 우리에겐 성공이다 — 재시도 때 두 번 취소되지 않는다. */

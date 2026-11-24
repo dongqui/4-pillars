@@ -1,4 +1,5 @@
 import type { ko } from "./ko";
+import { formatMoney } from "@/lib/payments/currency";
 
 // 서비스명 "Project Saju" 는 임시다. 로드맵 P6 "서비스명" 에서 정한다.
 export const zh: typeof ko = {
@@ -22,6 +23,7 @@ export const zh: typeof ko = {
   member: "会员",
   brandMark: "Saju",
   tickets: (n: number) => `${n} 张使用券`,
+  price: (amount, currency) => formatMoney(amount, currency),
   unknownTime: "时间未知",
   date: { today: "今天", yesterday: "昨天", monthDay: (m: number, d: number) => `${m}月${d}日` },
   backArrow: "← 返回",

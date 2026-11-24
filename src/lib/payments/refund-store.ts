@@ -1,4 +1,6 @@
 import { sql as neonSql, type SqlClient } from "@/lib/db";
+import { parseCurrency, type Currency } from "./currency";
+import { parseProvider } from "./market";
 import { refundWindowStart, type RefundablePurchase } from "./refund";
 
 const sql = neonSql as unknown as SqlClient;
@@ -17,6 +19,9 @@ export function toRefundCandidate(r: Record<string, unknown>): RefundCandidate {
     paymentId: String(r.payment_id ?? ""),
     status: String(r.status),
     amount: Number(r.amount),
+    // 기본값으로 채우지 않는다(toPendingOrder 와 같은 판단). null 이면 isRefundable 이 막는다.
+    currency: parseCurrency(r.currency),
+    provider: parseProvider(r.provider),
     tickets: r.tickets == null ? null : Number(r.tickets),
     remaining: r.remaining == null ? null : Number(r.remaining),
     paidAt: r.paid_at == null ? null : new Date(r.paid_at as string | Date),
@@ -33,7 +38,7 @@ export async function findRefundCandidate(
   client: SqlClient = sql,
 ): Promise<RefundCandidate | null> {
   const rows = await client`
-    SELECT id, user_id, payment_id, status, amount, tickets, remaining, paid_at
+    SELECT id, user_id, payment_id, status, amount, currency, provider, tickets, remaining, paid_at
       FROM purchases
      WHERE id = ${purchaseId}::bigint AND user_id = ${userId}::bigint
   `;
@@ -92,11 +97,54 @@ export async function executeRefund(
 }
 
 /**
- * 포트원 취소가 실패한 시각. status 는 refunded 그대로 둔다 — DB 차감은 끝났고, 운영자가 콘솔에서
- * 취소를 마저 하면 맞춰진다. 되돌리지 않는 이유는 설계 문서의 "실행" 절 참고.
+ * 제공자 환불 호출(포트원 취소·Paddle 조정 생성)이 실패한 시각. status 는 refunded 그대로 둔다 —
+ * DB 차감은 끝났고, 운영자가 콘솔에서 마저 하면 맞춰진다. 되돌리지 않는 이유는 설계 문서의 "실행" 절 참고.
  */
 export async function markRefundFailed(purchaseId: string, client: SqlClient = sql): Promise<void> {
   await client`
     UPDATE purchases SET refund_failed_at = now() WHERE id = ${purchaseId}::bigint
   `;
+}
+
+/** 거절된 환불 한 건. 운영자에게 알릴 재료다. */
+export interface RejectedRefund {
+  purchaseId: string;
+  userId: string;
+  /** 결제액과 그 통화. 모르는 통화는 null — 알림에는 숫자만 적힌다. */
+  amount: number;
+  currency: Currency | null;
+  tickets: number | null;
+  /** 환불 실행 때 적어 둔 환불액. Paddle 이 돌려주지 않은 돈이다. */
+  refundAmount: number;
+}
+
+/**
+ * Paddle 이 접수했던 환불을 거절했다(adjustment.updated 웹훅). 실패 시각을 찍고 그 행을 돌려준다.
+ *
+ * `refund_failed_at IS NULL` 을 거는 것이 요점이다 — 웹훅은 같은 이벤트를 다시 보낼 수 있고,
+ * 이 조건이 "처음 한 번만 행을 돌려준다" 를 보장한다. 호출자는 행이 나왔을 때만 티켓과 메일을
+ * 만들므로 이벤트 ID 를 기억하는 테이블 없이도 알림이 한 번만 간다.
+ *
+ * status 는 refunded 그대로 둔다. 이용권도 되돌리지 않는다 — 포트원 취소 실패와 같은 판단이다:
+ * "돈은 안 나갔는데 이용권이 사라진" 상태는 운영자가 맞출 수 있지만, 반대는 되돌리기 어렵다.
+ */
+export async function markRefundRejected(
+  paymentId: string,
+  client: SqlClient = sql,
+): Promise<RejectedRefund | null> {
+  const rows = await client`
+    UPDATE purchases SET refund_failed_at = now()
+     WHERE payment_id = ${paymentId} AND status = 'refunded' AND refund_failed_at IS NULL
+    RETURNING id, user_id, amount, currency, tickets, refund_amount
+  `;
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    purchaseId: String(r.id),
+    userId: String(r.user_id),
+    amount: Number(r.amount),
+    currency: parseCurrency(r.currency),
+    tickets: r.tickets == null ? null : Number(r.tickets),
+    refundAmount: Number(r.refund_amount ?? 0),
+  };
 }
