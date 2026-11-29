@@ -4,6 +4,7 @@ import {
   packageTickets,
   type TicketPackageId,
 } from "@/lib/payments/pricing";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { parseCurrency } from "@/lib/payments/currency";
 import { parseProvider } from "@/lib/payments/market";
 import { isRefundable, refundAmount, refundWindowStart } from "@/lib/payments/refund";
@@ -101,11 +102,14 @@ export async function listServiceOptions(userId: string, client: SqlClient = sql
        ORDER BY e.created_at DESC
        LIMIT ${OPTION_LIMIT}
     `,
-    client`
-      SELECT id, center_name, created_at
-        FROM maps
-       WHERE owner_user_id = ${userId}::bigint
-    `,
+    // 관계 지도가 꺼져 있으면 목록에도 올리지 않는다 — 열 수 없는 화면을 고르게 하지 않는다.
+    isMapEnabled()
+      ? client`
+          SELECT id, center_name, created_at
+            FROM maps
+           WHERE owner_user_id = ${userId}::bigint
+        `
+      : Promise.resolve([] as Record<string, unknown>[]),
   ]);
 
   const items: ServiceOption[] = [

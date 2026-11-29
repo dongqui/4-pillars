@@ -3,6 +3,7 @@ import { apiError, localizeBody } from "@/app/api/_lib/respond";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { deleteMapPerson, getMapByShareId } from "@/lib/maps/store";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { isSequentialId } from "@/lib/profiles/param";
 import { handleDeletePerson } from "../../../_lib/handler";
 
@@ -12,6 +13,7 @@ export async function DELETE(
 ): Promise<NextResponse> {
   const locale = localeFromHeaders(request.headers);
   const { share, id } = await ctx.params;
+  if (!isMapEnabled()) return apiError(locale, "mapNotFound", 404);
 
   // ::bigint 캐스팅에서 DB 에러가 나지 않도록 형식을 먼저 본다. 자릿수만 세는
   // 정규식은 bigint 상한을 넘는 값(예: 9999...9999, 20자리)을 못 거르므로

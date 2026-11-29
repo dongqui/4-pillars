@@ -3,6 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/home" }));
 
+// 관계 지도는 지금 꺼져 있다(lib/maps/enabled.ts). 켠 상태의 동작을 계속 지키려고 여기서는 켠다.
+const mapEnabled = vi.hoisted(() => ({ on: true }));
+vi.mock("@/lib/maps/enabled", () => ({ isMapEnabled: () => mapEnabled.on }));
+
 import { ExploreGrid } from "./ExploreGrid";
 import { featurePriceLabel } from "../../_lib/catalog";
 import { t } from "@/i18n/messages/home";
@@ -37,6 +41,20 @@ test("리포트는 일부 무료, 관계 지도는 무료로 적는다", () => {
   );
   expect(card(html, m.map.title)).toContain(`>${m.free}<`);
   expect(card(html, m.map.title)).not.toContain("원");
+});
+
+test("관계 지도가 꺼져 있으면 카드가 없다 — 나머지 넷은 그대로", () => {
+  mapEnabled.on = false;
+  try {
+    const html = renderToStaticMarkup(
+      <ExploreGrid reportHref="/report" consultHref="/consult" />,
+    );
+    expect(html).not.toContain('href="/ko/map"');
+    expect(html).not.toContain(`>${m.map.title}<`);
+    expect(html.match(/<a /g)).toHaveLength(4);
+  } finally {
+    mapEnabled.on = true;
+  }
 });
 
 test("문구는 사전에서 온다 — ko 화면 그대로", () => {

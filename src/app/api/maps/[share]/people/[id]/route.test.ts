@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+// 관계 지도는 지금 꺼져 있다(lib/maps/enabled.ts). 켠 상태의 동작을 계속 지키려고 여기서는 켠다.
+const mapEnabled = vi.hoisted(() => ({ on: true }));
+vi.mock("@/lib/maps/enabled", () => ({ isMapEnabled: () => mapEnabled.on }));
+
 const getSession = vi.fn();
 vi.mock("@/lib/auth/session", () => ({
   getSession: (...a: unknown[]) => getSession(...a),

@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { getSession } from "@/lib/auth/session";
 import { listProfiles } from "@/lib/profiles/store";
 import { getUser } from "@/lib/auth/users";
@@ -23,6 +24,9 @@ export default async function MapEntryPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  // 꺼져 있으면 로그인으로도 보내지 않는다 — 없는 화면이다.
+  if (!isMapEnabled()) notFound();
+
   const locale = await getLocale();
   const session = await getSession();
   if (!session) redirect(localePath(locale, `/login?next=${encodeURIComponent(localePath(locale, "/map"))}`));

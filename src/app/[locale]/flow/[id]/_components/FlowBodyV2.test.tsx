@@ -1,5 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// 관계 지도는 지금 꺼져 있다(lib/maps/enabled.ts). 켠 상태의 동작을 계속 지키려고 여기서는 켠다.
+const mapEnabled = vi.hoisted(() => ({ on: true }));
+vi.mock("@/lib/maps/enabled", () => ({ isMapEnabled: () => mapEnabled.on }));
+
 import { FlowBodyV2 } from "./FlowBodyV2";
 import { toPublicFlowReportV2 } from "@/app/api/flows/_lib/v2/presentation";
 import { makeEvidenceFixture, makeValidFlowReportFixture } from "@/app/api/flows/_lib/v2/__fixtures__/reports";
@@ -32,6 +37,18 @@ describe("FlowBodyV2", () => {
     expect(html).toContain(ko.reference.selected_year_start);
     expect(html).toContain(ko.disclaimer);
     expect(html).toContain("사주를 바탕으로 한 해석이에요");
+  });
+  it("관계 지도가 꺼져 있으면 대인운의 CTA 만 빠진다", () => {
+    mapEnabled.on = false;
+    try {
+      const off = renderToStaticMarkup(<FlowBodyV2 locale="ko" report={report} months={months} currentIndex={null} profileId="11" />);
+      expect(off).not.toContain('href="/ko/map"');
+      expect(off).not.toContain(ko.cta.relationships);
+      expect(off).toContain('href="/ko/match"');
+      expect(off).toContain(`05 · ${ko.sections.relationships}`);
+    } finally {
+      mapEnabled.on = true;
+    }
   });
   it("변곡점이 없으면 중립 문구", () => {
     const none = months.map((m) => ({ ...m, pivot: false }));

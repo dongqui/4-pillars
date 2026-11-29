@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SqlClient } from "@/lib/db";
+
+// 관계 지도는 지금 꺼져 있다(lib/maps/enabled.ts). 켠 상태의 동작을 계속 지키려고 여기서는 켠다.
+const mapEnabled = vi.hoisted(() => ({ on: true }));
+vi.mock("@/lib/maps/enabled", () => ({ isMapEnabled: () => mapEnabled.on }));
+afterEach(() => {
+  mapEnabled.on = true;
+});
 import { OTHER_OPTION } from "./types";
 import {
   OPTION_LIMIT,
@@ -89,6 +96,17 @@ describe("listServiceOptions", () => {
     expect(list.at(-1)).toEqual(OTHER_OPTION);
     expect(params[0]).toContain("7");
     expect(params[1]).toContain("7");
+  });
+
+  it("관계 지도가 꺼져 있으면 지도를 묻지도 올리지도 않는다", async () => {
+    mapEnabled.on = false;
+    const { client, queries } = recorder([
+      [{ feature: "full_report", subject_key: "12", created_at: T, profile_name: "엄마" }],
+      [{ id: 4, center_name: "동진", created_at: T }],
+    ]);
+    const list = await listServiceOptions("7", client);
+    expect(list.map((o) => o.detail.kind)).toEqual(["full_report", "other"]);
+    expect(queries).toHaveLength(1);
   });
 
   it("OPTION_LIMIT 개로 자른 뒤 '기타' 를 붙인다", async () => {

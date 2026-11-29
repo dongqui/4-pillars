@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/Link";
 import { useLocale } from "@/i18n/client";
 import { t } from "@/i18n/messages/home";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { featurePriceLabel } from "../../_lib/catalog";
 
 interface Props {
@@ -70,15 +71,17 @@ export function ExploreGrid({ reportHref, consultHref }: Props) {
           <span className={CTA}>{m.consult.cta}</span>
         </Link>
 
-        <Link href="/map" className={CARD}>
-          <div className={HEAD}>
-            <span className={EYEBROW}>{m.map.eyebrow}</span>
-            <span className={BADGE_FREE}>{m.free}</span>
-          </div>
-          <div className={TITLE}>{m.map.title}</div>
-          <p className={DESC}>{m.map.desc}</p>
-          <span className={CTA}>{m.map.cta}</span>
-        </Link>
+        {isMapEnabled() && (
+          <Link href="/map" className={CARD}>
+            <div className={HEAD}>
+              <span className={EYEBROW}>{m.map.eyebrow}</span>
+              <span className={BADGE_FREE}>{m.free}</span>
+            </div>
+            <div className={TITLE}>{m.map.title}</div>
+            <p className={DESC}>{m.map.desc}</p>
+            <span className={CTA}>{m.map.cta}</span>
+          </Link>
+        )}
 
         <Link href="/match" className={CARD}>
           <div className={HEAD}>

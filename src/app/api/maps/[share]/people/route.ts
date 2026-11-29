@@ -2,6 +2,7 @@ import { localeFromHeaders } from "@/i18n/server";
 import { apiError, localizeBody } from "@/app/api/_lib/respond";
 import { NextResponse, type NextRequest } from "next/server";
 import { addMapPerson, getMapByShareId } from "@/lib/maps/store";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { handleAddPerson } from "../../_lib/handler";
 
 export async function POST(
@@ -10,6 +11,7 @@ export async function POST(
 ): Promise<NextResponse> {
   const locale = localeFromHeaders(request.headers);
   const { share } = await ctx.params;
+  if (!isMapEnabled()) return apiError(locale, "mapNotFound", 404);
 
   let raw: unknown;
   try {

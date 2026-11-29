@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/locales";
 import { t } from "@/i18n/messages/map";
 import { getSession } from "@/lib/auth/session";
 import { getMapByShareId, listMapPeople } from "@/lib/maps/store";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { centerOf, dayPillarOf, toMapPerson } from "../_lib/to-map-people";
 import { MapShell } from "../_components/MapShell";
 
@@ -20,6 +21,9 @@ type Params = { params: Promise<{ locale: Locale; share: string }> };
  * locale 이 인자인 것은 장면명이 그 언어로 만들어지기 때문이다(characterView).
  */
 const loadMap = cache(async (locale: Locale, shareId: string) => {
+  // 꺼져 있으면 없는 지도와 똑같이 다룬다 — 본문은 404, 제목에도 주인 이름이 안 남는다.
+  if (!isMapEnabled()) return null;
+
   const map = await getMapByShareId(shareId);
   if (!map) return null;
 

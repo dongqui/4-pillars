@@ -7,6 +7,7 @@ import { InfoCard } from "@/app/[locale]/report/_components/InfoCard";
 import { NoteCard } from "@/app/[locale]/report/_components/NoteCard";
 import { CTA_HREF, V2_SECTIONS, monthAnchor } from "../_lib/v2-sections";
 import { monthRange } from "../_lib/current-month";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import { MonthTimelineV2 } from "./MonthTimelineV2";
 
 const SECTION = "mt-[72px]";
@@ -142,7 +143,7 @@ export function FlowBodyV2({
         title={m.sections.relationships}
         domain={report.sections.relationships}
         months={months}
-        cta={{ href: CTA_HREF.relationships(), label: m.cta.relationships }}
+        cta={isMapEnabled() ? { href: CTA_HREF.relationships(), label: m.cta.relationships } : undefined}
       />
 
       {/* 06 · 월별 운세 */}

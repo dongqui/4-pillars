@@ -3,6 +3,7 @@ import { t } from "@/i18n/messages/report";
 import { SectionHeading } from "./SectionHeading";
 import { CtaCard } from "./CtaCard";
 import { ctaHref } from "../_lib/cta";
+import { isMapEnabled } from "@/lib/maps/enabled";
 import type { KeyValue } from "../_lib/report-content";
 
 export function RelatingSection({
@@ -33,12 +34,14 @@ export function RelatingSection({
       </div>
       {/* 관계 맺는 방식을 읽은 직후, 그 관계들이 실제로 어떻게 놓여 있는지로 잇는다.
           지도는 이용권을 쓰지 않아 무료로 적는다 (app/_lib/catalog.ts 와 같은 결). */}
-      <CtaCard
-        title={m.cta.title}
-        desc={m.cta.desc}
-        label={m.cta.label}
-        href={ctaHref("/map", isLoggedIn)}
-      />
+      {isMapEnabled() && (
+        <CtaCard
+          title={m.cta.title}
+          desc={m.cta.desc}
+          label={m.cta.label}
+          href={ctaHref("/map", isLoggedIn)}
+        />
+      )}
     </section>
   );
 }
