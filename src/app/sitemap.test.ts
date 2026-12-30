@@ -1,4 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// 언어 스위치(i18n/closed.ts)를 테스트가 쥔다. 기본은 전부 연 상태다.
+const closed = vi.hoisted(() => ({ list: [] as string[] }));
+vi.mock("@/i18n/closed", () => ({ closedLocales: () => closed.list }));
+
 import sitemap from "./sitemap";
 import robots from "./robots";
 import { SITE_URL } from "@/lib/site";
@@ -59,5 +64,21 @@ describe("robots — 라우트 목록과 어긋나지 않는다", () => {
       .map((d) => d.name)
       .sort();
     expect(routes).toEqual([...PRIVATE_SEGMENTS, ...SELF_GOVERNED].sort());
+  });
+});
+
+describe("sitemap — zh 를 닫았을 때", () => {
+  it("공개 페이지 다섯 × 세 언어, zh 주소도 zh 대체 URL 도 없다", () => {
+    closed.list = ["zh"];
+    try {
+      const entries = sitemap();
+      expect(entries).toHaveLength(15);
+      expect(entries.map((e) => e.url).filter((u) => u.includes("/zh"))).toEqual([]);
+      for (const e of entries) {
+        expect(Object.keys(e.alternates?.languages ?? {}).sort()).toEqual(["en", "ja", "ko", "x-default"]);
+      }
+    } finally {
+      closed.list = [];
+    }
   });
 });

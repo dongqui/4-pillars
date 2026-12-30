@@ -1,4 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// 언어 스위치(i18n/closed.ts)를 테스트가 쥔다. 기본은 전부 연 상태다.
+const closed = vi.hoisted(() => ({ list: [] as string[] }));
+vi.mock("@/i18n/closed", () => ({ closedLocales: () => closed.list }));
+
 import { LOCALES } from "./locales";
 import { HREFLANG, PUBLIC_PATHS, alternatesFor } from "./seo";
 import { SITE_URL } from "@/lib/site";
@@ -29,5 +34,23 @@ describe("alternatesFor", () => {
 
   it("공개 경로는 랜딩과 법률 문서 넷이다", () => {
     expect(PUBLIC_PATHS).toEqual(["/", "/terms", "/privacy", "/refund", "/business"]);
+  });
+});
+
+describe("zh 를 닫았을 때", () => {
+  beforeEach(() => {
+    closed.list = ["zh"];
+  });
+  afterEach(() => {
+    closed.list = [];
+  });
+
+  it("대체 URL 에서 zh 가 빠진다 — 리디렉트되는 주소를 언어판이라고 알리지 않는다", () => {
+    expect(alternatesFor("ja", "/terms").languages).toEqual({
+      ko: `${SITE_URL}/ko/terms`,
+      ja: `${SITE_URL}/ja/terms`,
+      en: `${SITE_URL}/en/terms`,
+      "x-default": `${SITE_URL}/ko/terms`,
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "./locales";
+import { DEFAULT_LOCALE, type Locale } from "./locales";
+import { openLocales } from "./open";
 import { localePath } from "./path";
 
 /**
@@ -21,14 +22,14 @@ const absolute = (locale: Locale, path: string): string => `${SITE_URL}${localeP
  *
  * 레이아웃이 아니라 **페이지**의 generateMetadata 에서 부른다 — 레이아웃에 두면 모든 페이지가
  * 같은 URL 을 자기 대체 URL 로 주장한다(P1 스펙 §메타).
- * `x-default` 는 기본 언어(ko)다.
+ * `x-default` 는 기본 언어(ko)다. 닫아 둔 언어(closed.ts)는 싣지 않는다 — 그 주소는 리디렉트된다.
  */
 export function alternatesFor(
   locale: Locale,
   path: string,
 ): { canonical: string; languages: Record<string, string> } {
   const languages: Record<string, string> = {};
-  for (const l of LOCALES) languages[HREFLANG[l]] = absolute(l, path);
+  for (const l of openLocales()) languages[HREFLANG[l]] = absolute(l, path);
   languages["x-default"] = absolute(DEFAULT_LOCALE, path);
   return { canonical: absolute(locale, path), languages };
 }

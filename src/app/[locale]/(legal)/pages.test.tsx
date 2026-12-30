@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SITE_URL } from "@/lib/site";
+
+// 언어를 전부 연 상태로 본다 — 닫았을 때 빠지는 것은 i18n/seo.test.ts 가 본다.
+vi.mock("@/i18n/closed", () => ({ closedLocales: () => [] }));
+
 import TermsPage, { generateMetadata as termsMeta } from "./terms/page";
 import PrivacyPage, { generateMetadata as privacyMeta } from "./privacy/page";
 import RefundPage, { generateMetadata as refundMeta } from "./refund/page";

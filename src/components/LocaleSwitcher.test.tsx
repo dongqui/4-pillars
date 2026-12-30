@@ -1,6 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// 언어 스위치(i18n/closed.ts)를 테스트가 쥔다. 기본은 전부 연 상태다.
+const closed = vi.hoisted(() => ({ list: [] as string[] }));
+vi.mock("@/i18n/closed", () => ({ closedLocales: () => closed.list }));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/ja/report",
   useSearchParams: () => new URLSearchParams("profile=3"),
@@ -23,5 +27,19 @@ describe("LocaleSwitcher", () => {
     expect(html).toContain("简体中文");
     expect(html).toMatch(/<a[^>]*aria-current="true"[^>]*>日本語<\/a>/);
     expect(html).toContain('aria-label="言語"');
+  });
+});
+
+describe("LocaleSwitcher — zh 를 닫았을 때", () => {
+  it("zh 링크가 빠지고 나머지 셋은 그대로다", () => {
+    closed.list = ["zh"];
+    try {
+      const html = renderToStaticMarkup(<LocaleSwitcher />);
+      expect(html).not.toContain("/zh/");
+      expect(html).not.toContain("简体中文");
+      for (const l of ["ko", "ja", "en"]) expect(html).toContain(`href="/${l}/report?profile=3"`);
+    } finally {
+      closed.list = [];
+    }
   });
 });

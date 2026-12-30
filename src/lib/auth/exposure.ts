@@ -8,7 +8,8 @@ import { PROVIDERS, type ProviderId } from "./providers";
  * (카카오 계정이 있는 사람이 /ja 에서 주소로 직접 들어오는 것을 막을 이유가 없다).
  *
  * ko 에 LINE 이 없는 것은 의도다: 2026-09-10 에 ko 로그인에서 뺐다(e28dbb1).
- * zh 는 Google 뿐인데 중국 본토에서는 Google 이 막혀 있다 — 본토용 수단은 후속 과제(P6 스펙 §8).
+ * zh 는 Google 뿐인데 중국 본토에서는 Google 이 막혀 있다 — 그래서 2026-12-30 에 zh 를 닫았다
+ * (`i18n/closed.ts`). 본토용 수단이 생기면 이 표에 더하고 스위치를 연다.
  */
 export const LOGIN_PROVIDERS: Record<Locale, readonly ProviderId[]> = {
   ko: ["kakao", "google"],

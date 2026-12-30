@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { getRedirectUrl, unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+// 언어 스위치(i18n/closed.ts)를 테스트가 쥔다. 기본은 전부 연 상태다.
+const closed = vi.hoisted(() => ({ list: [] as string[] }));
+vi.mock("@/i18n/closed", () => ({ closedLocales: () => closed.list }));
+
 import { config, proxy } from "./proxy";
 
 function req(path: string, o: { cookie?: string; headers?: Record<string, string> } = {}) {
@@ -79,5 +83,42 @@ describe("/api", () => {
     expect(upstream(res, "x-locale")).toBe("ja");
     expect(res.cookies.get("locale")).toBeUndefined();
     expect(upstream(proxy(req("/api/saju")), "x-locale")).toBe("ko");
+  });
+});
+
+describe("zh 를 닫았을 때", () => {
+  beforeEach(() => {
+    closed.list = ["zh"];
+  });
+  afterEach(() => {
+    closed.list = [];
+  });
+
+  it("/zh/… 는 같은 자리의 영어로 302, 쿼리 유지", () => {
+    const res = proxy(req("/zh/terms?x=1"));
+    expect(res.status).toBe(302);
+    expect(getRedirectUrl(res)).toBe("https://saju.example/en/terms?x=1");
+    expect(getRedirectUrl(proxy(req("/zh")))).toBe("https://saju.example/en");
+  });
+
+  it("/ 는 zh 쿠키·중화권 접속·zh 브라우저를 전부 en 으로 보낸다", () => {
+    expect(getRedirectUrl(proxy(req("/", { cookie: "zh" })))).toBe("https://saju.example/en");
+    expect(getRedirectUrl(proxy(req("/", { headers: { "x-vercel-ip-country": "CN" } })))).toBe(
+      "https://saju.example/en",
+    );
+    expect(getRedirectUrl(proxy(req("/", { headers: { "accept-language": "zh-CN,zh;q=0.9" } })))).toBe(
+      "https://saju.example/en",
+    );
+  });
+
+  it("접두사 없는 경로와 /api 도 zh 쿠키를 en 으로 읽는다", () => {
+    expect(getRedirectUrl(proxy(req("/report", { cookie: "zh" })))).toBe("https://saju.example/en/report");
+    expect(upstream(proxy(req("/api/saju", { cookie: "zh" })), "x-locale")).toBe("en");
+  });
+
+  it("열린 언어는 그대로 통과", () => {
+    const res = proxy(req("/ja/report"));
+    expect(getRedirectUrl(res)).toBeNull();
+    expect(upstream(res, "x-locale")).toBe("ja");
   });
 });
