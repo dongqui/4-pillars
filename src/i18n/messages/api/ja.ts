@@ -15,7 +15,7 @@ export const ja: typeof ko = {
 
     profileNotFound: "プロフィールが見つかりません",
     limit: (max: number) => `プロフィールは最大${max}件まで保存できます`,
-    counterpartLimit: (max: number) => `保存しない相手は最大${max}人までです`,
+    counterpartLimit: (max: number) => `保存していない相手は最大${max}人までです`,
     checkBirth: "生年月日時を確認してください",
     checkNameBirth: "お名前と生年月日を確認してください",
     invalidDate: "実在する日付か確認してください",
@@ -34,7 +34,7 @@ export const ja: typeof ko = {
     consultContinueInvalid: "この生年月日では相談を続けられません",
     consultClosed: "この相談はすでに終了しています",
     consultStartFailed: "相談を始められませんでした",
-    replyFailed: "返事を受け取れませんでした",
+    replyFailed: "返答を受け取れませんでした",
     consultRaced: "別の場所で先に会話が進みました。再読み込みしてもう一度お試しください。",
 
     flowNotFound: "流れが見つかりません",

@@ -43,7 +43,7 @@ export const zh: typeof ko = {
     button: (amount: string | null) => (amount === null ? "申请退款" : `退款 ${amount}`),
     pendingTitle: "退款已受理",
     sentDesc: (amount: string, pending: boolean) =>
-      pending ? "退款已受理，处理可能需要一些时间。" : `${amount} 会退回你的付款方式。视发卡行而定，需要 3 到 7 天。`,
+      pending ? "退款已受理，处理可能需要一些时间。" : `${amount} 将原路退回。视发卡行而定，需要 3–7 天。`,
     balance: (n: number) => `当前剩余 ${n} 张`,
     noRefundable: "现在没有可退款的使用券",
   },

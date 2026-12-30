@@ -55,7 +55,7 @@ export const zh: typeof ko = {
     friend: {
       closeness: { category: "靠近的方式", title: "亲密与信任积累的过程" },
       presence: { category: "在一起时", title: "见面时自然形成的两人节奏" },
-      continuity: { category: "如果长久亲近", title: "时间流逝也能维系关系的两人方式" },
+      continuity: { category: "如果长久亲近", title: "时间再久也能把关系维系下去的方式" },
       recovery: { category: "冲突之后", title: "化解尴尬关系的方式" },
       advice: { category: "相处之道", title: "让这段关系长久舒服的方法" },
     },
@@ -103,7 +103,7 @@ export const zh: typeof ko = {
     극아: { name: "导师", hint: "是约束我的气。" },
   } as Record<RelationKind, RelationLabel>,
   badges: {
-    육합: { name: "天生一对", hint: "日支相合的组合。" },
+    육합: { name: "默契", hint: "日支相合的组合。" },
     충: { name: "火花", hint: "日支正面相冲的组合。" },
     동일일주: { name: "双胞胎", hint: "日柱完全相同。" },
   } as Record<RelationBadge, RelationLabel>,

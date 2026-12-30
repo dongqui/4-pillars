@@ -9,11 +9,17 @@ export const PROMPT_BUNDLE_VERSION = 1;
 
 export const FLOW_REPORT_TOOL_NAME = "emit_flow_report";
 
+/**
+ * 육합·삼합을 묶어 부르는 "합". 사전에는 묶음 이름이 없어(육합·삼합이 따로 있다) 여기 둔다.
+ * 리터럴 "합" 하나로 두면 ja·en·zh 프롬프트에 한글이 찍힌다.
+ */
+const TIE_GROUP: Record<Locale, string> = { ko: "합", ja: "合", en: "Harmony", zh: "合" };
+
 /** "[문체] 7." 의 용어 나열 — 사전 용어는 그 언어 표기로(스펙 §3.1). */
 function v2TermsList(locale: Locale): string {
   const T = common(locale).terms;
   const g = (k: "비겁" | "식상" | "재성" | "관성" | "인성") => tenGodGroupName(locale, k);
-  return [T.dayMaster, T.tenGods, g("비겁"), g("식상"), g("재성"), g("관성"), g("인성"), T.yongsin, STYLE[locale].strengthTerm, "합", tieName(locale, "충")].join("·");
+  return [T.dayMaster, T.tenGods, g("비겁"), g("식상"), g("재성"), g("관성"), g("인성"), T.yongsin, STYLE[locale].strengthTerm, TIE_GROUP[locale], tieName(locale, "충")].join("·");
 }
 
 // 문서 §4 의 ~~~text 블록을 복사한 것이다. 문체 절([문체] 1·7·10)과 첫 줄의 언어만 문체 블록(style/)에서 온다 —
@@ -128,7 +134,7 @@ const JA_EXAMPLES = [
     case: "表現はしやすいが同時進行が負担になる場合",
     fields: {
       headline: "考えを出す速さは上がりますが、仕上げるものは選ぶ必要があります",
-      opportunity: "アイデアを文章や試案として表現する仕事に力が乗ります。長く磨くより、下書きを見せて意見をもらう進め方がしやすいです。",
+      opportunity: "アイデアを文章や試案として表現する仕事に追い風が吹きます。長く磨くより、下書きを見せて意見をもらう進め方がしやすいです。",
       caution: "下書きを作る速さと、いくつもの作業を終える力は別です。同時に広げると修正と仕上げの段階で集中が分散しがちです。",
       action: "新しい作業を始める前に、今回仕上げる成果物を一つ決めてください。",
     },
@@ -137,7 +143,7 @@ const JA_EXAMPLES = [
     case: "成果を見せるのに向くが範囲の調整が必要な場合",
     fields: {
       headline: "積み上げてきた成果を見せ、役割を広げるのに向いています",
-      opportunity: "すでに準備したものを説明し評価を受ける活動に力が乗ります。完成した仕事を整えて提案する進め方が、機会を広げるのに有利です。",
+      opportunity: "すでに準備したものを説明し評価を受ける活動に追い風が吹きます。完成した仕事を整えて提案する進め方が、機会を広げるのに有利です。",
       caution: "仕事を見せる機会と、その後の追加依頼を全部引き受ける余裕は分けて考える必要があります。最初に約束した範囲を超えると、既存の成果を保つのに負担が出ます。",
       action: "提案するときは成果物といっしょに引き受ける範囲も明記してください。",
     },
@@ -146,7 +152,7 @@ const JA_EXAMPLES = [
     case: "はっきりした拡大より維持が中心の場合",
     fields: {
       headline: "大きな変化を作るより、慣れたやり方を安定させる年です",
-      opportunity: "新しい役割を探すより、慣れた作業の正確さと再現性を上げることに重みが乗ります。すでにやったことの小さな問題を改善するのに向いています。",
+      opportunity: "新しい役割を探すより、慣れた作業の正確さと再現性を上げることに重心が移ります。すでにやったことの小さな問題を改善するのに向いています。",
       caution: "変化が大きくないからと急いで新しい目標を増やすと、既存の予定だけ複雑になることがあります。",
       action: "繰り返す作業で二度手間になっている部分を一つ減らしてみてください。",
     },
@@ -157,7 +163,7 @@ const EN_EXAMPLES = [
   {
     case: "Expression comes easily, but running things in parallel is a strain",
     fields: {
-      headline: "Ideas come out faster this year, but what gets finished has to be chosen",
+      headline: "Ideas come out faster this year, but it takes choosing what to finish",
       opportunity: "Work that turns ideas into drafts, documents, or mock-ups gains momentum. Showing an early version and collecting reactions goes more smoothly than polishing for a long time.",
       caution: "The speed of producing a first draft and the strength to complete several pieces of work are different things. Spreading out at once tends to scatter focus in the revision and finishing stages.",
       action: "Before starting anything new, decide the one deliverable to finish this time.",
@@ -167,7 +173,7 @@ const EN_EXAMPLES = [
     case: "Favorable for showing results, with the scope needing control",
     fields: {
       headline: "A good year to show accumulated results and widen the role",
-      opportunity: "Activities that explain what has already been prepared and put it up for evaluation gain momentum. Organizing finished work into a proposal is the favorable route to more opportunity.",
+      opportunity: "Explaining work that is already prepared and putting it up for review gains momentum. Packaging finished work into a proposal is the best route to more opportunity.",
       caution: "The chance to show the work and the capacity to take on every follow-up request that comes after are separate. Going beyond the scope first agreed strains the results already in place.",
       action: "When proposing, write down the scope to be taken on right next to the deliverable.",
     },
@@ -176,9 +182,9 @@ const EN_EXAMPLES = [
     case: "Maintenance at the center rather than clear expansion",
     fields: {
       headline: "A year for steadying familiar methods rather than forcing a big change",
-      opportunity: "Weight falls on raising the accuracy and repeatability of familiar work rather than seeking a new role. Well suited to fixing the small problems in things already done.",
-      caution: "Adding new goals in a hurry just because the change is small can leave only the existing schedule more tangled.",
-      action: "Remove one spot in the repeated work where something is being done twice.",
+      opportunity: "The emphasis is on making familiar work more accurate and repeatable rather than on seeking a new role. Well suited to fixing the small problems in things already done.",
+      caution: "Adding new goals in a hurry just because little is changing can simply make the existing schedule more tangled.",
+      action: "Find one step in a recurring task that gets done twice, and cut it.",
     },
   },
 ];
@@ -188,7 +194,7 @@ const ZH_EXAMPLES = [
     case: "表达顺畅但同时推进多件事有负担的情况",
     fields: {
       headline: "把想法拿出来的速度变快，但要挑出真正要完成的那一个",
-      opportunity: "把点子变成文字或方案的工作有劲。与其长时间打磨，不如先拿出草稿征求意见，这样推进更顺。",
+      opportunity: "把点子变成文字或方案，这类事会特别顺手。与其长时间打磨，不如先拿出草稿征求意见，这样推进更顺。",
       caution: "做出草稿的速度和把多件事收尾的力气是两回事。同时铺开，修改和收尾阶段容易分心。",
       action: "开始新任务之前，先定下这次要完成的那一件成果。",
     },
@@ -197,7 +203,7 @@ const ZH_EXAMPLES = [
     case: "有利于展示成果但需要控制范围的情况",
     fields: {
       headline: "有利于展示积累的成果、拓宽角色的一年",
-      opportunity: "说明已经准备好的东西、接受评价的活动有劲。把完成的工作整理成提案的方式，更有利于拓宽机会。",
+      opportunity: "把准备好的东西讲出来、接受评价，这类事会更顺。把完成的工作整理成提案的方式，更有利于拓宽机会。",
       caution: "展示工作的机会和把之后所有追加请求都接下的余力要分开看。超出最初约定的范围，维持已有成果就会有负担。",
       action: "提案时，把成果和要承担的范围一起写清楚。",
     },

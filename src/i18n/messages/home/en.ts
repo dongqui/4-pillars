@@ -4,7 +4,7 @@ export const en: typeof ko = {
   meta: { title: "Home" },
   header: {
   },
-  limit: "Your profiles are full. Delete one to save a new one.",
+  limit: "You've reached the profile limit. Delete one to save a new one.",
   empty: {
     title: "No character yet",
     desc: "Enter your birth date and time to get one of sixty characters.",
@@ -15,7 +15,7 @@ export const en: typeof ko = {
     addShort: "Add",
     add: "Add profile",
     addNew: "Add a new profile",
-    full: "Your profiles are full",
+    full: "Profile limit reached",
     pickAria: "Choose a chart",
     deleteAria: (name: string) => `Delete ${name}'s profile`,
     cannotTitle: "This profile can't have a character",
@@ -23,13 +23,13 @@ export const en: typeof ko = {
   },
   remove: {
     title: (name: string) => `Delete ${name}'s profile?`,
-    note: "It disappears from your list. Compatibility results you've already seen stay. A full report opened with a ticket will need to be opened again. This can't be undone.",
+    note: "It disappears from your list. Compatibility results you've already seen stay. A full report you unlocked with a ticket would have to be unlocked again. This can't be undone.",
     gone: "This profile was already deleted. Please refresh.",
     failed: "Couldn't delete the profile. Please try again in a moment.",
     offline: "Connection lost. Please try again.",
     cancel: "Cancel",
     confirm: "Delete",
-    pending: "Deleting...",
+    pending: "Deleting…",
   },
   explore: {
     partlyFree: (price: string) => `${price} · partly free`,

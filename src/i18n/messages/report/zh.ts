@@ -12,7 +12,7 @@ export const zh: typeof ko = {
     environment: { category: "合适的环境", title: "能力得以发挥的条件" },
     relating: { category: "与人相处的方式", title: "关系中的我" },
     love: { category: "恋爱与关系", title: "恋爱中反复出现的关系模式" },
-    compatibility: { category: "合盘", title: "和你合得来的人的特点" },
+    compatibility: { category: "相合类型", title: "和你合得来的人的特点" },
     wealth: { category: "财运", title: "钱怎么聚，又从哪里漏" },
     playbook: { category: "用好自己", title: "让自己的性格成为助力的方法" },
   },
@@ -57,12 +57,12 @@ export const zh: typeof ko = {
       "以上各项不是单独打分，而是放在彼此的关系中综合解读。这份报告的所有结论都以这张命盘的数据为依据。某种五行偏少，本身并不代表好或坏。",
   },
   locked: {
-    opening: "正在打开…",
+    opening: "正在解锁…",
     unlock: "用 1 张使用券查看全文",
     loginCta: "登录后查看全部结果",
     question: "想看剩下的内容吗？",
   },
-  unlockFailed: "无法打开报告",
+  unlockFailed: "报告解锁失败",
   error: {
     title: "没能生成报告",
     desc: "撰写解读时出了问题，请稍后再试。",

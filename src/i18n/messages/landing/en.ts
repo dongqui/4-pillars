@@ -13,7 +13,7 @@ export const en: typeof ko = {
     welcomeBack: (name: string) => `Welcome back, ${name} — your last chart is saved.`,
   },
   preview: {
-    meta: "Jiwoo · Solar 1993.06.14 04:30 · 甲子 Day Pillar",
+    meta: "Jiwoo · Solar June 14, 1993 4:30 AM · 甲子 Day Pillar",
     headline: "Quiet on the outside, with firm standards and a competitive streak",
     sub: "Gets along with people, but needs time alone to sort out their thoughts.",
     chips: ["Careful observer", "Independent judgment", "Strong sense of duty"],
@@ -33,7 +33,7 @@ export const en: typeof ko = {
     oneOf: (n: number) => `one of ${n}`,
   },
   menu: {
-    title: (price: string) => `Start free, then ${price} at a time`,
+    title: (price: string) => `Start free, then ${price} per reading`,
     lead: "Your character is free. No subscriptions, no bundles. Open only what you want to know.",
     note: "Anything you've opened stays available to read again.",
   },
@@ -41,7 +41,7 @@ export const en: typeof ko = {
     character: { title: "My character", desc: "Which of the 60 are you?" },
     full_report: {
       title: "Personality report",
-      desc: "Your temperament, how you think, your strengths and growth points. How you decide and where you thrive, all at once.",
+      desc: "Your temperament, how you think, your strengths and areas to grow. How you decide and where you thrive, all in one report.",
     },
     compatibility: { title: "Compatibility for two", desc: "A close look at one relationship." },
     consultation: {
@@ -58,7 +58,7 @@ export const en: typeof ko = {
     lead: "Exact in calculation, plain in interpretation.",
     badges: [
       { title: "Rooted in classical theory", desc: "Readings follow the long-standing structure of Four Pillars astrology." },
-      { title: "Precise calendar calculation", desc: "Your birth data is converted exactly by the standard rules." },
+      { title: "Precise calendar calculation", desc: "Your birth date and time are converted to the traditional calendar with precision." },
       { title: "Interpretation you can trace", desc: "Not just conclusions. We show why the chart reads that way." },
     ],
   },
@@ -69,9 +69,9 @@ export const en: typeof ko = {
     ctaNew: "Get started",
     ctaMine: "View my Saju",
     company: {
-      ceo: "CEO",
+      ceo: "Representative",
       registration: "Business registration",
-      mailOrder: "Mail-order business",
+      mailOrder: "Mail-order sales registration",
       phone: "Phone",
       contact: "Contact",
     },

@@ -1,8 +1,8 @@
 import { Link } from "@/i18n/Link";
 import type { Locale } from "@/i18n/locales";
-import { t as common } from "@/i18n/messages/common";
 import { t } from "@/i18n/messages/landing";
-import { COMPANY } from "@/lib/company";
+import { t as legalT } from "@/i18n/messages/legal";
+import { companyFor } from "@/lib/company";
 import { BrandLogo } from "@/components/BrandLogo";
 
 interface FooterCtaProps {
@@ -20,7 +20,9 @@ interface FooterCtaProps {
  */
 export function FooterCta({ locale, displayName }: FooterCtaProps) {
   const m = t(locale).footer;
-  const legal = common(locale).legal;
+  const legal = legalT(locale).nav;
+  // ko 는 등록증의 한글 표기, 나머지 언어는 같은 사업자의 로마자 표기.
+  const company = companyFor(locale);
   return (
     <section className="bg-slate-900 text-white">
       <div className="mx-auto max-w-[1120px] px-5 py-[clamp(64px,9vw,96px)] text-center md:px-8">
@@ -43,29 +45,39 @@ export function FooterCta({ locale, displayName }: FooterCtaProps) {
       <div className="border-t border-slate-800">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3.5 px-5 py-7 md:px-8">
           <BrandLogo size="xs" tone="light" />
-          <nav className="flex items-center gap-4 text-[13px] text-slate-400">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-400">
             <Link href="/terms" className="hover:text-white">
               {legal.terms}
             </Link>
             <Link href="/privacy" className="font-semibold hover:text-white">
               {legal.privacy}
             </Link>
+            <Link href="/refund" className="hover:text-white">
+              {legal.refund}
+            </Link>
+            {/* ko 는 사업자정보를 링크 대신 바로 아래에 직접 적는다(2026-08-13 결정). 다른 언어는 아래 표기가
+                로마자 요약이고, 일본어의 特定商取引法 표기처럼 그 페이지에만 있는 항목이 있어 링크를 건다. */}
+            {locale !== "ko" && (
+              <Link href="/business" className="hover:text-white">
+                {legal.business}
+              </Link>
+            )}
           </nav>
         </div>
         <div className="mx-auto max-w-[1120px] space-y-0.5 px-5 pb-9 text-[12.5px] leading-6 text-slate-500 md:px-8">
           <p>
-            {COMPANY.name} · {m.company.ceo} {COMPANY.ceo} · {m.company.registration}{" "}
-            {COMPANY.registrationNumber} · {m.company.mailOrder} {COMPANY.mailOrderSalesNumber}
+            {company.name} · {m.company.ceo} {company.ceo} · {m.company.registration}{" "}
+            {company.registrationNumber} · {m.company.mailOrder} {company.mailOrderSalesNumber}
           </p>
-          <p>{COMPANY.address}</p>
+          <p>{company.address}</p>
           <p>
             {m.company.phone}{" "}
-            <a href={`tel:${COMPANY.phone}`} className="hover:text-white">
-              {COMPANY.phone}
+            <a href={`tel:${company.phone}`} className="hover:text-white">
+              {company.phone}
             </a>{" "}
             · {m.company.contact}{" "}
-            <a href={`mailto:${COMPANY.contactEmail}`} className="hover:text-white">
-              {COMPANY.contactEmail}
+            <a href={`mailto:${company.contactEmail}`} className="hover:text-white">
+              {company.contactEmail}
             </a>
           </p>
           <p className="pt-1 text-slate-600">{m.tagline}</p>

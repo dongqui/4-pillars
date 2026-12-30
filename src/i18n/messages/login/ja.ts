@@ -8,14 +8,13 @@ export const ja: typeof ko = {
     oauth: "ログインできませんでした。もう一度お試しください。",
     email1: "メールアドレスの提供に同意すると登録できます。",
     email2: "決済の領収書をお送りするためにメールアドレスが必要です。",
-    review: "ID(メールアドレス)またはパスワードが違います。",
+    review: "ID（メールアドレス）またはパスワードが違います。",
     throttled: "試行回数が多すぎます。10分後にもう一度お試しください。",
   },
   provider: {
     kakao: "カカオで続ける",
     google: "Googleで続ける",
     line: "LINEで続ける",
-    apple: "Appleで続ける",
   },
   recent: "最近のログイン",
   review: {

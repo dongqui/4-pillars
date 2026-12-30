@@ -8,14 +8,13 @@ export const zh: typeof ko = {
     oauth: "登录失败了。请再试一次。",
     email1: "需要同意提供邮箱才能注册。",
     email2: "我们需要邮箱来给你发送付款收据。",
-    review: "账号(邮箱)或密码不正确。",
+    review: "账号（邮箱）或密码不正确。",
     throttled: "尝试次数太多了。请 10 分钟后再试。",
   },
   provider: {
     kakao: "使用 Kakao 继续",
     google: "使用 Google 继续",
     line: "使用 LINE 继续",
-    apple: "使用 Apple 继续",
   },
   recent: "最近登录",
   review: {

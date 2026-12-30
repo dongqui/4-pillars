@@ -22,7 +22,7 @@ export const zh: typeof ko = {
   free: "免费",
   member: "会员",
   brandMark: "Saju",
-  tickets: (n: number) => `${n}张使用券`,
+  tickets: (n: number) => `${n} 张使用券`,
   price: (amount, currency) => formatMoney(amount, currency),
   unknownTime: "时间未知",
   date: { today: "今天", yesterday: "昨天", monthDay: (m: number, d: number) => `${m}月${d}日` },

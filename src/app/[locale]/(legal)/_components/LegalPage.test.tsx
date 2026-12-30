@@ -4,7 +4,7 @@ import { LegalPage } from "./LegalPage";
 
 test("제목·개정일·본문을 렌더한다", () => {
   const html = renderToStaticMarkup(
-    <LegalPage title="이용약관" updatedAt="2026-08-12">
+    <LegalPage locale="ko" title="이용약관" updatedAt="2026-08-12">
       <p>본문 문단</p>
     </LegalPage>,
   );

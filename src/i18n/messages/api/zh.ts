@@ -11,11 +11,11 @@ export const zh: typeof ko = {
     checkInput: "请检查输入内容",
     retryLater: "请稍后再试",
     notFound: "找不到该项目",
-    targetNotFound: "找不到对象",
+    targetNotFound: "找不到目标内容",
 
     profileNotFound: "找不到档案",
     limit: (max: number) => `最多可以保存 ${max} 个档案`,
-    counterpartLimit: (max: number) => `未保存的对象最多可以累积 ${max} 人`,
+    counterpartLimit: (max: number) => `未保存的对方最多可以累积 ${max} 人`,
     checkBirth: "请检查出生日期和时间",
     checkNameBirth: "请检查姓名和出生日期",
     invalidDate: "请确认这个日期是否存在",

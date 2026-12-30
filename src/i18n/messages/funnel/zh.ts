@@ -40,8 +40,8 @@ export const zh: typeof ko = {
     aria: "姓名",
   },
   gender: {
-    title1: (name: string) => (name ? `${name}的性别是` : "你的性别是"),
-    title2: "什么？",
+    title1: (name: string) => (name ? `请选择${name}的` : "请选择你的"),
+    title2: "性别",
     sub: "用于阴阳解读。",
     aria: "性别",
     male: "男",
@@ -57,7 +57,7 @@ export const zh: typeof ko = {
     placeholder: "选择出生日期",
     aria: "出生日期",
     leap: "闰月",
-    leapHint: (month: number) => `如果出生在闰${month}月，请打开`,
+    leapHint: (month: number) => `如果出生在闰${month}月，请开启此项`,
     sheetTitle: "出生日期",
     wheel: {
       year: { label: "年", format: (v: number) => `${v}年` },

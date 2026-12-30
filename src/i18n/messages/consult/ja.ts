@@ -19,10 +19,10 @@ export const ja: typeof ko = {
   },
   empty: {
     title: "まだ相談がありません",
-    desc: "いま悩んでいることをそのまま書いてみてください。四柱をもとに答えを整理します。",
+    desc: "いま悩んでいることをそのまま書いてみてください。命式をもとに答えを整理します。",
     cta: "相談を始める",
   },
-  subject: { label: "相談に使う四柱" },
+  subject: { label: "相談に使う命式" },
   ticketModal: {
     title: "チケットが必要です",
     desc: (turns: number) =>

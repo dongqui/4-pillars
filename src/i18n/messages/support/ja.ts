@@ -28,7 +28,7 @@ export const ja: typeof ko = {
       picker: "返金できるチケット",
       textLabel: "補足（任意）",
       placeholder: "必要なら状況を書き添えてください。",
-      submit: "返金を受ける",
+      submit: "返金を申請する",
       sentTitle: "返金が完了しました",
       sentDesc: null,
     },
@@ -40,12 +40,12 @@ export const ja: typeof ko = {
       `使った枚数は1枚${unit}で計算し、ボーナス分は返金されません。`,
     ],
     reason: "返金の理由",
-    button: (amount: string | null) => (amount === null ? "返金を受ける" : `${amount} の返金を受ける`),
+    button: (amount: string | null) => (amount === null ? "返金を申請する" : `${amount}の返金を申請する`),
     pendingTitle: "返金を受け付けました",
     sentDesc: (amount: string, pending: boolean) =>
       pending
         ? "返金を受け付けました。処理に時間がかかることがあります。"
-        : `${amount} がお支払いの方法に戻ります。カード会社によって3〜7日かかります。`,
+        : `${amount}を元のお支払い方法に返金します。カード会社によって3〜7日かかります。`,
     balance: (n: number) => `残りのチケット ${n}枚`,
     noRefundable: "いま返金できるチケットはありません",
   },

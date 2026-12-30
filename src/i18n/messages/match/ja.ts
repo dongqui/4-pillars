@@ -11,9 +11,9 @@ export const ja: typeof ko = {
   me: {
     title: "あなたはどちらですか？",
     hint: "保存した人の中から選んでください",
-    placeholder: "自分の四柱を選んでください",
-    add: "自分の四柱を追加する",
-    formTitle: "自分の四柱を追加",
+    placeholder: "自分の命式を選んでください",
+    add: "自分の命式を追加する",
+    formTitle: "自分の命式を追加",
     submit: "追加する",
     saveLabel: "このプロフィールを保存する",
     saveHint: "保存すると次回も選んですぐ見られます",
@@ -32,10 +32,10 @@ export const ja: typeof ko = {
   },
   cta: {
     submit: "相性を見る",
-    pending: "作成中...",
+    pending: "作成中…",
     pickBoth: "二人とも選んでください",
     ready: "チケット1枚ですぐに見られます",
-    fillRoles: "関係の中で二人の役割を埋めてください",
+    fillRoles: "二人それぞれの役割を入力してください",
   },
   errors: {
     profileLimit:
@@ -57,9 +57,9 @@ export const ja: typeof ko = {
     hints: {
       name: "お名前を入力してください",
       birth: "生年月日を4桁の年まで正確に入力してください",
-      time: "生まれた時刻を入力してください。わからなければ「生まれた時刻がわかりません」を押します",
+      time: "生まれた時刻を入力してください。わからなければ「生まれた時刻がわかりません」を押してください",
     },
-    saving: "保存中...",
+    saving: "保存中…",
   },
   select: {
     unsaved: (birthLabel: string) => `${birthLabel} · 保存しない`,
@@ -80,19 +80,19 @@ export const ja: typeof ko = {
     customBadge: (a: string, b: string) => `${a}-${b}`,
   },
   noSubject: {
-    title: "まず自分の四柱を保存してください",
-    desc: "相性は自分と相手の四柱を合わせて見ます。",
-    cta: "自分の四柱を保存する",
+    title: "まず自分の命式を保存してください",
+    desc: "相性は自分と相手の命式を合わせて見ます。",
+    cta: "自分の命式を保存する",
   },
   hero: {
     pairLabel: "二人",
     customPair: (a: string, b: string) => `${a} - ${b}`,
     kind: {
-      생아: "私を満たしてくれる二人",
-      비아: "気質の似た二人",
-      아생: "私が与える二人",
-      아극: "私が引っぱる二人",
-      극아: "私を引き締める二人",
+      생아: "私を満たしてくれる関係",
+      비아: "気質の似た関係",
+      아생: "私が与える関係",
+      아극: "私が引っぱる関係",
+      극아: "私を引き締める関係",
     },
     badgePrefix: { 동일일주: "鏡のように", 육합: "かみ合いながら", 충: "ぶつかりながら" },
     label: (prefix: string | null, kind: string) => (prefix === null ? kind : `${prefix}${kind}`),

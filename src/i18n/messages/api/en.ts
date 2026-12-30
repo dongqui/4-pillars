@@ -15,7 +15,7 @@ export const en: typeof ko = {
 
     profileNotFound: "Profile not found",
     limit: (max: number) => `You can save up to ${max} profiles`,
-    counterpartLimit: (max: number) => `You can keep up to ${max} unsaved people`,
+    counterpartLimit: (max: number) => `You can keep up to ${max} people without saving them`,
     checkBirth: "Please check the date and time of birth",
     checkNameBirth: "Please check the name and date of birth",
     invalidDate: "Please check that the date exists",

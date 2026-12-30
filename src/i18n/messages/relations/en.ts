@@ -11,7 +11,7 @@ export const en: typeof ko = {
     parent: { label: "Parent & child", roles: ["Parent", "Child"] },
     sibling: { label: "Siblings", roles: null },
     friend: { label: "Friend", roles: null },
-    work: { label: "Boss & subordinate", roles: ["Boss", "Subordinate"] },
+    work: { label: "Manager & team member", roles: ["Manager", "Team member"] },
     business: { label: "Business partner", roles: null },
     teacher: { label: "Teacher & student", roles: ["Teacher", "Student"] },
     custom: { label: "Other", roles: null },

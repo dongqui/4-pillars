@@ -34,12 +34,12 @@ export const en: typeof ko = {
       hook: "Someone who quietly gathers strength through the roots",
       chips: ["Deep thinking", "Quiet absorption", "Unhurried pace"],
       desc: "Like a great tree beside deep water, you steadily draw up nourishment where no one can see. You may look relaxed, but your thoughts keep growing underneath.",
-      shadow: "You sometimes wait until you feel full and let a good moment slip by.",
+      shadow: "You sometimes wait until you feel fully ready and let a good moment slip by.",
     },
     을축: {
       sceneName: "Flower in the Mud",
       hook: "Someone who finds real value even in rough places",
-      chips: ["Tenacious survival", "Practical sense", "Strength in humility"],
+      chips: ["Scrappy resourcefulness", "Practical sense", "Strength in humility"],
       desc: "Like a wildflower rooted in mud, you find your share even where others won't go. It may not look glamorous, but you tend to end up with something real in hand.",
       shadow: "Carrying things alone is a habit, so you rarely show when it's hard.",
     },
@@ -55,7 +55,7 @@ export const en: typeof ko = {
       hook: "Someone who notices even the subtlest shift",
       chips: ["Delicate sensibility", "Gentle observation", "Nestled warmth"],
       desc: "Like a lantern nestled in tall grass, you pick up on small shifts in people and their moods. You're the kind others quietly come to lean on.",
-      shadow: "Watching everyone else's mood, your own feelings tend to come last.",
+      shadow: "Busy watching everyone else's mood, you tend to put your own feelings last.",
     },
     무진: {
       sceneName: "Water-Fed Mountain",
@@ -66,8 +66,8 @@ export const en: typeof ko = {
     },
     기사: {
       sceneName: "Sun-Warmed Meadow",
-      hook: "Someone time works in favor of",
-      chips: ["Deepening skill", "Absorbing and engraving", "Ripening strength"],
+      hook: "Someone with time on their side",
+      chips: ["Deepening skill", "Learning that sticks", "Ripening strength"],
       desc: "Like a meadow warmed through, you slowly make what you receive your own. You aren't in a hurry, but you deepen as the years pass.",
       shadow: "Ripening takes time inside, so you can look slow from the outside.",
     },
@@ -117,13 +117,13 @@ export const en: typeof ko = {
       sceneName: "Sun over the Water",
       hook: "Someone who rises over the dark and lights the way",
       chips: ["Public responsibility", "Restrained charisma", "Power to begin again"],
-      desc: "Like the sun rising over a night sea, you have a presence that lifts a sunken mood. You shine, but with the restraint of knowing your place.",
+      desc: "Like the sun rising over a night sea, you have a presence that lifts a sunken mood. You shine, but with the restraint of someone who knows their role.",
       shadow: "Playing the bright role, you can struggle to show your darker days.",
     },
     정축: {
       sceneName: "Lantern before Dawn",
       hook: "Someone who holds the light through the darkest hour",
-      chips: ["Silent devotion", "Long breath", "Guarding warmth"],
+      chips: ["Silent devotion", "Long-haul stamina", "Guarding warmth"],
       desc: "Like a lantern in the dark before dawn, you hold an unnoticed post for a long time. It isn't flashy, but a steadiness that won't go out is your strength.",
       shadow: "You're good at enduring, so your signal that it's hard comes late.",
     },
@@ -132,7 +132,7 @@ export const en: typeof ko = {
       hook: "Someone used to carrying weight",
       chips: ["Heavy responsibility", "Pillar-like trust", "Holding up the group"],
       desc: "Like a mountain holding up a forest, you naturally take the spot everyone leans on. The more responsibility lands on you, the steadier you stand.",
-      shadow: "So used to holding others up, sharing your own weight can be hard.",
+      shadow: "So used to holding others up, you can find it hard to share your own weight.",
     },
     기묘: {
       sceneName: "Meadow in New Grass",
@@ -143,7 +143,7 @@ export const en: typeof ko = {
     },
     경진: {
       sceneName: "Iron in the Soil",
-      hook: "Someone building strength while waiting for the time",
+      hook: "Someone building strength while waiting for their moment",
       chips: ["Hidden reserves", "Late bloomer", "Pressed-down power"],
       desc: "Like iron buried in soil, you have strength you haven't fully shown yet. Your true worth tends to surface with time.",
       shadow: "Buried too long, you can grow anxious that no one will notice.",
@@ -160,7 +160,7 @@ export const en: typeof ko = {
       hook: "Someone who spots opportunity in a flash",
       chips: ["Quick eye for chances", "Lively reflexes", "Sparkling sociability"],
       desc: "Like a sea sparkling with light, you catch the shining moments on the current. Where people and chances gather, your energy picks up.",
-      shadow: "Chasing the sparkle, staying long in one place can be hard.",
+      shadow: "Chasing the sparkle, you can find it hard to stay in one place for long.",
     },
     계미: {
       sceneName: "Dew on Dry Ground",
@@ -174,7 +174,7 @@ export const en: typeof ko = {
       hook: "Someone who carves a path even through a narrow crack",
       chips: ["Strong responsibility", "Tempered grit", "Staying power"],
       desc: "Like a tree rooted in a crack in the rock, you grew strong by enduring rather than by good conditions. The more pressure the setting has, the sharper your skill shows.",
-      shadow: "Strict with yourself, satisfaction can be slow even when you're doing well.",
+      shadow: "Strict with yourself, you can be slow to feel satisfied even when you're doing well.",
     },
     을유: {
       sceneName: "Flower in the Sunset",
@@ -187,7 +187,7 @@ export const en: typeof ko = {
       sceneName: "Sun on the Ridge",
       hook: "Someone graceful even on the way out",
       chips: ["Dramatic presence", "Lingering expression", "Art of the ending"],
-      desc: "Like the sun resting on a ridge, you set the mood wherever you are. Your strength is expression that stains deep rather than burning bright.",
+      desc: "Like the sun resting on a ridge, you set the mood wherever you are. Your strength is expression that soaks in deep rather than burning bright.",
       shadow: "Trying to leave an afterglow, you tend to hold back what you really want to say.",
     },
     정해: {
@@ -209,7 +209,7 @@ export const en: typeof ko = {
       hook: "Someone preparing tomorrow where no one sees",
       chips: ["Diligent accumulation", "Quiet industry", "Prepared strength"],
       desc: "Like a damp meadow, something keeps growing inside even without any show. You tend to let results speak only once the preparation is done.",
-      shadow: "Pouring yourself into preparing, enjoying the present can fall behind.",
+      shadow: "Pouring yourself into preparing, you can let enjoying the present fall behind.",
     },
     경인: {
       sceneName: "Iron through Forest",
@@ -228,7 +228,7 @@ export const en: typeof ko = {
     임진: {
       sceneName: "Dragon-Sleeping Sea",
       hook: "Someone who keeps great power asleep and in check",
-      chips: ["Large-scale ambition", "A vessel for command", "Latent decisive move"],
+      chips: ["Large-scale ambition", "Built to lead", "An ace held in reserve"],
       desc: "Like a sea where a dragon sleeps, the aims you hold tend to be large. Usually calm, you open up the whole board when the time comes.",
       shadow: "With aims that big, a quiet daily life can feel dull at times.",
     },
@@ -263,7 +263,7 @@ export const en: typeof ko = {
     정유: {
       sceneName: "Lantern Lit at Dusk",
       hook: "Someone with a keen sense of timing",
-      chips: ["Precise timing", "Fine fingertips", "Practical sense"],
+      chips: ["Precise timing", "A fine touch", "Practical sense"],
       desc: "Like a lantern lit right at dusk, you have a feel for when something is needed. In work and relationships alike, you win on the details.",
       shadow: "When one detail is off, your mind can stay stuck on it for a long time.",
     },
@@ -369,7 +369,7 @@ export const en: typeof ko = {
       sceneName: "Sea at Deep Night",
       hook: "Someone whose depth is hard to measure",
       chips: ["Large scale", "Deep interior", "Bold current"],
-      desc: "Like the sea deep in the night, calm on the surface but wide and deep below. You have a boldness that doesn't stir over ordinary things.",
+      desc: "Like the sea deep in the night, you're calm on the surface but wide and deep below. You have a boldness that doesn't stir over ordinary things.",
       shadow: "Showing little of what's inside, you can seem distant even to those close to you.",
     },
     계축: {
@@ -382,7 +382,7 @@ export const en: typeof ko = {
     갑인: {
       sceneName: "Tree of the Forest",
       hook: "Someone unshaken, as if standing in their own forest",
-      chips: ["Firm own standards", "Self-reliance", "Gathering people"],
+      chips: ["Firm personal standards", "Self-reliance", "Gathering people"],
       desc: "A tree standing on its own roots, you aren't easily swayed by what others say. You stand well alone, but similar trees gather around you into a forest.",
       shadow: "Once you've set a direction, you rarely bend, which can look like stubbornness.",
     },
@@ -410,7 +410,7 @@ export const en: typeof ko = {
     무오: {
       sceneName: "Mountain in Sunlight",
       hook: "Someone with a calm that settles like sunlight",
-      chips: ["Warm weight", "Unshaken feeling", "Warming those nearby"],
+      chips: ["Warm weight", "Emotional steadiness", "Warming those nearby"],
       desc: "Like a mountain with sunlight resting on it, you carry a warmth that puts people at ease. You hold the love and lessons you've received for a long time.",
       shadow: "Resting in familiar warmth, your steps can slow in the face of change.",
     },
@@ -440,7 +440,7 @@ export const en: typeof ko = {
       hook: "Someone who finds direction by meeting a boundary",
       chips: ["Restrained power", "Weight within the group", "Refined scale"],
       desc: "Like the sea reaching the foot of a mountain, limits and rules are where your power gets organized. You can be trusted with a big current without overflowing.",
-      shadow: "Keeping yourself in check, the voice of what you want can grow quiet.",
+      shadow: "Keeping yourself in check, you can let the voice of what you want grow quiet.",
     },
     계해: {
       sceneName: "Dew Headed to Sea",
